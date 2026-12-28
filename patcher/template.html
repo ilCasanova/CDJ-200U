@@ -15,7 +15,7 @@ html[lang=en] :is(.it,.pt,.ru),html[lang=it] :is(.en,.pt,.ru),html[lang=pt] :is(
 header{display:flex;align-items:center;gap:16px;padding:28px 0 0}
 header svg{width:112px;height:auto;filter:drop-shadow(0 0 14px rgba(31,107,255,.75))}
 header .ver{color:var(--tx2);font-size:14px}
-.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lang{margin-left:auto;flex:none;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .lang button{all:unset;cursor:pointer;padding:6px 14px;font-size:14px;font-weight:500;color:var(--tx2)}
 .lang button[aria-pressed=true]{background:#24406f;color:#dbe7ff}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.15;font-weight:500;margin:44px 0 12px;letter-spacing:-.4px}
@@ -71,6 +71,7 @@ details li{margin:0 0 8px}details ol,details ul{padding-left:22px;margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--tx);font-weight:500}
 footer{margin-top:44px;color:#8c97a9;font-size:14px}
 @media(max-width:640px){.files{grid-template-columns:1fr}.card{padding:22px 18px}header svg{width:92px}}
+@media(max-width:480px){header .ver{display:none}.lang button{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
