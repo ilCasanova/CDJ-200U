@@ -48,7 +48,7 @@ If you already have your own `CDJ_200.HEX` 1.40 from Pioneer, that works too.
 
 The release has no ready-made files to install. It has the patch, inside a tool that joins it with the original firmware on your computer. It needs no internet, and the file is not sent anywhere.
 
-1. Double-click `CDJ-200U_v1.00_Patcher.html`: it opens in your browser.
+1. Double-click `CDJ-200U_v1.00_Patcher.html`: it opens in your browser. The page is in English, Italian, Portuguese and Russian.
 2. Drop `CDJ-200_original_1.40_restore.iso` on the box. There is nothing to extract.
 3. Read the disclaimer and accept it.
 4. Save the two files:

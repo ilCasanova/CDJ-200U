@@ -10,18 +10,17 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(1100px 520px at 75% -160px,#143a86 0,#0d1a38 45%,transparent 75%) no-repeat,var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-html[lang=it] .en,html[lang=en] .it{display:none!important}
+html[lang=en] :is(.it,.pt,.ru),html[lang=it] :is(.en,.pt,.ru),html[lang=pt] :is(.en,.it,.ru),html[lang=ru] :is(.en,.it,.pt){display:none!important}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
 header{display:flex;align-items:center;gap:16px;padding:28px 0 0}
 header svg{width:112px;height:auto;filter:drop-shadow(0 0 14px rgba(31,107,255,.75))}
 header .ver{color:var(--tx2);font-size:14px}
 .lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.lang button{all:unset;cursor:pointer;padding:6px 16px;font-size:14px;font-weight:500;color:var(--tx2)}
+.lang button{all:unset;cursor:pointer;padding:6px 14px;font-size:14px;font-weight:500;color:var(--tx2)}
 .lang button[aria-pressed=true]{background:#24406f;color:#dbe7ff}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.15;font-weight:500;margin:44px 0 12px;letter-spacing:-.4px}
 .lead{color:var(--tx2);font-size:18px;max-width:680px;margin:0 0 20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
-.chips li{border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:14px;color:var(--tx2);background:rgba(18,22,30,.6)}
+.note{color:var(--tx2);font-size:15px;max-width:680px;margin:0 0 32px}
 .card{background:var(--s1);border:1px solid #1d2430;border-radius:24px;padding:28px;margin:0 0 20px;box-shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.22)}
 .card>h2,.h2{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:500;margin:0 0 8px;line-height:1.3}
 .n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#24406f;color:#dbe7ff;font-size:16px;font-weight:600;transition:background .2s}
@@ -78,35 +77,37 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <body>
 <div class="wrap">
 <header>__LOGO__<span class="ver">Patcher v__VERSION__</span>
-<div class="lang" role="group" aria-label="Language / Lingua"><button type="button" data-l="en">English</button><button type="button" data-l="it">Italiano</button></div></header>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en" title="English" aria-label="English">EN</button><button type="button" data-l="it" lang="it" title="Italiano" aria-label="Italiano">IT</button><button type="button" data-l="pt" lang="pt" title="Português" aria-label="Português">PT</button><button type="button" data-l="ru" lang="ru" title="Русский" aria-label="Русский">RU</button></div></header>
 
 <main>
-<h1><span class="en">Build your CDJ-200U files</span><span class="it">Crea i tuoi file CDJ-200U</span></h1>
+<h1><span class="en">Build your CDJ-200U files</span><span class="it">Crea i tuoi file CDJ-200U</span><span class="pt">Crie seus arquivos CDJ-200U</span><span class="ru">Создайте свои файлы CDJ-200U</span></h1>
 <p class="lead en">Give this page Pioneer's original CDJ-200 firmware 1.40. It adds the CDJ-200U patch and hands you the two files to install.</p>
 <p class="lead it">Dai a questa pagina il firmware originale Pioneer 1.40 del CDJ-200. Lei aggiunge la patch CDJ-200U e ti consegna i due file da installare.</p>
-<ul class="chips">
-<li><span class="en">Works offline</span><span class="it">Funziona senza internet</span></li>
-<li><span class="en">Nothing leaves your computer</span><span class="it">Niente esce dal tuo computer</span></li>
-<li><span class="en">Every file is checked, byte by byte</span><span class="it">Ogni file è controllato, byte per byte</span></li>
-<li><span class="en">Only for the Pioneer CDJ-200</span><span class="it">Solo per il Pioneer CDJ-200</span></li>
-</ul>
+<p class="lead pt">Dê a esta página o firmware original Pioneer 1.40 do CDJ-200. Ela adiciona o patch CDJ-200U e entrega os dois arquivos para instalar.</p>
+<p class="lead ru">Передайте этой странице оригинальную прошивку Pioneer 1.40 для CDJ-200. Она добавит патч CDJ-200U и выдаст два файла для установки.</p>
+<p class="note en">It works offline, nothing leaves your computer, and every file is checked byte by byte. Only for the Pioneer CDJ-200.</p>
+<p class="note it">Funziona senza internet, niente esce dal tuo computer e ogni file è controllato byte per byte. Solo per il Pioneer CDJ-200.</p>
+<p class="note pt">Funciona sem internet, nada sai do seu computador e cada arquivo é conferido byte a byte. Somente para o Pioneer CDJ-200.</p>
+<p class="note ru">Работает без интернета, ничего не покидает ваш компьютер, и каждый файл проверяется побайтно. Только для Pioneer CDJ-200.</p>
 
 <div class="card" id="c1">
-<h2><span class="n">1</span><span class="en">Choose the original firmware</span><span class="it">Scegli il firmware originale</span></h2>
+<h2><span class="n">1</span><span class="en">Choose the original firmware</span><span class="it">Scegli il firmware originale</span><span class="pt">Escolha o firmware original</span><span class="ru">Выберите оригинальную прошивку</span></h2>
 <p class="en">Either file works, no need to extract anything:<br><code>CDJ-200_original_1.40_restore.iso</code> from the same release page as this tool, or your own <code>CDJ_200.HEX</code> version 1.40.</p>
 <p class="it">Va bene uno qualsiasi dei due, senza estrarre niente:<br><code>CDJ-200_original_1.40_restore.iso</code>, dalla stessa pagina della release di questo strumento, oppure il tuo <code>CDJ_200.HEX</code> versione 1.40.</p>
+<p class="pt">Qualquer um dos dois serve, sem extrair nada:<br><code>CDJ-200_original_1.40_restore.iso</code>, da mesma página da release desta ferramenta, ou o seu próprio <code>CDJ_200.HEX</code> versão 1.40.</p>
+<p class="ru">Подойдёт любой из двух файлов, распаковывать ничего не нужно:<br><code>CDJ-200_original_1.40_restore.iso</code> с той же страницы релиза, что и этот инструмент, или ваш собственный <code>CDJ_200.HEX</code> версии 1.40.</p>
 <input type="file" id="file" accept=".iso,.hex,.HEX,.ISO">
 <label id="drop" for="file">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-<span class="big en">Drop the file here</span><span class="big it">Trascina qui il file</span>
-<span class="small en">.iso or .HEX</span><span class="small it">.iso oppure .HEX</span>
-<span class="btn"><span class="en">Choose file</span><span class="it">Scegli il file</span></span>
+<span class="big en">Drop the file here</span><span class="big it">Trascina qui il file</span><span class="big pt">Arraste o arquivo para cá</span><span class="big ru">Перетащите файл сюда</span>
+<span class="small en">.iso or .HEX</span><span class="small it">.iso oppure .HEX</span><span class="small pt">.iso ou .HEX</span><span class="small ru">.iso или .HEX</span>
+<span class="btn"><span class="en">Choose file</span><span class="it">Scegli il file</span><span class="pt">Escolher arquivo</span><span class="ru">Выбрать файл</span></span>
 </label>
 <div id="status" aria-live="polite"></div>
 </div>
 
 <div class="card" id="c2">
-<h2><span class="n">2</span><span class="en">Read and accept</span><span class="it">Leggi e accetta</span></h2>
+<h2><span class="n">2</span><span class="en">Read and accept</span><span class="it">Leggi e accetta</span><span class="pt">Leia e aceite</span><span class="ru">Прочитайте и примите</span></h2>
 <div class="legal" tabindex="0" role="region" aria-label="Disclaimer">
 <div class="en"><p class="shout">I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools, of the firmware, of the files they create, of the wiring diagrams, of the 3D models or of the instructions.</p>
 <ul>
@@ -128,67 +129,113 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <li><b>Questi file esatti non sono ancora stati su un lettore vero.</b> Usa una copia della chiavetta e tieni un backup.</li>
 </ul>
 <p>Sei tu l'unico a decidere di usare questo progetto, e lo fai interamente a tuo rischio. Questi limiti valgono nella misura massima consentita dalla legge. Se non sei d'accordo, non usare questi tool. Testo completo: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.it.md">AVVERTENZE</a>.</p></div>
+<div class="pt"><p class="shout">NÃO ASSUMO NENHUMA RESPONSABILIDADE por danos causados ao CDJ, a pessoas ou a bens pelo uso destas ferramentas, do firmware, dos arquivos que elas criam, dos esquemas de ligação, dos modelos 3D ou das instruções.</p>
+<ul>
+<li><b>Tudo é fornecido "como está"</b>, sem nenhuma garantia, expressa ou implícita: nem de que funcione, nem de que seja seguro, nem de que esteja livre de defeitos ou sirva para o seu objetivo.</li>
+<li><b>Isso vale para danos diretos e indiretos de qualquer tipo</b>: um CDJ que não liga mais ou fica danificado; arquivos e pendrives perdidos ou corrompidos; danos a computadores, mixers, caixas de som ou outros aparelhos; incêndios, curtos-circuitos e choques elétricos; ferimentos em pessoas ou animais; eventos interrompidos, perda de renda e custos de reparo.</li>
+<li><b>Dentro do aparelho há tensão da rede elétrica, que é perigosa.</b> Tire o aparelho da tomada antes de abri-lo: desligar não basta. Se você não tem experiência, procure um técnico qualificado.</li>
+<li><b>Gravar um firmware sempre envolve risco</b>, mesmo seguindo todos os passos. Nunca corte a energia durante a gravação.</li>
+<li><b>Abrir ou modificar o aparelho pode anular a garantia</b> e afetar a conformidade com as normas de segurança.</li>
+<li><b>Estes arquivos exatos ainda não foram testados em um aparelho real.</b> Use uma cópia do seu pendrive e mantenha um backup.</li>
+</ul>
+<p>Só você decide usar este projeto, e o faz inteiramente por sua conta e risco. Estes limites valem na máxima extensão permitida pela lei. Se você não concorda, não use estas ferramentas. Texto completo, em inglês: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
+<div class="ru"><p class="shout">Я НЕ НЕСУ НИКАКОЙ ОТВЕТСТВЕННОСТИ за ущерб, причинённый CDJ, людям или имуществу в результате использования этих инструментов, прошивки, создаваемых ими файлов, схем подключения, 3D-моделей или инструкций.</p>
+<ul>
+<li><b>Всё предоставляется «как есть»</b>, без каких-либо гарантий, явных или подразумеваемых: ни того, что это работает, ни того, что это безопасно, не содержит ошибок или подходит для вашей цели.</li>
+<li><b>Это относится к прямому и косвенному ущербу любого рода</b>: CDJ, который больше не включается или повреждён; потерянные или испорченные файлы и USB-флешки; повреждение компьютеров, микшеров, колонок и другой техники; пожар, короткое замыкание и поражение током; травмы людей или животных; сорванные мероприятия, упущенный доход и расходы на ремонт.</li>
+<li><b>Внутри плеера есть опасное сетевое напряжение.</b> Перед вскрытием выньте вилку из розетки: просто выключить плеер недостаточно. Если у вас нет опыта, обратитесь к квалифицированному специалисту.</li>
+<li><b>Запись прошивки всегда связана с риском</b>, даже если выполнять каждый шаг. Никогда не отключайте питание во время записи.</li>
+<li><b>Вскрытие или переделка плеера может лишить вас гарантии</b> и повлиять на соответствие нормам безопасности.</li>
+<li><b>Именно эти файлы ещё не проверялись на настоящем плеере.</b> Используйте копию своей флешки и храните резервную копию.</li>
+</ul>
+<p>Решение использовать этот проект принимаете только вы, и делаете это полностью на свой риск. Эти ограничения действуют в максимальной степени, допустимой законом. Если вы не согласны, не используйте эти инструменты. Полный текст на английском: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
 </div>
-<label class="ck"><input type="checkbox" id="agree"><span><span class="en">I have read this, and I use these files at my own risk.</span><span class="it">Ho letto, e uso questi file a mio rischio.</span></span></label>
+<label class="ck"><input type="checkbox" id="agree"><span><span class="en">I have read this, and I use these files at my own risk.</span><span class="it">Ho letto, e uso questi file a mio rischio.</span><span class="pt">Li tudo e uso estes arquivos por minha conta e risco.</span><span class="ru">Текст прочитан, использую эти файлы на свой риск.</span></span></label>
 </div>
 
 <div class="card" id="c3">
-<h2><span class="n">3</span><span class="en">Save the two files</span><span class="it">Salva i due file</span></h2>
+<h2><span class="n">3</span><span class="en">Save the two files</span><span class="it">Salva i due file</span><span class="pt">Salve os dois arquivos</span><span class="ru">Сохраните два файла</span></h2>
 <p class="en" id="hint-en">They are ready when steps 1 and 2 are done.</p><p class="it" id="hint-it">Sono pronti quando i passi 1 e 2 sono fatti.</p>
+<p class="pt" id="hint-pt">Eles ficam prontos quando os passos 1 e 2 estiverem concluídos.</p>
+<p class="ru" id="hint-ru">Они будут готовы, когда выполнены шаги 1 и 2.</p>
 <div class="files">
-<div class="file"><h3><span class="en">For the CD</span><span class="it">Per il CD</span></h3><span class="name" id="iso-name"></span>
+<div class="file"><h3><span class="en">For the CD</span><span class="it">Per il CD</span><span class="pt">Para o CD</span><span class="ru">Для CD</span></h3><span class="name" id="iso-name"></span>
 <p class="en">First installation on the player. Burn it to a blank CD-R as a disc image.</p><p class="it">Prima installazione sul lettore. Da masterizzare su un CD-R vuoto come immagine disco.</p>
-<button class="btn" id="iso" type="button" disabled><span class="en">Save the ISO</span><span class="it">Salva la ISO</span></button><p class="sha" id="iso-sha"></p></div>
-<div class="file"><h3><span class="en">For the board</span><span class="it">Per la scheda</span></h3><span class="name" id="uf2-name"></span>
+<p class="pt">Primeira instalação no aparelho. Grave em um CD-R virgem como imagem de disco.</p>
+<p class="ru">Первая установка на плеер. Запишите на чистый CD-R как образ диска.</p>
+<button class="btn" id="iso" type="button" disabled><span class="en">Save the ISO</span><span class="it">Salva la ISO</span><span class="pt">Salvar a ISO</span><span class="ru">Сохранить ISO</span></button><p class="sha" id="iso-sha"></p></div>
+<div class="file"><h3><span class="en">For the board</span><span class="it">Per la scheda</span><span class="pt">Para a placa</span><span class="ru">Для платы</span></h3><span class="name" id="uf2-name"></span>
 <p class="en">Waveshare RP2350-USB-A. It also contains the player's firmware, for later updates without a CD.</p><p class="it">Waveshare RP2350-USB-A. Contiene anche il firmware del lettore, per gli aggiornamenti successivi senza CD.</p>
-<button class="btn" id="uf2" type="button" disabled><span class="en">Save the UF2</span><span class="it">Salva l'UF2</span></button><p class="sha" id="uf2-sha"></p></div>
+<p class="pt">Waveshare RP2350-USB-A. Também contém o firmware do aparelho, para as próximas atualizações sem CD.</p>
+<p class="ru">Waveshare RP2350-USB-A. Содержит и прошивку плеера, для последующих обновлений без CD.</p>
+<button class="btn" id="uf2" type="button" disabled><span class="en">Save the UF2</span><span class="it">Salva l'UF2</span><span class="pt">Salvar o UF2</span><span class="ru">Сохранить UF2</span></button><p class="sha" id="uf2-sha"></p></div>
 </div>
 </div>
 </main>
 
 <section>
-<h2 class="h2"><span class="en">What to do next</span><span class="it">Cosa fare dopo</span></h2>
+<h2 class="h2"><span class="en">What to do next</span><span class="it">Cosa fare dopo</span><span class="pt">O que fazer depois</span><span class="ru">Что делать дальше</span></h2>
 
-<details open><summary><span class="en">1. Load the board</span><span class="it">1. Carica la scheda</span></summary><div class="in">
+<details open><summary><span class="en">1. Load the board</span><span class="it">1. Carica la scheda</span><span class="pt">1. Carregue a placa</span><span class="ru">1. Прошейте плату</span></summary><div class="in">
 <ol class="en"><li>Hold the <b>BOOTSEL</b> button on the board and connect its USB-C port to the computer.</li><li>Release the button. A disk called <code>RP2350</code> appears.</li><li>Copy the <b>.uf2</b> file onto it. The board restarts by itself and the disk disappears: this is normal.</li><li>Disconnect the board.</li></ol>
-<ol class="it"><li>Tieni premuto il tasto <b>BOOTSEL</b> della scheda e collega la sua USB-C al computer.</li><li>Rilascia il tasto. Compare un disco chiamato <code>RP2350</code>.</li><li>Copiaci sopra il file <b>.uf2</b>. La scheda si riavvia da sola e il disco sparisce: è normale.</li><li>Scollega la scheda.</li></ol></div></details>
+<ol class="it"><li>Tieni premuto il tasto <b>BOOTSEL</b> della scheda e collega la sua USB-C al computer.</li><li>Rilascia il tasto. Compare un disco chiamato <code>RP2350</code>.</li><li>Copiaci sopra il file <b>.uf2</b>. La scheda si riavvia da sola e il disco sparisce: è normale.</li><li>Scollega la scheda.</li></ol>
+<ol class="pt"><li>Mantenha pressionado o botão <b>BOOTSEL</b> da placa e conecte a porta USB-C dela ao computador.</li><li>Solte o botão. Aparece um disco chamado <code>RP2350</code>.</li><li>Copie o arquivo <b>.uf2</b> para ele. A placa reinicia sozinha e o disco desaparece: é normal.</li><li>Desconecte a placa.</li></ol>
+<ol class="ru"><li>Удерживайте кнопку <b>BOOTSEL</b> на плате и подключите её порт USB-C к компьютеру.</li><li>Отпустите кнопку. Появится диск с именем <code>RP2350</code>.</li><li>Скопируйте на него файл <b>.uf2</b>. Плата перезапустится сама, и диск исчезнет: это нормально.</li><li>Отключите плату.</li></ol></div></details>
 
-<details><summary><span class="en">2. Burn the CD</span><span class="it">2. Masterizza il CD</span></summary><div class="in">
+<details><summary><span class="en">2. Burn the CD</span><span class="it">2. Masterizza il CD</span><span class="pt">2. Grave o CD</span><span class="ru">2. Запишите CD</span></summary><div class="in">
 <div class="en"><p>Use a blank <b>CD-R</b> and burn the .iso <b>as a disc image</b>, not as a file.</p><ul><li><b>Windows</b>: right-click the .iso, then <i>Burn disc image</i>. On Windows 11 it is under <i>Show more options</i>.</li><li><b>macOS</b>: right-click the .iso in the Finder, then <i>Burn Disk Image to Disc</i>.</li><li><b>Linux</b>: use Brasero or K3b, <i>Burn image</i>.</li></ul><p><b>Check it</b>: open the finished disc. You must see <code>CDJ_200.HEX</code>. If you see an .iso file, it was burned the wrong way.</p></div>
-<div class="it"><p>Usa un <b>CD-R</b> vuoto e masterizza la .iso <b>come immagine disco</b>, non come file.</p><ul><li><b>Windows</b>: tasto destro sulla .iso, poi <i>Masterizza immagine disco</i>. In Windows 11 è sotto <i>Mostra altre opzioni</i>.</li><li><b>macOS</b>: tasto destro sulla .iso nel Finder, poi <i>Masterizza immagine disco</i>.</li><li><b>Linux</b>: usa Brasero o K3b, <i>Masterizza immagine</i>.</li></ul><p><b>Controlla</b>: apri il disco finito. Devi vedere <code>CDJ_200.HEX</code>. Se vedi un file .iso, è stato masterizzato nel modo sbagliato.</p></div></div></details>
+<div class="it"><p>Usa un <b>CD-R</b> vuoto e masterizza la .iso <b>come immagine disco</b>, non come file.</p><ul><li><b>Windows</b>: tasto destro sulla .iso, poi <i>Masterizza immagine disco</i>. In Windows 11 è sotto <i>Mostra altre opzioni</i>.</li><li><b>macOS</b>: tasto destro sulla .iso nel Finder, poi <i>Masterizza immagine disco</i>.</li><li><b>Linux</b>: usa Brasero o K3b, <i>Masterizza immagine</i>.</li></ul><p><b>Controlla</b>: apri il disco finito. Devi vedere <code>CDJ_200.HEX</code>. Se vedi un file .iso, è stato masterizzato nel modo sbagliato.</p></div>
+<div class="pt"><p>Use um <b>CD-R</b> virgem e grave a .iso <b>como imagem de disco</b>, não como arquivo.</p><ul><li><b>Windows</b>: clique com o botão direito na .iso e escolha <i>Gravar imagem de disco</i>. No Windows 11 fica em <i>Mostrar mais opções</i>.</li><li><b>macOS</b>: clique com o botão direito na .iso no Finder e escolha a opção de gravar a imagem em disco.</li><li><b>Linux</b>: use o Brasero ou o K3b, com a opção de gravar imagem.</li></ul><p><b>Confira</b>: abra o disco pronto. Você deve ver <code>CDJ_200.HEX</code>. Se aparecer um arquivo .iso, ele foi gravado do jeito errado.</p></div>
+<div class="ru"><p>Возьмите чистый <b>CD-R</b> и запишите .iso <b>как образ диска</b>, а не как файл.</p><ul><li><b>Windows</b>: щёлкните .iso правой кнопкой и выберите <i>Записать образ диска</i>. В Windows 11 этот пункт находится в меню <i>Показать дополнительные параметры</i>.</li><li><b>macOS</b>: щёлкните .iso правой кнопкой в Finder и выберите запись образа на диск.</li><li><b>Linux</b>: используйте Brasero или K3b, функцию записи образа.</li></ul><p><b>Проверьте</b>: откройте готовый диск. На нём должен быть <code>CDJ_200.HEX</code>. Если вы видите файл .iso, диск записан неправильно.</p></div></div></details>
 
-<details><summary><span class="en">3. Connect the board to the player</span><span class="it">3. Collega la scheda al lettore</span></summary><div class="in">
+<details><summary><span class="en">3. Connect the board to the player</span><span class="it">3. Collega la scheda al lettore</span><span class="pt">3. Conecte a placa ao aparelho</span><span class="ru">3. Подключите плату к плееру</span></summary><div class="in">
 <p class="en">Three wires, to a connector that is already inside the player. <b>Unplug the player from the mains first.</b> Drawings and parts are in the <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/hardware.md">hardware guide</a>.</p>
 <p class="it">Tre fili, a un connettore che nel lettore c'è già. <b>Prima stacca il lettore dalla rete.</b> Disegni e pezzi sono nella <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/it/hardware.md">guida all'hardware</a>.</p>
-<table><tr><th>CN106</th><th>RP2350-USB-A</th></tr><tr><td><span class="en">Pin 1</span><span class="it">Piedino 1</span></td><td>GP1</td></tr><tr><td><span class="en">Pin 2</span><span class="it">Piedino 2</span></td><td>GP0</td></tr><tr><td><span class="en">Pin 3</span><span class="it">Piedino 3</span></td><td><b><span class="en">Leave it unconnected</span><span class="it">Non va collegato</span></b></td></tr><tr><td><span class="en">Pin 4</span><span class="it">Piedino 4</span></td><td>GND</td></tr></table></div></details>
+<p class="pt">Três fios, em um conector que já existe dentro do aparelho. <b>Primeiro tire o aparelho da tomada.</b> Os desenhos e as peças estão no <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/hardware.md">guia de hardware</a>, em inglês.</p>
+<p class="ru">Три провода к разъёму, который уже есть внутри плеера. <b>Сначала выньте вилку плеера из розетки.</b> Схемы и список деталей есть в <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/hardware.md">руководстве по подключению</a> на английском.</p>
+<table><tr><th>CN106</th><th>RP2350-USB-A</th></tr><tr><td><span class="en">Pin 1</span><span class="it">Piedino 1</span><span class="pt">Pino 1</span><span class="ru">Контакт 1</span></td><td>GP1</td></tr><tr><td><span class="en">Pin 2</span><span class="it">Piedino 2</span><span class="pt">Pino 2</span><span class="ru">Контакт 2</span></td><td>GP0</td></tr><tr><td><span class="en">Pin 3</span><span class="it">Piedino 3</span><span class="pt">Pino 3</span><span class="ru">Контакт 3</span></td><td><b><span class="en">Leave it unconnected</span><span class="it">Non va collegato</span><span class="pt">Não conecte</span><span class="ru">Не подключать</span></b></td></tr><tr><td><span class="en">Pin 4</span><span class="it">Piedino 4</span><span class="pt">Pino 4</span><span class="ru">Контакт 4</span></td><td>GND</td></tr></table></div></details>
 
-<details><summary><span class="en">4. Install on the player</span><span class="it">4. Installa sul lettore</span></summary><div class="in">
+<details><summary><span class="en">4. Install on the player</span><span class="it">4. Installa sul lettore</span><span class="pt">4. Instale no aparelho</span><span class="ru">4. Установите на плеер</span></summary><div class="in">
 <ol class="en"><li>Close the player and power the board from its USB-C port. No stick yet.</li><li>With the player off, hold <b>TEXT MODE + WAH</b> and turn it on.</li><li>The display shows <code>DOWNLOAD</code>. Release the buttons and insert the CD.</li><li><b>Wait, and do not touch the power.</b> At the end the display shows <code>COMPLETE</code> and the CD comes out.</li><li>Turn the player off and on. Try a normal audio CD first, then insert the stick and hold <b>TEXT MODE</b> for 1 second.</li></ol>
 <ol class="it"><li>Richiudi il lettore e alimenta la scheda dalla sua USB-C. Ancora niente chiavetta.</li><li>A lettore spento, tieni premuti <b>TEXT MODE + WAH</b> e accendilo.</li><li>Il display mostra <code>DOWNLOAD</code>. Rilascia i tasti e inserisci il CD.</li><li><b>Aspetta, e non toccare l'alimentazione.</b> Alla fine il display mostra <code>COMPLETE</code> e il CD esce.</li><li>Spegni e riaccendi il lettore. Prova prima un normale CD audio, poi inserisci la chiavetta e tieni premuto <b>TEXT MODE</b> per 1 secondo.</li></ol>
-<p class="en">Full guide, later updates and troubleshooting: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/install.md">installation</a>.</p><p class="it">Guida completa, aggiornamenti successivi e problemi: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/it/install.md">installazione</a>.</p></div></details>
+<ol class="pt"><li>Feche o aparelho e alimente a placa pela porta USB-C. Ainda sem pendrive.</li><li>Com o aparelho desligado, mantenha pressionados <b>TEXT MODE + WAH</b> e ligue-o.</li><li>O display mostra <code>DOWNLOAD</code>. Solte os botões e insira o CD.</li><li><b>Espere e não mexa na energia.</b> No final o display mostra <code>COMPLETE</code> e o CD sai.</li><li>Desligue e ligue o aparelho. Teste primeiro um CD de áudio comum, depois insira o pendrive e mantenha <b>TEXT MODE</b> pressionado por 1 segundo.</li></ol>
+<ol class="ru"><li>Закройте плеер и подайте питание на плату через порт USB-C. Флешку пока не вставляйте.</li><li>На выключенном плеере удерживайте <b>TEXT MODE + WAH</b> и включите его.</li><li>На дисплее появится <code>DOWNLOAD</code>. Отпустите кнопки и вставьте CD.</li><li><b>Ждите и не отключайте питание.</b> В конце на дисплее появится <code>COMPLETE</code>, и CD выйдет.</li><li>Выключите и снова включите плеер. Сначала проверьте обычный аудио-CD, затем вставьте флешку и удерживайте <b>TEXT MODE</b> 1 секунду.</li></ol>
+<p class="en">Full guide, later updates and troubleshooting: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/install.md">installation</a>.</p><p class="it">Guida completa, aggiornamenti successivi e problemi: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/it/install.md">installazione</a>.</p>
+<p class="pt">Guia completo, próximas atualizações e solução de problemas: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/install.md">instalação</a>, em inglês.</p>
+<p class="ru">Полное руководство, последующие обновления и решение проблем: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/install.md">установка</a> на английском.</p></div></details>
 
-<h2 class="h2"><span class="en">Questions</span><span class="it">Domande</span></h2>
+<h2 class="h2"><span class="en">Questions</span><span class="it">Domande</span><span class="pt">Perguntas</span><span class="ru">Вопросы</span></h2>
 
-<details><summary><span class="en">Where do I find the original firmware?</span><span class="it">Dove trovo il firmware originale?</span></summary><div class="in">
+<details><summary><span class="en">Where do I find the original firmware?</span><span class="it">Dove trovo il firmware originale?</span><span class="pt">Onde encontro o firmware original?</span><span class="ru">Где взять оригинальную прошивку?</span></summary><div class="in">
 <p class="en">In the <a href="https://github.com/ilCasanova/CDJ-200U/releases">release page</a>, as <code>CDJ-200_original_1.40_restore.iso</code>. It is Pioneer's own file, unmodified. If you still have Pioneer's update package, you can use the <code>CDJ_200.HEX</code> inside it.</p>
-<p class="it">Nella <a href="https://github.com/ilCasanova/CDJ-200U/releases">pagina della release</a>, col nome <code>CDJ-200_original_1.40_restore.iso</code>. È il file di Pioneer, non modificato. Se hai ancora il pacchetto di aggiornamento di Pioneer, puoi usare il <code>CDJ_200.HEX</code> che contiene.</p></div></details>
+<p class="it">Nella <a href="https://github.com/ilCasanova/CDJ-200U/releases">pagina della release</a>, col nome <code>CDJ-200_original_1.40_restore.iso</code>. È il file di Pioneer, non modificato. Se hai ancora il pacchetto di aggiornamento di Pioneer, puoi usare il <code>CDJ_200.HEX</code> che contiene.</p>
+<p class="pt">Na <a href="https://github.com/ilCasanova/CDJ-200U/releases">página da release</a>, com o nome <code>CDJ-200_original_1.40_restore.iso</code>. É o arquivo da própria Pioneer, sem modificações. Se você ainda tem o pacote de atualização da Pioneer, pode usar o <code>CDJ_200.HEX</code> que está dentro dele.</p>
+<p class="ru">На <a href="https://github.com/ilCasanova/CDJ-200U/releases">странице релиза</a>, файл <code>CDJ-200_original_1.40_restore.iso</code>. Это файл самой Pioneer, без изменений. Если у вас сохранился пакет обновления Pioneer, можно взять <code>CDJ_200.HEX</code> из него.</p></div></details>
 
-<details><summary><span class="en">How do I go back to the original?</span><span class="it">Come torno all'originale?</span></summary><div class="in">
+<details><summary><span class="en">How do I go back to the original?</span><span class="it">Come torno all'originale?</span><span class="pt">Como volto ao original?</span><span class="ru">Как вернуться к оригиналу?</span></summary><div class="in">
 <p class="en">Burn <code>CDJ-200_original_1.40_restore.iso</code> as it is, <b>without</b> passing it through this page, and install it in the same way with TEXT MODE + WAH. Then unplug the cable from CN106. Keep that file. This has not been tried step by step on a real player yet.</p>
-<p class="it">Masterizza <code>CDJ-200_original_1.40_restore.iso</code> così com'è, <b>senza</b> passarla da questa pagina, e installala allo stesso modo con TEXT MODE + WAH. Poi stacca il cavetto da CN106. Conserva quel file. Non è ancora stato provato passo per passo su un lettore vero.</p></div></details>
+<p class="it">Masterizza <code>CDJ-200_original_1.40_restore.iso</code> così com'è, <b>senza</b> passarla da questa pagina, e installala allo stesso modo con TEXT MODE + WAH. Poi stacca il cavetto da CN106. Conserva quel file. Non è ancora stato provato passo per passo su un lettore vero.</p>
+<p class="pt">Grave <code>CDJ-200_original_1.40_restore.iso</code> como está, <b>sem</b> passá-lo por esta página, e instale do mesmo jeito com TEXT MODE + WAH. Depois desconecte o cabo do CN106. Guarde esse arquivo. Isso ainda não foi testado passo a passo em um aparelho real.</p>
+<p class="ru">Запишите <code>CDJ-200_original_1.40_restore.iso</code> как есть, <b>не</b> пропуская его через эту страницу, и установите так же, с помощью TEXT MODE + WAH. Затем отсоедините кабель от CN106. Сохраните этот файл. На настоящем плеере эта процедура ещё не проверялась шаг за шагом.</p></div></details>
 
-<details><summary><span class="en">What does this page do, exactly?</span><span class="it">Cosa fa, di preciso, questa pagina?</span></summary><div class="in">
+<details><summary><span class="en">What does this page do, exactly?</span><span class="it">Cosa fa, di preciso, questa pagina?</span><span class="pt">O que esta página faz, exatamente?</span><span class="ru">Что именно делает эта страница?</span></summary><div class="in">
 <p class="en">It reads the original firmware, checks that it is version 1.40, replaces and adds only the bytes of the CDJ-200U patch, and writes the result into the disc image and into the board's file. Then it compares the SHA-256 of both with the expected one: if a single byte differs, it gives you nothing. Everything happens in your browser, and the file is not sent anywhere.</p>
-<p class="it">Legge il firmware originale, controlla che sia la versione 1.40, sostituisce e aggiunge solo i byte della patch CDJ-200U, e scrive il risultato nell'immagine disco e nel file della scheda. Poi confronta lo SHA-256 dei due file con quello atteso: se cambia anche un solo byte, non ti dà niente. Tutto avviene nel tuo browser, e il file non viene inviato da nessuna parte.</p></div></details>
+<p class="it">Legge il firmware originale, controlla che sia la versione 1.40, sostituisce e aggiunge solo i byte della patch CDJ-200U, e scrive il risultato nell'immagine disco e nel file della scheda. Poi confronta lo SHA-256 dei due file con quello atteso: se cambia anche un solo byte, non ti dà niente. Tutto avviene nel tuo browser, e il file non viene inviato da nessuna parte.</p>
+<p class="pt">Ela lê o firmware original, verifica se é a versão 1.40, substitui e adiciona somente os bytes do patch CDJ-200U e grava o resultado na imagem de disco e no arquivo da placa. Depois compara o SHA-256 dos dois com o esperado: se um único byte for diferente, ela não entrega nada. Tudo acontece no seu navegador, e o arquivo não é enviado para lugar nenhum.</p>
+<p class="ru">Она читает оригинальную прошивку, проверяет, что это версия 1.40, заменяет и добавляет только байты патча CDJ-200U и записывает результат в образ диска и в файл для платы. Затем она сравнивает SHA-256 обоих файлов с ожидаемыми: если отличается хотя бы один байт, вы ничего не получите. Всё происходит в вашем браузере, файл никуда не отправляется.</p></div></details>
 
-<details><summary><span class="en">Can I use it for another CDJ?</span><span class="it">Posso usarla per un altro CDJ?</span></summary><div class="in">
-<p class="en">No. These files are only for the CDJ-200. The page refuses the firmware of other models.</p><p class="it">No. Questi file sono solo per il CDJ-200. La pagina rifiuta il firmware degli altri modelli.</p></div></details>
+<details><summary><span class="en">Can I use it for another CDJ?</span><span class="it">Posso usarla per un altro CDJ?</span><span class="pt">Posso usar em outro CDJ?</span><span class="ru">Можно ли использовать это для другого CDJ?</span></summary><div class="in">
+<p class="en">No. These files are only for the CDJ-200. The page refuses the firmware of other models.</p><p class="it">No. Questi file sono solo per il CDJ-200. La pagina rifiuta il firmware degli altri modelli.</p>
+<p class="pt">Não. Estes arquivos são somente para o CDJ-200. A página recusa o firmware de outros modelos.</p>
+<p class="ru">Нет. Эти файлы только для CDJ-200. Страница не принимает прошивки других моделей.</p></div></details>
 </section>
 
 <footer>
 <p><b>CDJ-200U</b> · Andrea Casanova · <a href="https://github.com/ilCasanova/CDJ-200U">github.com/ilCasanova/CDJ-200U</a></p>
 <p class="en">Independent project, not affiliated with Pioneer, Pioneer DJ or AlphaTheta. The original firmware belongs to its owner: this page contains only the bytes added by this project. Code under the Apache License 2.0.</p>
 <p class="it">Progetto indipendente, non affiliato a Pioneer, Pioneer DJ o AlphaTheta. Il firmware originale appartiene al suo proprietario: questa pagina contiene solo i byte aggiunti da questo progetto. Codice sotto Apache License 2.0.</p>
+<p class="pt">Projeto independente, sem vínculo com Pioneer, Pioneer DJ ou AlphaTheta. O firmware original pertence ao seu proprietário: esta página contém somente os bytes adicionados por este projeto. Código sob a Apache License 2.0.</p>
+<p class="ru">Независимый проект, не связанный с Pioneer, Pioneer DJ или AlphaTheta. Оригинальная прошивка принадлежит её правообладателю: эта страница содержит только байты, добавленные этим проектом. Код распространяется по лицензии Apache License 2.0.</p>
 </footer>
 </div>
 
@@ -220,22 +267,25 @@ function sha256(b) {
   return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
 
-/* messages: [title, text] in English and Italian */
+/* messages: [title, text] in the order of LANGS */
+const LANGS = ['en', 'it', 'pt', 'ru'];
 const M = {
-  empty: [['The file is empty', 'Download or copy it again.'], ['Il file è vuoto', 'Scaricalo o copialo di nuovo.']],
-  big: [['The file is too large', 'The original firmware is about 1.3 MB.'], ['Il file è troppo grande', 'Il firmware originale è di circa 1,3 MB.']],
-  archive: [['This is an archive or a program', 'Extract it first, then use the CDJ_200.HEX inside it.'], ['Questo è un archivio o un programma', 'Prima estrailo, poi usa il CDJ_200.HEX che contiene.']],
-  uf2: [['This is the file for the board', 'Here you need Pioneer\'s original firmware: CDJ-200_original_1.40_restore.iso or CDJ_200.HEX.'], ['Questo è il file per la scheda', 'Qui serve il firmware originale Pioneer: CDJ-200_original_1.40_restore.iso oppure CDJ_200.HEX.']],
-  noHex: [['There is no CDJ_200.HEX in this disc image', 'Use CDJ-200_original_1.40_restore.iso from the release.'], ['In questa immagine disco non c\'è CDJ_200.HEX', 'Usa CDJ-200_original_1.40_restore.iso, dalla release.']],
-  type: [['This is not a CDJ-200 firmware', 'Use CDJ-200_original_1.40_restore.iso from the release, or CDJ_200.HEX version 1.40.'], ['Questo non è un firmware del CDJ-200', 'Usa CDJ-200_original_1.40_restore.iso, dalla release, oppure CDJ_200.HEX versione 1.40.']],
-  damaged: [['The file is damaged or incomplete', 'Its internal checksums do not match. Download or copy it again.'], ['Il file è rovinato o incompleto', 'Le sue somme di controllo interne non tornano. Scaricalo o copialo di nuovo.']],
-  model: [['This firmware is for another player', 'CDJ-200U works only on the Pioneer CDJ-200.'], ['Questo firmware è di un altro lettore', 'CDJ-200U funziona solo sul Pioneer CDJ-200.']],
-  patched: [['This firmware already contains CDJ-200U', 'Start from Pioneer\'s original file: CDJ-200_original_1.40_restore.iso, from the release.'], ['Questo firmware contiene già CDJ-200U', 'Parti dal file originale Pioneer: CDJ-200_original_1.40_restore.iso, dalla release.']],
-  version: [['It is a CDJ-200 firmware, but not the original 1.40', 'It is another version, or it was modified. Use CDJ-200_original_1.40_restore.iso, from the release.'], ['È un firmware del CDJ-200, ma non la 1.40 originale', 'È un\'altra versione, oppure è stato modificato. Usa CDJ-200_original_1.40_restore.iso, dalla release.']],
-  build: [['The files could not be built correctly', 'The final check failed, so nothing can be saved. This page may be damaged: download it again.'], ['I file non sono stati creati correttamente', 'Il controllo finale non è riuscito, quindi non c\'è niente da salvare. Questa pagina può essere rovinata: scaricala di nuovo.']],
-  ok: [['Original firmware 1.40 recognised', 'Your two files are ready and match the expected ones byte by byte.'], ['Firmware originale 1.40 riconosciuto', 'I due file sono pronti e identici a quelli attesi, byte per byte.']],
-  work: [['Checking the file…', ''], ['Controllo il file…', '']]
+  empty: [['The file is empty', 'Download or copy it again.'], ['Il file è vuoto', 'Scaricalo o copialo di nuovo.'], ['O arquivo está vazio', 'Baixe ou copie de novo.'], ['Файл пуст', 'Скачайте или скопируйте его ещё раз.']],
+  big: [['The file is too large', 'The original firmware is about 1.3 MB.'], ['Il file è troppo grande', 'Il firmware originale è di circa 1,3 MB.'], ['O arquivo é grande demais', 'O firmware original tem cerca de 1,3 MB.'], ['Файл слишком большой', 'Оригинальная прошивка занимает около 1,3 МБ.']],
+  archive: [['This is an archive or a program', 'Extract it first, then use the CDJ_200.HEX inside it.'], ['Questo è un archivio o un programma', 'Prima estrailo, poi usa il CDJ_200.HEX che contiene.'], ['Isto é um arquivo compactado ou um programa', 'Extraia primeiro e depois use o CDJ_200.HEX que está dentro.'], ['Это архив или программа', 'Сначала распакуйте, затем используйте CDJ_200.HEX из него.']],
+  uf2: [['This is the file for the board', 'Here you need Pioneer\'s original firmware: CDJ-200_original_1.40_restore.iso or CDJ_200.HEX.'], ['Questo è il file per la scheda', 'Qui serve il firmware originale Pioneer: CDJ-200_original_1.40_restore.iso oppure CDJ_200.HEX.'], ['Este é o arquivo da placa', 'Aqui é preciso o firmware original da Pioneer: CDJ-200_original_1.40_restore.iso ou CDJ_200.HEX.'], ['Это файл для платы', 'Здесь нужна оригинальная прошивка Pioneer: CDJ-200_original_1.40_restore.iso или CDJ_200.HEX.']],
+  noHex: [['There is no CDJ_200.HEX in this disc image', 'Use CDJ-200_original_1.40_restore.iso from the release.'], ['In questa immagine disco non c\'è CDJ_200.HEX', 'Usa CDJ-200_original_1.40_restore.iso, dalla release.'], ['Não há CDJ_200.HEX nesta imagem de disco', 'Use CDJ-200_original_1.40_restore.iso, da release.'], ['В этом образе диска нет CDJ_200.HEX', 'Используйте CDJ-200_original_1.40_restore.iso из релиза.']],
+  type: [['This is not a CDJ-200 firmware', 'Use CDJ-200_original_1.40_restore.iso from the release, or CDJ_200.HEX version 1.40.'], ['Questo non è un firmware del CDJ-200', 'Usa CDJ-200_original_1.40_restore.iso, dalla release, oppure CDJ_200.HEX versione 1.40.'], ['Isto não é um firmware do CDJ-200', 'Use CDJ-200_original_1.40_restore.iso, da release, ou CDJ_200.HEX versão 1.40.'], ['Это не прошивка CDJ-200', 'Используйте CDJ-200_original_1.40_restore.iso из релиза или CDJ_200.HEX версии 1.40.']],
+  damaged: [['The file is damaged or incomplete', 'Its internal checksums do not match. Download or copy it again.'], ['Il file è rovinato o incompleto', 'Le sue somme di controllo interne non tornano. Scaricalo o copialo di nuovo.'], ['O arquivo está corrompido ou incompleto', 'As somas de verificação internas não conferem. Baixe ou copie de novo.'], ['Файл повреждён или неполный', 'Его внутренние контрольные суммы не сходятся. Скачайте или скопируйте его ещё раз.']],
+  model: [['This firmware is for another player', 'CDJ-200U works only on the Pioneer CDJ-200.'], ['Questo firmware è di un altro lettore', 'CDJ-200U funziona solo sul Pioneer CDJ-200.'], ['Este firmware é de outro aparelho', 'O CDJ-200U funciona somente no Pioneer CDJ-200.'], ['Это прошивка другого плеера', 'CDJ-200U работает только на Pioneer CDJ-200.']],
+  patched: [['This firmware already contains CDJ-200U', 'Start from Pioneer\'s original file: CDJ-200_original_1.40_restore.iso, from the release.'], ['Questo firmware contiene già CDJ-200U', 'Parti dal file originale Pioneer: CDJ-200_original_1.40_restore.iso, dalla release.'], ['Este firmware já contém o CDJ-200U', 'Comece pelo arquivo original da Pioneer: CDJ-200_original_1.40_restore.iso, da release.'], ['Эта прошивка уже содержит CDJ-200U', 'Начните с оригинального файла Pioneer: CDJ-200_original_1.40_restore.iso из релиза.']],
+  version: [['It is a CDJ-200 firmware, but not the original 1.40', 'It is another version, or it was modified. Use CDJ-200_original_1.40_restore.iso, from the release.'], ['È un firmware del CDJ-200, ma non la 1.40 originale', 'È un\'altra versione, oppure è stato modificato. Usa CDJ-200_original_1.40_restore.iso, dalla release.'], ['É um firmware do CDJ-200, mas não o 1.40 original', 'É outra versão ou foi modificado. Use CDJ-200_original_1.40_restore.iso, da release.'], ['Это прошивка CDJ-200, но не оригинальная 1.40', 'Это другая версия, или файл был изменён. Используйте CDJ-200_original_1.40_restore.iso из релиза.']],
+  build: [['The files could not be built correctly', 'The final check failed, so nothing can be saved. This page may be damaged: download it again.'], ['I file non sono stati creati correttamente', 'Il controllo finale non è riuscito, quindi non c\'è niente da salvare. Questa pagina può essere rovinata: scaricala di nuovo.'], ['Não foi possível criar os arquivos corretamente', 'A verificação final falhou, então não há nada para salvar. Esta página pode estar corrompida: baixe de novo.'], ['Не удалось правильно создать файлы', 'Итоговая проверка не пройдена, поэтому сохранять нечего. Возможно, эта страница повреждена: скачайте её заново.']],
+  ok: [['Original firmware 1.40 recognised', 'Your two files are ready and match the expected ones byte by byte.'], ['Firmware originale 1.40 riconosciuto', 'I due file sono pronti e identici a quelli attesi, byte per byte.'], ['Firmware original 1.40 reconhecido', 'Os dois arquivos estão prontos e são idênticos aos esperados, byte a byte.'], ['Оригинальная прошивка 1.40 распознана', 'Оба файла готовы и побайтно совпадают с ожидаемыми.']],
+  work: [['Checking the file…', ''], ['Controllo il file…', ''], ['Verificando o arquivo…', ''], ['Проверяю файл…', '']]
 };
+const HINT = [['They are ready when steps 1 and 2 are done.', 'Sono pronti quando i passi 1 e 2 sono fatti.', 'Eles ficam prontos quando os passos 1 e 2 estiverem concluídos.', 'Они будут готовы, когда выполнены шаги 1 и 2.'],
+  ['Save both: they always go together.', 'Salvali tutti e due: vanno sempre insieme.', 'Salve os dois: eles sempre andam juntos.', 'Сохраните оба: они всегда используются вместе.']];
 const fail = c => { const e = new Error(c); e.code = c; throw e; };
 
 function hexFromIso(b) {
@@ -301,14 +351,14 @@ let files = null;
 function show(code, cls, name) {
   const box = document.createElement('div'); box.className = 'msg ' + cls; const i = document.createElement('i'); i.textContent = cls === 'good' ? '✓' : cls === 'bad' ? '!' : '…'; i.setAttribute('aria-hidden', 'true'); box.append(i);
   const w = document.createElement('div');
-  ['en', 'it'].forEach((l, k) => { const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'); d.className = l; b.textContent = M[code][k][0]; p.textContent = M[code][k][1]; d.append(b, p); w.append(d); });
+  LANGS.forEach((l, k) => { const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'); d.className = l; b.textContent = M[code][k][0]; p.textContent = M[code][k][1]; d.append(b, p); w.append(d); });
   if (name) { const c = document.createElement('code'); c.textContent = name; w.append(c); }
   box.append(w); $('status').replaceChildren(box);
 }
 function refresh() {
   const ok = files && $('agree').checked; $('iso').disabled = $('uf2').disabled = !ok;
   $('c1').classList.toggle('done', !!files); $('c2').classList.toggle('done', $('agree').checked);
-  $('hint-en').textContent = ok ? 'Save both: they always go together.' : 'They are ready when steps 1 and 2 are done.'; $('hint-it').textContent = ok ? 'Salvali tutti e due: vanno sempre insieme.' : 'Sono pronti quando i passi 1 e 2 sono fatti.';
+  LANGS.forEach((l, k) => $('hint-' + l).textContent = HINT[ok ? 1 : 0][k]);
 }
 async function take(f) {
   if (!f) return;
@@ -332,7 +382,7 @@ addEventListener('dragenter', e => { e.preventDefault(); depth++; $('drop').clas
 addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('drop').classList.remove('over'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); depth = 0; $('drop').classList.remove('over'); const l = [...e.dataTransfer.files]; take(l.find(f => /\.(iso|hex)$/i.test(f.name)) || l[0]); });
-lang(/^it/i.test(navigator.language || '') ? 'it' : 'en'); refresh();
+lang(LANGS.find(l => (navigator.language || '').toLowerCase().startsWith(l)) || 'en'); refresh();
 </script>
 </body>
 </html>
