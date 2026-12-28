@@ -60,4 +60,4 @@ No. È un progetto indipendente, senza legami con Pioneer, Pioneer DJ o AlphaThe
 Sì. Cita Andrea Casanova come creatore originale: vedi [LICENSE](../../LICENSE) e [NOTICE](../../NOTICE).
 
 **Per cosa sta la U?**
-Unlocked, Ultimate, oppure *"Uat"ever you want*: quello che vuoi tu.
+USB, Unlocked, Ultimate, oppure *"Uat"ever you want*: quello che vuoi tu.

@@ -20,7 +20,7 @@ I have a CDJ-200 and I love it, but nobody burns CDs anymore. I wanted to play f
 
 Other ways to modernise an old player replace what is inside, or turn it into a computer controller. Here the player keeps doing its own job.
 
-I called it **CDJ-200U**. U for *Unlocked*, *Ultimate*, or *"Uat"ever you want*.
+I called it **CDJ-200U**. U for *USB*, *Unlocked*, *Ultimate*, or *"Uat"ever you want*.
 
 The whole story is [here](docs/en/story.md).
 

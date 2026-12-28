@@ -60,4 +60,4 @@ No. It is an independent project, with no connection to Pioneer, Pioneer DJ or A
 Yes. Credit Andrea Casanova as the original creator: see [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE).
 
 **What does the U stand for?**
-Unlocked, Ultimate, or *"Uat"ever you want*.
+USB, Unlocked, Ultimate, or *"Uat"ever you want*.

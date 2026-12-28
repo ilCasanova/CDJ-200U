@@ -41,7 +41,7 @@ The last part was the one I cared about most, because it is what you feel under 
 
 ## The name
 
-I called it **CDJ-200U**. The U stands for *Unlocked*, or *Ultimate*, or *"Uat"ever you want*.
+I called it **CDJ-200U**. The U stands for *USB*, *Unlocked*, *Ultimate*, or *"Uat"ever you want*.
 
 The logo comes from the same idea: a J that completes itself and becomes a U.
 

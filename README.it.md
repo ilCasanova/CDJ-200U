@@ -20,7 +20,7 @@ Ho un CDJ-200 a cui tengo, ma ormai nessuno masterizza più CD. Volevo suonare d
 
 Di solito, per rimodernare un vecchio lettore, si sostituisce quello che c'è dentro o lo si trasforma in un controller per il computer. Qui il lettore continua a fare il suo mestiere.
 
-L'ho chiamato **CDJ-200U**. U come *Unlocked*, *Ultimate*, oppure *"Uat"ever you want*: quello che vuoi tu.
+L'ho chiamato **CDJ-200U**. U come *USB*, *Unlocked*, *Ultimate*, oppure *"Uat"ever you want*: quello che vuoi tu.
 
 La storia completa è [qui](docs/it/story.md).
 
