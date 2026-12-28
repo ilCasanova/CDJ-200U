@@ -3,9 +3,10 @@
 firmware 1.40 into the CD image and the UF2 of CDJ-200U. The page holds only what this project adds:
 the bytes that differ from the original, the empty shell of the disc image and the UF2 without the player's firmware.
 
-    python make_patcher.py --version 1.00 --original CDJ_200.HEX --iso CD-update.iso --uf2 RP2350.uf2 --out Patcher.html
+    python make_patcher.py --original CDJ_200.HEX --build 1.00 CD-update.iso RP2350.uf2 --out Patcher.html
 
---original: Pioneer's CDJ_200.HEX 1.40, or a disc image that contains it. --iso and --uf2: the two finished files."""
+--original: Pioneer's CDJ_200.HEX 1.40, or a disc image that contains it. --build: a version with its two finished files;
+repeat it to let the user choose between versions, latest first."""
 import argparse, base64, hashlib, json, os, struct, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'firmware', 'cdj-patch'))
 import cdjhex
@@ -46,13 +47,8 @@ def expand(size, data, old=b''):
     while p < len(data): o, n = struct.unpack('<II', data[p:p + 8]); img[o:o + n] = data[p + 8:p + 8 + n]; p += 8 + n
     return bytes(img)
 
-def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for k in ('version', 'original', 'iso', 'uf2', 'out'): a.add_argument('--' + k, required=True)
-    a = a.parse_args(); rd = lambda p: open(p, 'rb').read()
-    orig = rd(a.original)
-    if orig[0x8001:0x8006] == b'CD001': o, n = find_hex(orig); orig = orig[o:o + n]
-    old = image(orig); iso, uf2 = rd(a.iso), rd(a.uf2)
+def pack(old, version, iso, uf2):
+    """What the page needs to build one version."""
     at, n = find_hex(iso); new = image(iso[at:at + n])
     assert hex_text(new, 16) == iso[at:at + n], 'the HEX in the disc image was not written by cdjhex.write_hex'
     shell = iso[:at] + bytes(n) + iso[at + n:]
@@ -67,14 +63,25 @@ def main():
     assert rebuild(flash) == uf2, 'unexpected UF2 layout'
     diff = sparse(new, old); sh = sparse(shell)
     assert expand(len(new), diff, old) == new and expand(len(shell), sh) == shell
-    name = 'CDJ-200U_v%s_' % a.version
-    data = dict(version=a.version, origLen=len(old), origSha=sha(old), newLen=len(new), newSha=sha(new), diff=b64(diff),
+    print('v%s: %d bytes of the player firmware kept from the original, %d of this project' % (version, sum(x == y for x, y in zip(old, new)), sum(x != y for x, y in zip(old, new)) + len(new) - len(old)))
+    for x, f in ((iso, 'CD-update.iso'), (uf2, 'RP2350.uf2')): print(sha(x), 'CDJ-200U_v%s_%s' % (version, f))
+    name = 'CDJ-200U_v%s_' % version
+    return dict(version=version, origLen=len(old), origSha=sha(old), newLen=len(new), newSha=sha(new), diff=b64(diff),
                 iso=dict(name=name + 'CD-update.iso', size=len(iso), sha=sha(iso), hexAt=at, shell=b64(sh)),
                 uf2=dict(name=name + 'RP2350.uf2', size=len(uf2), sha=sha(uf2), hexAt=hx, space=HEX_SPACE, block0=b64(uf2[:512]), head=b64(head), tail=b64(tail), pre=b64(flash[:hx]), post=b64(flash[hx + HEX_SPACE:])))
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for k in ('original', 'out'): a.add_argument('--' + k, required=True)
+    a.add_argument('--build', nargs=3, action='append', required=True, metavar=('VERSION', 'ISO', 'UF2'))
+    a = a.parse_args(); rd = lambda p: open(p, 'rb').read()
+    orig = rd(a.original)
+    if orig[0x8001:0x8006] == b'CD001': o, n = find_hex(orig); orig = orig[o:o + n]
+    old = image(orig); data = [pack(old, v, rd(i), rd(u)) for v, i, u in a.build]
+    assert len({d['version'] for d in data}) == len(data), 'the same version twice'
     logo = rd(os.path.join(HERE, '..', 'docs', 'img', 'logo-dark.svg')).decode(); logo = logo[logo.index('<svg'):]
-    page = rd(os.path.join(HERE, 'template.html')).decode('utf-8').replace('__VERSION__', a.version).replace('__LOGO__', logo).replace('__DATA__', json.dumps(data))
+    page = rd(os.path.join(HERE, 'template.html')).decode('utf-8').replace('__VERSION__', data[0]['version']).replace('__LOGO__', logo).replace('__DATA__', json.dumps(data))
     open(a.out, 'w', encoding='utf-8', newline='\n').write(page)
-    print('%s: %d bytes. Player firmware: %d bytes kept from the original, %d of this project' % (a.out, os.path.getsize(a.out), sum(x == y for x, y in zip(old, new)), sum(x != y for x, y in zip(old, new)) + len(new) - len(old)))
-    for f in ('iso', 'uf2'): print(data[f]['sha'], data[f]['name'])
+    print('%s: %d bytes, %d version(s)' % (a.out, os.path.getsize(a.out), len(data)))
 
 if __name__ == '__main__': main()

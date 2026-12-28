@@ -52,7 +52,7 @@ The result is `build/cdj200u.uf2`. The libraries in `lib/` contain changes made 
 The Patcher is a single HTML page. It holds only the bytes that differ from the original firmware, the empty disc image and the UF2 without the player's firmware. Python 3 builds it from the two finished files:
 
 ```sh
-python patcher/make_patcher.py --version 1.00 --original CDJ_200.HEX --iso CD-update.iso --uf2 cdj200u.uf2 --out Patcher.html
+python patcher/make_patcher.py --original CDJ_200.HEX --build 1.00 CD-update.iso cdj200u.uf2 --out Patcher.html
 ```
 
-`--iso` is an ISO 9660 image with your `CDJ_200.HEX` in its root. The script stops if the ISO and the UF2 do not contain the same firmware. Texts and graphics are in `patcher/template.html`.
+`--build` takes the version, an ISO 9660 image with your `CDJ_200.HEX` in its root, and the UF2. Repeat it to offer more versions in the menu of the page, latest first. The script stops if the ISO and the UF2 do not contain the same firmware. Texts and graphics are in `patcher/template.html`.

@@ -29,6 +29,11 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.15;font-weight:500;margin:44px 0
 .card b,.card strong{color:var(--tx)}
 a{color:var(--pri)}
 code{font:14px/1.4 "Roboto Mono",Consolas,Menlo,monospace;background:var(--s3);border-radius:6px;padding:2px 6px;color:#d7e3ff;overflow-wrap:anywhere}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--s2)}
+.pick label{font-weight:500}
+.pick select{appearance:none;font:500 16px/1.2 inherit;font-family:inherit;color:var(--tx);background:var(--s3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a8c7fa'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:1px solid #3d4a61;border-radius:12px;padding:11px 44px 11px 16px;min-height:44px;max-width:100%;cursor:pointer}
+.pick select:hover{border-color:var(--pri)}
+.pick p{flex-basis:100%;margin:0;font-size:14px}
 #drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:20px 0 0;padding:40px 20px;border:2px dashed #3d4a61;border-radius:20px;background:var(--s2);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 #drop:hover,#drop.over,#file:focus-visible+#drop{border-color:var(--pri);background:#16233d;box-shadow:0 0 0 4px rgba(31,107,255,.18),0 0 40px rgba(31,107,255,.25)}
 #drop svg{width:52px;height:52px;fill:var(--pri)}
@@ -92,11 +97,13 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <p class="note ru">Работает без интернета, ничего не покидает ваш компьютер, и каждый файл проверяется побайтно. Только для Pioneer CDJ-200.</p>
 
 <div class="card" id="c1">
-<h2><span class="n">1</span><span class="en">Choose the original firmware</span><span class="it">Scegli il firmware originale</span><span class="pt">Escolha o firmware original</span><span class="ru">Выберите оригинальную прошивку</span></h2>
-<p class="en">Either file works, no need to extract anything:<br><code>CDJ-200_original_1.40_restore.iso</code> from the same release page as this tool, or your own <code>CDJ_200.HEX</code> version 1.40.</p>
-<p class="it">Va bene uno qualsiasi dei due, senza estrarre niente:<br><code>CDJ-200_original_1.40_restore.iso</code>, dalla stessa pagina della release di questo strumento, oppure il tuo <code>CDJ_200.HEX</code> versione 1.40.</p>
-<p class="pt">Qualquer um dos dois serve, sem extrair nada:<br><code>CDJ-200_original_1.40_restore.iso</code>, da mesma página da release desta ferramenta, ou o seu próprio <code>CDJ_200.HEX</code> versão 1.40.</p>
-<p class="ru">Подойдёт любой из двух файлов, распаковывать ничего не нужно:<br><code>CDJ-200_original_1.40_restore.iso</code> с той же страницы релиза, что и этот инструмент, или ваш собственный <code>CDJ_200.HEX</code> версии 1.40.</p>
+<h2><span class="n">1</span><span class="en">Choose the version and the original firmware</span><span class="it">Scegli la versione e il firmware originale</span><span class="pt">Escolha a versão e o firmware original</span><span class="ru">Выберите версию и оригинальную прошивку</span></h2>
+<div class="pick"><label for="ver"><span class="en">CDJ-200U version</span><span class="it">Versione di CDJ-200U</span><span class="pt">Versão do CDJ-200U</span><span class="ru">Версия CDJ-200U</span></label><select id="ver"></select>
+<p class="en">The latest one is already selected. If you change it, the page builds the files again.</p><p class="it">È già scelta la più recente. Se la cambi, la pagina ricrea i file.</p><p class="pt">A mais recente já está selecionada. Se você mudar, a página cria os arquivos de novo.</p><p class="ru">Уже выбрана последняя. Если выбрать другую, страница создаст файлы заново.</p></div>
+<p class="en">For the original firmware either file works, no need to extract anything:<br><code>CDJ-200_original_1.40_restore.iso</code> from the same release page as this tool, or your own <code>CDJ_200.HEX</code> version 1.40.</p>
+<p class="it">Per il firmware originale va bene uno di questi due file, senza estrarre niente:<br><code>CDJ-200_original_1.40_restore.iso</code>, dalla stessa pagina della release di questo strumento, oppure il tuo <code>CDJ_200.HEX</code> versione 1.40.</p>
+<p class="pt">Para o firmware original, qualquer um destes dois arquivos serve, sem extrair nada:<br><code>CDJ-200_original_1.40_restore.iso</code>, da mesma página da release desta ferramenta, ou o seu próprio <code>CDJ_200.HEX</code> versão 1.40.</p>
+<p class="ru">Для оригинальной прошивки подойдёт любой из этих двух файлов, распаковывать ничего не нужно:<br><code>CDJ-200_original_1.40_restore.iso</code> с той же страницы релиза, что и этот инструмент, или ваш собственный <code>CDJ_200.HEX</code> версии 1.40.</p>
 <input type="file" id="file" accept=".iso,.hex,.HEX,.ISO">
 <label id="drop" for="file">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
@@ -243,7 +250,8 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <script type="application/json" id="data">__DATA__</script>
 <script>
 'use strict';
-const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+const ALL = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);   /* one entry per version, latest first */
+let D = ALL[0];
 const un64 = s => { const b = atob(s), r = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; };
 const latin = (b, from, n) => { let s = ''; for (let i = from; i < from + n && i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
 const le32 = (b, p) => (b[p] | b[p + 1] << 8 | b[p + 2] << 16 | b[p + 3] << 24) >>> 0;
@@ -285,6 +293,7 @@ const M = {
   ok: [['Original firmware 1.40 recognised', 'Your two files are ready and match the expected ones byte by byte.'], ['Firmware originale 1.40 riconosciuto', 'I due file sono pronti e identici a quelli attesi, byte per byte.'], ['Firmware original 1.40 reconhecido', 'Os dois arquivos estão prontos e são idênticos aos esperados, byte a byte.'], ['Оригинальная прошивка 1.40 распознана', 'Оба файла готовы и побайтно совпадают с ожидаемыми.']],
   work: [['Checking the file…', ''], ['Controllo il file…', ''], ['Verificando o arquivo…', ''], ['Проверяю файл…', '']]
 };
+const LATEST = ['latest', 'la più recente', 'a mais recente', 'последняя'];
 const HINT = [['They are ready when steps 1 and 2 are done.', 'Sono pronti quando i passi 1 e 2 sono fatti.', 'Eles ficam prontos quando os passos 1 e 2 estiverem concluídos.', 'Они будут готовы, когда выполнены шаги 1 и 2.'],
   ['Save both: they always go together.', 'Salvali tutti e due: vanno sempre insieme.', 'Salve os dois: eles sempre andam juntos.', 'Сохраните оба: они всегда используются вместе.']];
 const fail = c => { const e = new Error(c); e.code = c; throw e; };
@@ -348,7 +357,7 @@ function build(b) {
   return {iso, uf2};
 }
 
-let files = null;
+let files = null, src = null;   /* src: the file given by the user, kept to build another version */
 function show(code, cls, name) {
   const box = document.createElement('div'); box.className = 'msg ' + cls; const i = document.createElement('i'); i.textContent = cls === 'good' ? '✓' : cls === 'bad' ? '!' : '…'; i.setAttribute('aria-hidden', 'true'); box.append(i);
   const w = document.createElement('div');
@@ -363,18 +372,24 @@ function refresh() {
 }
 async function take(f) {
   if (!f) return;
-  files = null; $('c3').classList.remove('done'); refresh(); show('work', 'warn', f.name); await new Promise(r => setTimeout(r, 40));
-  try { if (f.size > 64 << 20) fail('big'); files = build(new Uint8Array(await f.arrayBuffer())); show('ok', 'good', f.name); }
-  catch (e) { show(M[e.code] ? e.code : 'type', 'bad', f.name); }
+  src = f; files = null; $('c3').classList.remove('done'); refresh(); show('work', 'warn', f.name); await new Promise(r => setTimeout(r, 40));
+  try { if (f.size > 64 << 20) fail('big'); const b = new Uint8Array(await f.arrayBuffer()); if (f !== src) return; files = build(b); show('ok', 'good', f.name); }
+  catch (e) { if (f !== src) return; show(M[e.code] ? e.code : 'type', 'bad', f.name); }
   refresh();
 }
 function save(k) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([files[k]], {type: 'application/octet-stream'})); a.download = D[k].name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   save[k] = 1; if (save.iso && save.uf2) $('c3').classList.add('done');
 }
-function lang(l) { document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
+function pick(i) {
+  D = ALL[i]; files = null; save.iso = save.uf2 = 0; $('c3').classList.remove('done');
+  for (const k of ['iso', 'uf2']) { $(k + '-name').textContent = D[k].name; $(k + '-sha').textContent = 'SHA-256 ' + D[k].sha; }
+  refresh(); if (src) return take(src);
+}
+function lang(l) { [...$('ver').options].forEach((o, i) => o.textContent = 'v' + ALL[i].version + (i ? '' : ' (' + LATEST[LANGS.indexOf(l)] + ')')); document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
 
-for (const k of ['iso', 'uf2']) { $(k + '-name').textContent = D[k].name; $(k + '-sha').textContent = 'SHA-256 ' + D[k].sha; $(k).addEventListener('click', () => save(k)); }
+for (const k of ['iso', 'uf2']) $(k).addEventListener('click', () => save(k));
+ALL.forEach((v, i) => $('ver').add(new Option('v' + v.version, i))); $('ver').value = 0; $('ver').addEventListener('change', e => pick(+e.target.value)); pick(0);
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => lang(b.dataset.l)));
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
 $('agree').addEventListener('change', refresh);
