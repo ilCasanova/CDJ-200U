@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 802 491" width="802" height="491" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Remove the USB stick</title>
+<rect x="0.5" y="0.5" width="801" height="490" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<text x="26" y="46" font-size="26" font-weight="700" fill="#1B1F24">Remove the USB stick</text>
+<text x="26" y="73" font-size="16.5" fill="#56606B">The clean way: let the player release it first.</text>
+<polyline points="50,118 570,118" fill="none" stroke="#C9CFD6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="26" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="50" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="50" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="155.1" y="106" width="88.9" height="24" rx="12" ry="12" fill="#FFE9BF" stroke="#B87400" stroke-width="1"/>
+<text x="199.6" y="122.5" font-size="14.5" text-anchor="middle" font-weight="700" fill="#6B4300">hold 1.5 s</text>
+<rect x="38" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<text x="122" y="163.2" font-size="11.6" text-anchor="middle" fill="#1B1F24">EJECT</text>
+<rect x="79.8" y="180.9" width="84.4" height="68.1" rx="13.6" ry="13.6" fill="#A9B1BA"/>
+<rect x="83.9" y="184.9" width="76.2" height="59.9" rx="10.9" ry="10.9" fill="#DDE1E6"/>
+<rect x="92.1" y="191.8" width="59.9" height="46.3" rx="6.8" ry="6.8" fill="#A9B1BA"/>
+<rect x="94.8" y="194.5" width="54.4" height="40.8" rx="5.4" ry="5.4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.4"/>
+<polygon points="113.8,216.2 130.2,216.2 122,206.7" fill="#1B1F24"/>
+<rect x="113.8" y="219" width="16.3" height="3.3" fill="#1B1F24"/>
+<rect x="196" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="205.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="215.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="231.7" cy="210.4" r="3.8" fill="#1F5EFF"/>
+<text x="40" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Hold EJECT</text>
+<text x="40" y="319" font-size="17" fill="#56606B">The audio stops and the</text>
+<text x="40" y="341.4" font-size="17" fill="#56606B">stick is released.</text>
+<rect x="38" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="141" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">USB OUT</text>
+<rect x="286" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="310" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="310" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<rect x="298" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<rect x="313.1" y="181.9" width="62.9" height="44.2" rx="4.2" ry="4.2" fill="#16324F" stroke="#0B1B2C" stroke-width="1.3"/>
+<rect x="376" y="191.2" width="22.1" height="25.5" rx="1.7" ry="1.7" fill="#DDE1E6" stroke="#59626D" stroke-width="1.3"/>
+<rect x="304.6" y="196.3" width="13.6" height="15.3" rx="3.4" ry="3.4" fill="#DDE1E6" stroke="#59626D" stroke-width="1.3"/>
+<rect x="335.2" y="194.7" width="18.7" height="18.7" rx="1.7" ry="1.7" fill="#0A0C0E"/>
+<circle cx="364.1" cy="191.2" r="3.8" fill="#FF3B30" stroke="#FFFFFF" stroke-width="0.8"/>
+<circle cx="323.3" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="323.3" cy="222.7" r="1.7" fill="#F5A623"/>
+<circle cx="331" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="331" cy="222.7" r="1.7" fill="#F5A623"/>
+<circle cx="338.6" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="338.6" cy="222.7" r="1.7" fill="#F5A623"/>
+<circle cx="346.3" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="346.3" cy="222.7" r="1.7" fill="#F5A623"/>
+<circle cx="353.9" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="353.9" cy="222.7" r="1.7" fill="#F5A623"/>
+<circle cx="361.6" cy="185.3" r="1.7" fill="#F5A623"/>
+<circle cx="361.6" cy="222.7" r="1.7" fill="#F5A623"/>
+<rect x="412.4" y="190.4" width="51" height="27.2" rx="5.1" ry="5.1" fill="#1F5EFF" stroke="#0D3FC0" stroke-width="1.3"/>
+<rect x="463.4" y="194.7" width="22.1" height="18.7" rx="1.7" ry="1.7" fill="#DDE1E6" stroke="#59626D" stroke-width="1.3"/>
+<rect x="470.2" y="198.9" width="4.2" height="3.4" fill="#59626D"/>
+<rect x="470.2" y="205.7" width="4.2" height="3.4" fill="#59626D"/>
+<circle cx="422.6" cy="204" r="3.4" fill="#FFFFFF"/>
+<text x="300" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Pull out the stick</text>
+<text x="300" y="319" font-size="17" fill="#56606B">When the display shows</text>
+<text x="300" y="341.4" font-size="17" fill="#56606B">NO USB and the LED is</text>
+<text x="300" y="363.9" font-size="17" fill="#56606B">red.</text>
+<rect x="298" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="401" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">NO USB</text>
+<polygon points="282,268 272,273.5 272,262.5" fill="#1F5EFF"/>
+<polyline points="261,268 272,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="546" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="570" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="570" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="558" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<rect x="603.5" y="184" width="75" height="40" rx="7.5" ry="7.5" fill="#1F5EFF" stroke="#0D3FC0" stroke-width="1.9"/>
+<rect x="678.5" y="190.2" width="32.5" height="27.5" rx="2.5" ry="2.5" fill="#DDE1E6" stroke="#59626D" stroke-width="1.9"/>
+<rect x="688.5" y="196.5" width="6.2" height="5" fill="#59626D"/>
+<rect x="688.5" y="206.5" width="6.2" height="5" fill="#59626D"/>
+<circle cx="618.5" cy="204" r="5" fill="#FFFFFF"/>
+<text x="560" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Plug one in again</text>
+<text x="560" y="319" font-size="17" fill="#56606B">The search opens by itself</text>
+<text x="560" y="341.4" font-size="17" fill="#56606B">when the stick is ready.</text>
+<rect x="558" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="661" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">TRACK NAME</text>
+<polygon points="542,268 532,273.5 532,262.5" fill="#1F5EFF"/>
+<polyline points="521,268 532,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="26" y="470" font-size="16" fill="#56606B">Pulled out while playing? The player goes on from memory and shows the seconds left: BUFFER nn.</text>
+</svg>

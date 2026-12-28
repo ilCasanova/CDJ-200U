@@ -1,0 +1,155 @@
+# Installazione
+
+*[English](../en/install.md)* · Prima leggi le [avvertenze](../../DISCLAIMER.it.md).
+
+L'ordine è questo: carichi la scheda, la colleghi al lettore, installi il firmware sul lettore da un CD, provi. Il CD serve solo la prima volta.
+
+> [!WARNING]
+> - **Stacca il lettore dalla rete prima di aprirlo**, e tienilo staccato finché è aperto. Dentro ci sono tensioni pericolose, e **spegnerlo non basta**: la rete arriva comunque alla presa, al fusibile e al filtro.
+> - **Non togliere mai corrente mentre si scrive il firmware.**
+> - **Usa una copia della tua chiavetta.** Vedi i [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
+
+## Cosa è stato provato e cosa no
+
+| Passo | Stato |
+|---|---|
+| Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. **Il disco della v1.00 non è ancora stato provato** |
+| Caricamento della scheda RP2350 | Provato con la versione appena prima della v1.00. Il file della v1.00 aggiunge la [correzione per la chiavetta](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta) e non è ancora stato su un lettore vero |
+| Aggiornamento da USB | Provato. A volte il lettore non si riavvia da solo, vedi [sotto](#se-qualcosa-va-storto) |
+| Collegamento versione A (alimentazione esterna) | Provato |
+| Collegamento versione B (alimentazione dall'interno) | **Mai provato**, ricavato dallo schema |
+| Ritorno al firmware originale | **Non provato passo per passo** |
+
+La modifica parte dal firmware Pioneer 1.40 del CDJ-200. Non installarla su nessun altro modello.
+
+## Cosa serve
+
+- Un CDJ-200 funzionante, che legga bene i CD
+- Una scheda Waveshare RP2350-USB-A e un cavetto JST PH a 4 poli, passo 2,0 mm
+- Un alimentatore USB da 5 V e un cavo USB-C che porti anche i dati
+- Un **CD-R** vuoto e un computer con masterizzatore
+- Una chiavetta USB, meglio se FAT32, esportata da rekordbox o con cartelle di musica
+- Cacciavite, saldatore (per la scheda, non per il lettore), tester
+
+L'elenco completo, coi nomi dei connettori e i disegni, è in [hardware](hardware.md).
+
+Dalla release scarica:
+
+| File | Per |
+|---|---|
+| `CDJ-200U_v1.00_CD-update.iso` | Il CD |
+| `CDJ-200U_v1.00_RP2350.uf2` | La scheda. Contiene anche il firmware del lettore, per gli aggiornamenti successivi |
+
+Usa sempre due file della **stessa release**.
+
+## 1. Carica la scheda
+
+1. Tieni premuto il tasto **BOOTSEL** della scheda e collega la sua USB-C al computer.
+2. Rilascia il tasto. Compare un disco chiamato `RP2350`.
+3. Copia il file `.uf2` su quel disco. La scheda si riavvia da sola e il disco sparisce.
+4. Scollega la scheda.
+
+Così la scheda non si può rovinare: BOOTSEL funziona sempre, quindi puoi ricominciare quando vuoi.
+
+## 2. Collega la scheda al lettore
+
+1. **Stacca il lettore dalla rete.** Aspetta qualche minuto, così i condensatori si scaricano. Prima di maneggiare le schede tocca un metallo collegato a terra, e tienile per i bordi: l'elettricità statica può rovinarle.
+2. Aprilo e trova **CN106** sulla scheda MAIN.
+3. Salda tre fili alla scheda e innesta il connettore in CN106, seguendo [hardware](hardware.md#il-collegamento-cn106). In breve: piedino 1 a GP1, piedino 2 a GP0, piedino 4 a GND. **Il piedino 3 non va collegato.**
+4. Controlla col tester che nessun filo tocchi quello accanto.
+5. Fai passare il cavo lontano dalla meccanica del CD, dal trasformatore e dalla parte collegata alla rete.
+6. **Richiudi il lettore prima di riattaccarlo alla rete.**
+
+## 3. Installa da CD (solo la prima volta)
+
+![Prima installazione da CD](../img/steps-first-install-cd-it.svg)
+
+1. Masterizza la ISO sul CD-R **come immagine disco**. Se aprendo il disco finito vedi un file `.iso`, è stato masterizzato nel modo sbagliato. Devi vedere `CDJ_200.HEX`.
+2. Alimenta la scheda dalla sua USB-C. Non inserire ancora la chiavetta.
+3. A lettore spento, tieni premuti **TEXT MODE + WAH** e accendilo.
+4. Sul display compare `DOWNLOAD`. Rilascia i tasti e inserisci il CD.
+5. **Aspetta, e non toccare l'alimentazione.** Alla fine il display mostra `COMPLETE` e il CD esce.
+6. Spegni e riaccendi il lettore.
+
+Se compare `ERROR` il disco esce: spegni e ricomincia dal punto 3. Se si ripete, masterizza un altro CD-R.
+
+## 4. Prova
+
+1. Inserisci un normale CD audio e controlla che suoni.
+2. Spegni e riaccendi il lettore, senza CD dentro.
+3. Inserisci la chiavetta nella USB-A della scheda.
+4. Tieni premuto **TEXT MODE** per 1 secondo. Il display mostra `USB MODE`, poi si apre la ricerca dei brani.
+5. Scegli un brano con la jog o con TRACK SEARCH, caricalo con **CUE**. Se non parte da solo è acceso AUTO CUE: premi **PLAY/PAUSE**.
+
+La luce della scheda è spenta in modo CD e blu in modo USB quando la chiavetta è pronta. Da qui in poi vai alla [guida all'uso](user-guide.md).
+
+## Aggiornamenti successivi, da USB
+
+![Aggiornamento da USB](../img/steps-update-usb-it.svg)
+
+Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il lettore.
+
+**La scheda**
+
+1. Metti il lettore in modo CD, poi carica il nuovo `.uf2` con BOOTSEL come al passo 1. Se la scheda è alimentata dall'interno del lettore (versione B), prima leggi l'avviso sulla USB-C in [hardware](hardware.md). Poi ricollega la scheda al suo alimentatore: per la parte seguente deve essere accesa.
+
+**Il lettore**
+
+1. Se nella radice della chiavetta c'è un vecchio `CDJ_200.HEX`, **cancellalo**: verrebbe usato al posto della versione contenuta nella scheda.
+2. Spegni il lettore e vai subito al passo dopo. L'aggiornamento deve partire dall'accensione, prima che il lettore abbia suonato qualcosa.
+3. Tieni premuti **TEXT MODE + JET** *prima* di accenderlo, e continua a tenerli per almeno 2 secondi.
+4. Il display mostra `PLAY=START`. Premi **PLAY/PAUSE** entro 30 secondi. Qualunque altro tasto annulla (`CANCELLED`).
+5. Il display mostra `UPDATING`. **Non togliere corrente e non togliere la chiavetta.** Di solito ci vuole circa un minuto; la sola cancellazione può arrivare a due.
+6. Il lettore e la scheda si riavviano. Se il display resta spento non spegnere subito: leggi [qui](#se-qualcosa-va-storto).
+
+> [!IMPORTANT]
+> I tasti sono diversi apposta. **TEXT MODE + JET** è l'aggiornamento da USB. **TEXT MODE + WAH** è l'aggiornamento da CD di Pioneer.
+
+| Display | Significato |
+|---|---|
+| `PLAY=START` | Pronto ad aggiornare: premi PLAY/PAUSE |
+| `PLAY=ORIG` | Il `CDJ_200.HEX` sulla chiavetta è un firmware originale, senza CDJ-200U |
+| `UPDATING` | Sta scrivendo: non toccare niente |
+| `UPDATE OK` | Finito. Può non comparire, perché la scheda si riavvia subito |
+| `UPD ERROR` | Non completato: vedi sotto |
+| `CANCELLED` | Annullato, non è stato scritto niente |
+| `NO FILE` / `FILE ERROR` | Il file manca o non è valido |
+
+## Tornare all'originale
+
+**L'hardware (versione A).** Stacca il lettore dalla rete, aprilo, stacca il cavetto da CN106, richiudi. Non è stato cambiato altro.
+
+**Il firmware.** Nella release c'è `CDJ-200_original_1.40_restore.iso`, un'immagine disco col file originale Pioneer 1.40, `CDJ_200.HEX`, non modificato. Poi, a scelta:
+
+- masterizza l'immagine su un CD-R e ripeti il [passo 3](#3-installa-da-cd-solo-la-prima-volta), oppure
+- copia il `CDJ_200.HEX` che contiene nella radice della chiavetta e segui l'aggiornamento da USB. Il display mostra `PLAY=ORIG`.
+
+Nessuna delle due strade è ancora stata provata passo per passo su un lettore vero. La prima è la procedura di Pioneer.
+
+Questo file appartiene a Pioneer e non è coperto dalle licenze del progetto: vedi [NOTICE](../../NOTICE).
+
+## Se qualcosa va storto
+
+L'aggiornamento scrive una metà della memoria di programma del lettore. Il firmware di fabbrica sta nell'altra metà e non viene mai toccato, e quello nuovo viene segnato come valido solo alla fine. Se la scrittura si interrompe, il lettore dovrebbe partire col firmware di fabbrica. Questo è stato controllato nel codice e in simulazione. Nell'unico aggiornamento vero non riuscito il lettore si accendeva ancora, senza CDJ-200U, ed è stato recuperato dal CD.
+
+**Il display resta spento dopo un aggiornamento**
+
+1. Non spegnere subito: potrebbe stare ancora scrivendo. Di solito ci vuole circa un minuto. Aspettane almeno cinque da quando hai premuto PLAY.
+2. Spegni il lettore, aspetta qualche secondo, riaccendilo. Se è ancora spento, riprova una volta.
+3. Se non torna, installa di nuovo dal CD (passo 3).
+
+**Il lettore non parte, o si comporta in modo strano**: installa di nuovo dal CD. TEXT MODE + WAH non ha bisogno della scheda.
+
+**`DOWNLOAD` non compare**: premi i due tasti prima di accendere il lettore, e continua a tenerli.
+
+**Il CD non viene accettato**: controlla che `CDJ_200.HEX` sia nella radice del disco, e prova un altro CD-R.
+
+**`NO USB` con la chiavetta inserita**
+
+- Controlla che la scheda sia alimentata e che la sua luce non sia rossa.
+- Prova un'altra chiavetta, FAT32.
+- `USB ERROR` vuol dire che la chiavetta c'è, ma non si legge o non contiene musica supportata.
+
+**Tenendo TEXT MODE non succede niente**: scheda e lettore non si parlano. Stacca dalla rete, apri il lettore e controlla che il piedino 1 vada a GP1, il 2 a GP0 e il 4 a GND.
+
+**Ancora bloccato?** Apri una segnalazione: scrivi a che passo sei, cosa mostra il display e quali file hai usato.

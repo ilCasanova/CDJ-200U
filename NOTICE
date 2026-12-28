@@ -1,0 +1,37 @@
+CDJ-200U
+Copyright 2026 Andrea Casanova (https://github.com/ilCasanova)
+
+CDJ-200U was created and developed by Andrea Casanova.
+
+If you redistribute this project or anything derived from it, keep this notice
+and credit the original author in a place users can see (README, documentation,
+"about" page, video description or product page), for example:
+
+    Based on CDJ-200U by Andrea Casanova - https://github.com/ilCasanova/CDJ-200U
+
+Licenses
+- Source code (firmware/, emulator/): Apache License 2.0, see LICENSE.
+- Documentation, drawings, logo and 3D models (docs/, hardware/):
+  Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+Third-party components, each under its own license
+- Pico-PIO-USB, by sekigon-gonnoc: MIT (firmware/rp2350/lib/Pico-PIO-USB/LICENSE), modified.
+- dr_flac, dr_mp3, dr_wav, by David Reid: public domain or MIT-0
+  (firmware/rp2350/lib/dr_libs/LICENSE), dr_flac modified.
+- FatFs, by ChaN: FatFs license (header of firmware/rp2350/lib/fatfs/ff.c), modified.
+- Raspberry Pi Pico SDK (BSD-3-Clause) and TinyUSB (MIT): needed to build, not included here.
+- Unicorn Engine: needed to run the emulator, not included here, under its own license.
+- 3D models: derived from "Waveshare RP2350-USB-A Case" by barrenechea,
+  Printables model 1261378, CC BY 4.0. Modified: base, cover, LED diffuser.
+
+Pioneer, Pioneer DJ, CDJ and rekordbox are trademarks of their respective owners.
+This project is independent: it is not affiliated with, sponsored or endorsed by them.
+The original CDJ-200 firmware belongs to its owner and is not covered by the licenses above.
+The release files (CD image and UF2) contain a modified copy of that firmware, only so that
+it can be installed on a CDJ-200.
+
+CDJ-200_original_1.40_restore.iso, in the release, contains Pioneer's original firmware 1.40,
+unmodified. It is copyright of its owner and no license is granted for it here. Pioneer used to
+offer it as a free download and no longer does. It is provided only so that owners can bring
+their CDJ-200 back to the original state. If the rights holder asks, it will be removed.

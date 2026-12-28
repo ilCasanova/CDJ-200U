@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 900" width="1300" height="900" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>CDJ-200U, how it works</title>
+<rect x="0.5" y="0.5" width="1299" height="899" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<text x="28" y="46" font-size="25" font-weight="700" fill="#1B1F24">How the CDJ-200U works</text>
+<text x="28" y="71" font-size="15" fill="#56606B">The player believes it is reading a CD. The board invents the disc.</text>
+<rect x="196" y="100" width="384" height="640" rx="14" ry="14" fill="#FFFFFF" stroke="#1F5EFF" stroke-width="2"/>
+<text x="214" y="126" font-size="16" font-weight="700" fill="#1F5EFF">RP2350-USB-A board</text>
+<rect x="676" y="100" width="596" height="776" rx="14" ry="14" fill="#FFFFFF" stroke="#7C8793" stroke-width="2"/>
+<text x="694" y="126" font-size="16" font-weight="700" fill="#1B1F24">CDJ-200</text>
+<rect x="212" y="144" width="352" height="252" rx="10" ry="10" fill="#F2F6FF" stroke="#9DB8F5" stroke-width="1.2"/>
+<text x="226" y="167" font-size="13.5" font-weight="700" fill="#1F5EFF">CORE 1: the stick</text>
+<rect x="212" y="416" width="352" height="308" rx="10" ry="10" fill="#F2F6FF" stroke="#9DB8F5" stroke-width="1.2"/>
+<text x="226" y="439" font-size="13.5" font-weight="700" fill="#1F5EFF">CORE 0: the disc</text>
+<rect x="28" y="180" width="128" height="84" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="92" y="219.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">USB stick</text>
+<text x="92" y="235.5" font-size="12.5" text-anchor="middle" fill="#56606B">USB-A</text>
+<rect x="226" y="180" width="324" height="58" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="388" y="206.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">USB host and file system</text>
+<text x="388" y="222.5" font-size="12.5" text-anchor="middle" fill="#56606B">FAT16/32, exFAT, NTFS, HFS+</text>
+<rect x="226" y="254" width="324" height="58" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="388" y="280.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Decoder</text>
+<text x="388" y="296.5" font-size="12.5" text-anchor="middle" fill="#56606B">WAV, AIFF, FLAC, MP3</text>
+<rect x="226" y="328" width="324" height="56" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="388" y="353.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">rekordbox data</text>
+<text x="388" y="369.5" font-size="12.5" text-anchor="middle" fill="#56606B">playlists, cues, beat grid, BPM, key</text>
+<rect x="226" y="452" width="200" height="74" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="326" y="486.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Virtual disc</text>
+<text x="326" y="502.5" font-size="12.5" text-anchor="middle" fill="#56606B">TOC, sectors at 44.1 kHz, 16 bit</text>
+<rect x="226" y="546" width="200" height="74" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="326" y="580.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Compression</text>
+<text x="326" y="596.5" font-size="12.5" text-anchor="middle" fill="#56606B">lossless, sector by sector</text>
+<rect x="226" y="640" width="200" height="70" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="326" y="672.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Link protocol</text>
+<text x="326" y="688.5" font-size="12.5" text-anchor="middle" fill="#56606B">checksum and credits</text>
+<rect x="444" y="452" width="106" height="258" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="497" y="545.4" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">User</text>
+<text x="497" y="562.8" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">interface</text>
+<text x="497" y="579.2" font-size="12.5" text-anchor="middle" fill="#56606B">search, texts,</text>
+<text x="497" y="595.2" font-size="12.5" text-anchor="middle" fill="#56606B">hot cues,</text>
+<text x="497" y="611.2" font-size="12.5" text-anchor="middle" fill="#56606B">VINYL, LEDs,</text>
+<text x="497" y="627.2" font-size="12.5" text-anchor="middle" fill="#56606B">updates</text>
+<rect x="28" y="640" width="128" height="70" rx="8" ry="8" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="92" y="664.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">USB-C</text>
+<text x="92" y="680.5" font-size="12.5" text-anchor="middle" fill="#56606B">power, firmware,</text>
+<text x="92" y="696.5" font-size="12.5" text-anchor="middle" fill="#56606B">MIDI</text>
+<rect x="694" y="146" width="110" height="66" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="749" y="176.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">CD</text>
+<text x="749" y="192.5" font-size="12.5" text-anchor="middle" fill="#56606B">drive</text>
+<rect x="836" y="146" width="180" height="66" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="926" y="176.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Servo and decoder</text>
+<text x="926" y="192.5" font-size="12.5" text-anchor="middle" fill="#56606B">TC94A15FG</text>
+<rect x="600" y="636" width="96" height="78" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="648" y="672.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">CN106</text>
+<text x="648" y="688.5" font-size="12.5" text-anchor="middle" fill="#56606B">serial port</text>
+<rect x="728" y="252" width="292" height="474" rx="10" ry="10" fill="#FFFAF0" stroke="#B87400" stroke-width="1.4"/>
+<text x="742" y="276" font-size="13.5" font-weight="700" fill="#8A5600">CPU ColdFire SCF5249</text>
+<rect x="742" y="290" width="264" height="106" rx="8" ry="8" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="874" y="324.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Pioneer firmware 1.40</text>
+<text x="874" y="340.5" font-size="12.5" text-anchor="middle" fill="#56606B">play, cue, loop, tempo, display. Still in</text>
+<text x="874" y="356.5" font-size="12.5" text-anchor="middle" fill="#56606B">charge: the patch hooks into it at fixed</text>
+<text x="874" y="372.5" font-size="12.5" text-anchor="middle" fill="#56606B">points.</text>
+<rect x="742" y="440" width="264" height="76" rx="8" ry="8" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="874" y="467.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Patch: virtual drive</text>
+<text x="874" y="483.5" font-size="12.5" text-anchor="middle" fill="#56606B">answers like the servo; hot cues, VINYL,</text>
+<text x="874" y="499.5" font-size="12.5" text-anchor="middle" fill="#56606B">texts</text>
+<rect x="742" y="532" width="264" height="76" rx="8" ry="8" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="874" y="567.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Patch: sectors</text>
+<text x="874" y="583.5" font-size="12.5" text-anchor="middle" fill="#56606B">256-sector queue, decompression</text>
+<rect x="742" y="636" width="264" height="78" rx="8" ry="8" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="874" y="672.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Patch: serial link</text>
+<text x="874" y="688.5" font-size="12.5" text-anchor="middle" fill="#56606B">1.8432 Mbaud with DMA</text>
+<rect x="742" y="776" width="264" height="76" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="874" y="811.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Front panel</text>
+<text x="874" y="827.5" font-size="12.5" text-anchor="middle" fill="#56606B">keys, jog, slider, display, LEDs</text>
+<rect x="1066" y="290" width="188" height="106" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="1160" y="332.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Audio ring</text>
+<text x="1160" y="348.5" font-size="12.5" text-anchor="middle" fill="#56606B">SDRAM, 32 s. The same one</text>
+<text x="1160" y="364.5" font-size="12.5" text-anchor="middle" fill="#56606B">for CD and USB.</text>
+<rect x="1066" y="440" width="188" height="76" rx="8" ry="8" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="1160" y="467.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">DSP56367</text>
+<text x="1160" y="483.5" font-size="12.5" text-anchor="middle" fill="#56606B">tempo, effects; small addition</text>
+<text x="1160" y="499.5" font-size="12.5" text-anchor="middle" fill="#56606B">for VINYL</text>
+<rect x="1066" y="560" width="188" height="62" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="1160" y="596.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">DAC PCM1742</text>
+<rect x="1066" y="666" width="188" height="62" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="1160" y="702.1" font-size="14.5" text-anchor="middle" font-weight="700" fill="#1B1F24">Audio outputs</text>
+<rect x="1066" y="776" width="188" height="76" rx="8" ry="8" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="1160" y="810.9" font-size="14" text-anchor="middle" font-weight="700" fill="#1B1F24">Factory firmware</text>
+<text x="1160" y="826.7" font-size="12.5" text-anchor="middle" fill="#56606B">flash bank 0, never written</text>
+<polygon points="226,209 214,215.6 214,202.4" fill="#2E9E5B"/>
+<polyline points="156,209 214,209" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="388,254 381.4,242 394.6,242" fill="#2E9E5B"/>
+<polyline points="388,238 388,242" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="226,489 214,495.6 214,482.4" fill="#2E9E5B"/>
+<polyline points="226,283 204,283 204,489 214,489" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="326,546 319.4,534 332.6,534" fill="#2E9E5B"/>
+<polyline points="326,526 326,534" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="326,640 319.4,628 332.6,628" fill="#2E9E5B"/>
+<polyline points="326,620 326,628" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="600,696 588,702.6 588,689.4" fill="#2E9E5B"/>
+<polyline points="426,698 436,698 436,717 588,717 588,696 588,696" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="742,696 730,702.6 730,689.4" fill="#2E9E5B"/>
+<polyline points="696,696 730,696" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="874,608 880.6,620 867.4,620" fill="#2E9E5B"/>
+<polyline points="874,636 874,620" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1066,366 1054,372.6 1054,359.4" fill="#2E9E5B"/>
+<polyline points="1006,570 1050,570 1050,366 1054,366" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1160,440 1153.4,428 1166.6,428" fill="#2E9E5B"/>
+<polyline points="1160,396 1160,428" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1160,560 1153.4,548 1166.6,548" fill="#2E9E5B"/>
+<polyline points="1160,516 1160,548" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1160,666 1153.4,654 1166.6,654" fill="#2E9E5B"/>
+<polyline points="1160,622 1160,654" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="836,179 824,185.6 824,172.4" fill="#59626D"/>
+<polyline points="804,179 824,179" fill="none" stroke="#59626D" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1160,290 1153.4,278 1166.6,278" fill="#59626D"/>
+<polyline points="1016,179 1160,179 1160,278" fill="none" stroke="#59626D" stroke-width="4" stroke-linejoin="round"/>
+<text x="1172" y="232" font-size="13" font-weight="700" fill="#59626D">CD mode</text>
+<polygon points="550,500 558,495.6 558,504.4" fill="#7A3FF2"/>
+<polyline points="550,356 572,356 572,500 558,500" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="600,658 592,662.4 592,653.6" fill="#7A3FF2"/>
+<polygon points="550,658 558,653.6 558,662.4" fill="#7A3FF2"/>
+<polyline points="558,658 592,658" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="742,658 734,662.4 734,653.6" fill="#7A3FF2"/>
+<polygon points="696,658 704,653.6 704,662.4" fill="#7A3FF2"/>
+<polyline points="704,658 734,658" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="1006,478 1014,473.6 1014,482.4" fill="#7A3FF2"/>
+<polygon points="1006,675 1014,670.6 1014,679.4" fill="#7A3FF2"/>
+<polyline points="1014,675 1013,675 1013,478 1014,478" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="874,396 878.4,404 869.6,404" fill="#7A3FF2"/>
+<polygon points="874,440 869.6,432 878.4,432" fill="#7A3FF2"/>
+<polyline points="874,432 874,404" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="1006,330 1014,325.6 1014,334.4" fill="#7A3FF2"/>
+<polygon points="1006,814 1014,809.6 1014,818.4" fill="#7A3FF2"/>
+<polyline points="1014,814 1034,814 1034,330 1014,330" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polygon points="212,675 204,679.4 204,670.6" fill="#7A3FF2"/>
+<polygon points="156,675 164,670.6 164,679.4" fill="#7A3FF2"/>
+<polyline points="164,675 204,675" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<rect x="28" y="755" width="26" height="18" rx="4" ry="4" fill="#E6E9ED" stroke="#7C8793" stroke-width="1.6"/>
+<text x="64" y="769" font-size="14" fill="#1B1F24">original, untouched</text>
+<rect x="28" y="785" width="26" height="18" rx="4" ry="4" fill="#FFE9BF" stroke="#B87400" stroke-width="1.6"/>
+<text x="64" y="799" font-size="14" fill="#1B1F24">changed by the patch</text>
+<rect x="28" y="815" width="26" height="18" rx="4" ry="4" fill="#DCE7FF" stroke="#1F5EFF" stroke-width="1.6"/>
+<text x="64" y="829" font-size="14" fill="#1B1F24">added</text>
+<polygon points="312,764 300,770.6 300,757.4" fill="#2E9E5B"/>
+<polyline points="270,764 300,764" fill="none" stroke="#2E9E5B" stroke-width="4" stroke-linejoin="round"/>
+<text x="324" y="769" font-size="14" fill="#1B1F24">audio, USB mode</text>
+<polygon points="312,794 300,800.6 300,787.4" fill="#59626D"/>
+<polyline points="270,794 300,794" fill="none" stroke="#59626D" stroke-width="4" stroke-linejoin="round"/>
+<text x="324" y="799" font-size="14" fill="#1B1F24">audio, CD mode</text>
+<polygon points="312,824 304,828.4 304,819.6" fill="#7A3FF2"/>
+<polyline points="270,824 304,824" fill="none" stroke="#7A3FF2" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<text x="324" y="829" font-size="14" fill="#1B1F24">commands and data</text>
+<text x="28" y="868" font-size="14" fill="#56606B">Pitch, master tempo and effects are done by the player's own DSP, for CD and USB alike.</text>
+</svg>

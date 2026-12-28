@@ -1,0 +1,360 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 900" width="1230" height="900" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Comandi del CDJ-200 in modo USB</title>
+<rect x="0.5" y="0.5" width="1229" height="899" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<g id="body">
+<polygon points="30,36 36,30 657,30 663,36 663,830 651,843 540,858 540,864 534,870 168,870 162,864 162,858 42,843 30,830" fill="#DDE1E6" stroke="#7C8793" stroke-width="1.5"/>
+<rect x="153" y="30" width="387" height="246" fill="#15181C"/>
+<rect x="153" y="276" width="387" height="514" fill="#2B3037"/>
+<polygon points="153,790 540,790 535,864 529,870 164,870 158,864" fill="#15181C"/>
+<rect x="153" y="30" width="387" height="8" fill="#4A525C"/>
+</g>
+<g id="brand-text">
+<text x="346.5" y="76" font-size="7" text-anchor="middle" fill="#B8C0C9">COMPACT DISC PLAYER</text>
+<text x="346.5" y="100" font-size="19" text-anchor="middle" fill="#FFFFFF">CDJ-200</text>
+<text x="275" y="213" font-size="7.5" text-anchor="middle" fill="#FFFFFF">DIGITAL JOG BREAK</text>
+<rect x="179" y="217.5" width="192" height="1" fill="#FFFFFF"/>
+<rect x="229" y="327.5" width="109" height="1" fill="#8D97A2"/>
+<rect x="366" y="327.5" width="111" height="1" fill="#8D97A2"/>
+</g>
+<g id="power">
+<text x="70" y="54" font-size="8.5" fill="#1B1F24">POWER</text>
+<polyline points="106,51 130,51 130,42" fill="none" stroke="#1B1F24" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="disc-slot">
+<rect x="236" y="841" width="221" height="4" rx="2" ry="2" fill="#1F5EFF"/>
+</g>
+<g id="display">
+<rect x="230.5" y="124" width="232" height="68" rx="5" ry="5" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="254.5" y="136" font-size="6.5" text-anchor="middle" fill="#9AA5B1">TRACK</text>
+<text x="336.5" y="136" font-size="6.5" text-anchor="middle" fill="#9AA5B1">TIME</text>
+<text x="426.5" y="136" font-size="6.5" text-anchor="middle" fill="#9AA5B1">BPM</text>
+<text x="254.5" y="160" font-size="22" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">01</text>
+<text x="336.5" y="160" font-size="22" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">01:02 48</text>
+<text x="426.5" y="160" font-size="16" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">118</text>
+<rect x="286.5" y="171" width="84" height="10" rx="1" ry="1" fill="none" stroke="#8D2A24" stroke-width="1"/>
+<rect x="288.5" y="173" width="46" height="6" fill="#FF3B30"/>
+<text x="418.5" y="180" font-size="11" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">–0.45%</text>
+</g>
+<g id="text-mode">
+<text x="497" y="99" font-size="8.5" text-anchor="middle" fill="#FFFFFF">TEXT MODE</text>
+<circle cx="497" cy="118" r="13.5" fill="#0A0C0E"/>
+<circle cx="497" cy="118" r="11" fill="#2B3037" stroke="#59626D" stroke-width="1.2"/>
+</g>
+<g id="time-mode">
+<text x="497" y="165" font-size="8.5" text-anchor="middle" fill="#FFFFFF">TIME MODE</text>
+<circle cx="497" cy="184" r="13.5" fill="#0A0C0E"/>
+<circle cx="497" cy="184" r="11" fill="#2B3037" stroke="#59626D" stroke-width="1.2"/>
+</g>
+<g id="auto-cue">
+<text x="497" y="231" font-size="8.5" text-anchor="middle" fill="#FFFFFF">AUTO CUE</text>
+<circle cx="497" cy="250" r="13.5" fill="#0A0C0E"/>
+<circle cx="497" cy="250" r="11" fill="#2B3037" stroke="#59626D" stroke-width="1.2"/>
+</g>
+<g id="jet">
+<text x="204" y="230" font-size="8.5" text-anchor="middle" fill="#FFFFFF">JET</text>
+<rect x="176" y="238" width="56" height="26" rx="3" ry="3" fill="#0A0C0E"/>
+<rect x="179" y="241" width="50" height="20" rx="2" ry="2" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1"/>
+</g>
+<g id="zip">
+<text x="275" y="230" font-size="8.5" text-anchor="middle" fill="#FFFFFF">ZIP</text>
+<rect x="247" y="238" width="56" height="26" rx="3" ry="3" fill="#0A0C0E"/>
+<rect x="250" y="241" width="50" height="20" rx="2" ry="2" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1"/>
+</g>
+<g id="wah">
+<text x="346" y="230" font-size="8.5" text-anchor="middle" fill="#FFFFFF">WAH</text>
+<rect x="318" y="238" width="56" height="26" rx="3" ry="3" fill="#0A0C0E"/>
+<rect x="321" y="241" width="50" height="20" rx="2" ry="2" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1"/>
+</g>
+<g id="hold-reset">
+<text x="418" y="230" font-size="7.5" text-anchor="middle" fill="#FFFFFF">HOLD/RESET</text>
+<rect x="401" y="238" width="34" height="26" rx="3" ry="3" fill="#0A0C0E"/>
+<rect x="404" y="241" width="28" height="20" rx="2" ry="2" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1"/>
+</g>
+<g id="loop-in">
+<text x="205" y="298" font-size="7.5" text-anchor="middle" fill="#FFFFFF">IN/REALTIME CUE</text>
+<circle cx="205" cy="328" r="23" fill="#0A0C0E"/>
+<circle cx="205" cy="328" r="20" fill="#F5A623" stroke="#FFD58A" stroke-width="1.5"/>
+<rect x="175" y="356" width="60" height="10" rx="2" ry="2" fill="#8D97A2"/>
+<text x="205" y="363.8" font-size="7" text-anchor="middle" fill="#15181C">HOT LOOP</text>
+</g>
+<g id="loop-out">
+<text x="276" y="298" font-size="7.5" text-anchor="middle" fill="#FFFFFF">OUT</text>
+<circle cx="276" cy="328" r="23" fill="#0A0C0E"/>
+<circle cx="276" cy="328" r="20" fill="#F5A623" stroke="#FFD58A" stroke-width="1.5"/>
+<rect x="246" y="356" width="60" height="10" rx="2" ry="2" fill="#8D97A2"/>
+<text x="276" y="363.8" font-size="7" text-anchor="middle" fill="#15181C">OUT ADJUST</text>
+</g>
+<g id="reloop-exit">
+<text x="352" y="298" font-size="7.5" text-anchor="middle" fill="#FFFFFF">RELOOP</text>
+<text x="352" y="307" font-size="7.5" text-anchor="middle" fill="#FFFFFF">/EXIT</text>
+<circle cx="352" cy="328" r="14.5" fill="#0A0C0E"/>
+<circle cx="352" cy="328" r="12" fill="#2B3037" stroke="#59626D" stroke-width="1.2"/>
+</g>
+<g id="beat-loop">
+<text x="497" y="298" font-size="7.5" text-anchor="middle" fill="#FFFFFF">BEAT LOOP</text>
+<circle cx="497" cy="328" r="19.5" fill="#0A0C0E"/>
+<circle cx="497" cy="328" r="17" fill="#2B3037" stroke="#59626D" stroke-width="1.2"/>
+<rect x="466" y="356" width="62" height="10" rx="2" ry="2" fill="#8D97A2"/>
+<text x="497" y="363.8" font-size="7" text-anchor="middle" fill="#15181C">LOOP CUTTER</text>
+</g>
+<g id="jog">
+<circle cx="347" cy="564" r="197" fill="#0F1215" stroke="#4A525C" stroke-width="2"/>
+<circle cx="347" cy="564" r="178" fill="none" stroke="#1F5EFF" stroke-width="6"/>
+<circle cx="347" cy="564" r="170" fill="#59626D"/>
+<circle cx="347" cy="564" r="160" fill="#C3CAD2" stroke="#EEF1F4" stroke-width="2"/>
+<circle cx="347" cy="564" r="118" fill="#CDD3DA"/>
+<circle cx="347" cy="564" r="60" fill="#D8DDE3"/>
+</g>
+<g id="jog-labels">
+<text x="205" y="756" font-size="9" text-anchor="middle" fill="#FFFFFF">– REV</text>
+<text x="488" y="756" font-size="9" text-anchor="middle" fill="#FFFFFF">+ FWD</text>
+</g>
+<rect x="363" y="321" width="58" height="14" fill="#2B3037"/>
+<text x="392" y="331.5" font-size="9" text-anchor="middle" fill="#FFFFFF">LOOP</text>
+<g id="folder-search">
+<text x="93.5" y="305" font-size="8.5" text-anchor="middle" fill="#1B1F24">FOLDER SEARCH</text>
+<circle cx="66" cy="329" r="14" fill="#A9B1BA"/>
+<circle cx="66" cy="329" r="12" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<rect x="61" y="328" width="10" height="2" fill="#1B1F24"/>
+<polygon points="65.2,325 65.2,333 58.8,329" fill="#1B1F24"/>
+<circle cx="121" cy="329" r="14" fill="#A9B1BA"/>
+<circle cx="121" cy="329" r="12" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<rect x="116" y="328" width="10" height="2" fill="#1B1F24"/>
+<polygon points="121.8,325 121.8,333 128.2,329" fill="#1B1F24"/>
+<rect x="84.5" y="328.3" width="18" height="1.4" fill="#1B1F24"/>
+</g>
+<g id="track-search">
+<text x="93.5" y="383" font-size="8.5" text-anchor="middle" fill="#1B1F24">TRACK SEARCH</text>
+<rect x="44" y="391" width="46" height="36" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="46" y="393" width="42" height="32" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="74.6,404.5 74.6,413.5 67.4,409" fill="#1B1F24"/>
+<polygon points="67.6,404.5 67.6,413.5 60.4,409" fill="#1B1F24"/>
+<rect x="58" y="404.5" width="2" height="9" fill="#1B1F24"/>
+<rect x="97" y="391" width="46" height="36" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="99" y="393" width="42" height="32" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="112.4,404.5 112.4,413.5 119.6,409" fill="#1B1F24"/>
+<polygon points="119.4,404.5 119.4,413.5 126.6,409" fill="#1B1F24"/>
+<rect x="127" y="404.5" width="2" height="9" fill="#1B1F24"/>
+</g>
+<g id="search">
+<text x="93.5" y="451" font-size="8.5" text-anchor="middle" fill="#1B1F24">SEARCH</text>
+<rect x="44" y="459" width="46" height="36" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="46" y="461" width="42" height="32" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="74.6,472.5 74.6,481.5 67.4,477" fill="#1B1F24"/>
+<polygon points="66.6,472.5 66.6,481.5 59.4,477" fill="#1B1F24"/>
+<rect x="97" y="459" width="46" height="36" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="99" y="461" width="42" height="32" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="112.4,472.5 112.4,481.5 119.6,477" fill="#1B1F24"/>
+<polygon points="120.4,472.5 120.4,481.5 127.6,477" fill="#1B1F24"/>
+</g>
+<g id="cue">
+<circle cx="94" cy="601" r="42" fill="#A9B1BA"/>
+<circle cx="94" cy="601" r="39" fill="#4A525C" stroke="#23272E" stroke-width="2"/>
+<circle cx="94" cy="574" r="3.6" fill="#F5A623"/>
+<text x="94" y="606" font-size="13" text-anchor="middle" font-weight="700" fill="#FFFFFF">CUE</text>
+</g>
+<g id="play-pause">
+<text x="94" y="674" font-size="8.5" text-anchor="middle" fill="#1B1F24">PLAY/PAUSE</text>
+<circle cx="94" cy="724" r="42" fill="#A9B1BA"/>
+<circle cx="94" cy="724" r="39" fill="#4A525C" stroke="#23272E" stroke-width="2"/>
+<circle cx="94" cy="697" r="3.6" fill="#7CE38B"/>
+<polygon points="81,716.5 81,731.5 93,724" fill="#FFFFFF"/>
+<rect x="98" y="717" width="4" height="14" fill="#FFFFFF"/>
+<rect x="105" y="717" width="4" height="14" fill="#FFFFFF"/>
+</g>
+<g id="eject">
+<text x="607" y="63" font-size="8.5" text-anchor="middle" fill="#1B1F24">EJECT</text>
+<rect x="576" y="76" width="62" height="50" rx="10" ry="10" fill="#A9B1BA"/>
+<rect x="579" y="79" width="56" height="44" rx="8" ry="8" fill="#DDE1E6"/>
+<rect x="585" y="84" width="44" height="34" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="587" y="86" width="40" height="30" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="601,102 613,102 607,95" fill="#1B1F24"/>
+<rect x="601" y="104" width="12" height="2.4" fill="#1B1F24"/>
+</g>
+<g id="tempo-range">
+<text x="607" y="271" font-size="8.5" text-anchor="middle" fill="#1B1F24">TEMPO</text>
+<text x="607" y="281" font-size="7.5" text-anchor="middle" fill="#1B1F24">±6/±10/±16</text>
+<circle cx="607" cy="300" r="14" fill="#A9B1BA"/>
+<circle cx="607" cy="300" r="12" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+</g>
+<g id="master-tempo">
+<text x="607" y="340" font-size="7.5" text-anchor="middle" fill="#1B1F24">MASTER TEMPO</text>
+<circle cx="607" cy="359" r="14" fill="#A9B1BA"/>
+<circle cx="607" cy="359" r="12" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<circle cx="607" cy="359" r="3.6" fill="#D32F2F"/>
+</g>
+<g id="tempo-slider">
+<rect x="578" y="413" width="58" height="362" rx="4" ry="4" fill="#2B3037" stroke="#0A0C0E" stroke-width="1"/>
+<rect x="583" y="446.5" width="48" height="1" fill="#6B7580"/>
+<rect x="589" y="457" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="467.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="478" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="488.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="499" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="509.5" width="36" height="1" fill="#6B7580"/>
+<rect x="583" y="520" width="48" height="1" fill="#6B7580"/>
+<rect x="589" y="530.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="541" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="551.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="562" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="572.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="583" width="36" height="1" fill="#6B7580"/>
+<rect x="583" y="593.5" width="48" height="1" fill="#6B7580"/>
+<rect x="589" y="604" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="614.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="625" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="635.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="646" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="656.5" width="36" height="1" fill="#6B7580"/>
+<rect x="583" y="667" width="48" height="1" fill="#6B7580"/>
+<rect x="589" y="677.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="688" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="698.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="709" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="719.5" width="36" height="1" fill="#6B7580"/>
+<rect x="589" y="730" width="36" height="1" fill="#6B7580"/>
+<rect x="583" y="740.5" width="48" height="1" fill="#6B7580"/>
+<rect x="604.5" y="438" width="5" height="312" rx="2" ry="2" fill="#0A0C0E"/>
+<rect x="581" y="566" width="52" height="56" rx="4" ry="4" fill="#DDE1E6" stroke="#59626D" stroke-width="1.2"/>
+<rect x="581" y="591" width="52" height="6" fill="#15181C"/>
+<text x="607" y="767" font-size="8.5" text-anchor="middle" fill="#FFFFFF">TEMPO</text>
+<text x="570" y="448" font-size="10" text-anchor="middle" fill="#1B1F24">–</text>
+<text x="570" y="597" font-size="10" text-anchor="middle" fill="#1B1F24">0</text>
+<text x="570" y="743" font-size="10" text-anchor="middle" fill="#1B1F24">+</text>
+</g>
+<circle cx="218.5" cy="124" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="218.5" y="128.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<circle cx="524" cy="118" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="524" y="122.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<circle cx="524" cy="184" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="524" y="188.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<circle cx="524" cy="250" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="524" y="254.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">4</text>
+<circle cx="165" cy="251" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="165" y="255.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">5</text>
+<circle cx="448" cy="251" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="448" y="255.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">6</text>
+<circle cx="168" cy="328" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="168" y="332.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">7</text>
+<circle cx="311" cy="328" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="311" y="332.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">8</text>
+<circle cx="352" cy="354" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="352" y="358.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">9</text>
+<circle cx="528" cy="328" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="528" y="332.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">10</text>
+<circle cx="347" cy="564" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="347" y="568.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">11</text>
+<circle cx="43.5" cy="302" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="43.5" y="306.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">12</text>
+<circle cx="43.5" cy="380" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="43.5" y="384.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">13</text>
+<circle cx="55.5" cy="448" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="55.5" y="452.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">14</text>
+<circle cx="94" cy="548" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="94" y="552.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">15</text>
+<circle cx="94" cy="777" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="94" y="781.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">16</text>
+<circle cx="649" cy="63" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="649" y="67.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">17</text>
+<circle cx="635" cy="300" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="635" y="304.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">18</text>
+<circle cx="635" cy="359" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="635" y="363.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">19</text>
+<circle cx="607" cy="790" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="607" y="794.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">20</text>
+<circle cx="220" cy="843" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="220" y="847.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">21</text>
+<circle cx="58" cy="51" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="58" y="55.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">22</text>
+<text x="705" y="58" font-size="22" font-weight="700" fill="#1B1F24">Comandi in modo USB</text>
+<circle cx="716" cy="88" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="92.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<text x="737" y="92" font-size="13" font-weight="700" fill="#1B1F24">DISPLAY</text>
+<text x="895" y="92" font-size="13" fill="#56606B">Traccia, tempo, BPM, testi e messaggi.</text>
+<circle cx="716" cy="121" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="125.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<text x="737" y="125" font-size="13" font-weight="700" fill="#1B1F24">TEXT MODE</text>
+<text x="895" y="125" font-size="13" fill="#56606B">Pagina di testo seguente. Tenuto 1 s: CD ↔ USB.</text>
+<circle cx="716" cy="154" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="158.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<text x="737" y="158" font-size="13" font-weight="700" fill="#1B1F24">TIME MODE</text>
+<text x="895" y="158" font-size="13" fill="#56606B">Trascorso, rimanente, hot cue, memory cue.</text>
+<circle cx="716" cy="187" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="191.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">4</text>
+<text x="737" y="191" font-size="13" font-weight="700" fill="#1B1F24">AUTO CUE</text>
+<text x="895" y="191" font-size="13" fill="#56606B">Auto cue. Tenuto 1,5 s: luci della jog fisse o rotanti.</text>
+<circle cx="716" cy="220" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="224.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">5</text>
+<text x="737" y="224" font-size="13" font-weight="700" fill="#1B1F24">JET  ZIP  WAH</text>
+<text x="895" y="224" font-size="13" fill="#56606B">Effetti della jog, come da CD.</text>
+<circle cx="716" cy="253" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="257.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">6</text>
+<text x="737" y="257" font-size="13" font-weight="700" fill="#1B1F24">HOLD/RESET</text>
+<text x="895" y="257" font-size="13" fill="#56606B">A effetti spenti: apre o chiude la ricerca dei brani.</text>
+<circle cx="716" cy="286" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="290.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">7</text>
+<text x="737" y="290" font-size="13" font-weight="700" fill="#1B1F24">IN/REALTIME CUE</text>
+<text x="895" y="290" font-size="13" fill="#56606B">Inizio del loop, punto cue al volo.</text>
+<circle cx="716" cy="319" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="323.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">8</text>
+<text x="737" y="323" font-size="13" font-weight="700" fill="#1B1F24">OUT</text>
+<text x="895" y="323" font-size="13" fill="#56606B">Fine del loop.</text>
+<circle cx="716" cy="352" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="356.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">9</text>
+<text x="737" y="356" font-size="13" font-weight="700" fill="#1B1F24">RELOOP/EXIT</text>
+<text x="895" y="356" font-size="13" fill="#56606B">Esce dal loop o ci rientra.</text>
+<circle cx="716" cy="385" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="389.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">10</text>
+<text x="737" y="389" font-size="13" font-weight="700" fill="#1B1F24">BEAT LOOP</text>
+<text x="895" y="389" font-size="13" fill="#56606B">Loop a battute.</text>
+<circle cx="716" cy="418" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="422.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">11</text>
+<text x="737" y="422" font-size="13" font-weight="700" fill="#1B1F24">JOG DIAL</text>
+<text x="895" y="422" font-size="13" fill="#56606B">Pitch bend, ricerca fine; sceglie brani e cue; piatto</text>
+<text x="895" y="438" font-size="13" fill="#56606B">in VINYL.</text>
+<circle cx="716" cy="465" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="469.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">12</text>
+<text x="737" y="469" font-size="13" font-weight="700" fill="#1B1F24">FOLDER SEARCH</text>
+<text x="895" y="469" font-size="13" fill="#56606B">Cartella o playlist precedente o seguente.</text>
+<circle cx="716" cy="498" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="502.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">13</text>
+<text x="737" y="502" font-size="13" font-weight="700" fill="#1B1F24">TRACK SEARCH</text>
+<text x="895" y="502" font-size="13" fill="#56606B">Brano precedente o seguente.</text>
+<circle cx="716" cy="531" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="535.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">14</text>
+<text x="737" y="535" font-size="13" font-weight="700" fill="#1B1F24">SEARCH</text>
+<text x="895" y="535" font-size="13" fill="#56606B">Ricerca veloce. Nella pagina dei cue: sceglie il</text>
+<text x="895" y="551" font-size="13" fill="#56606B">punto.</text>
+<circle cx="716" cy="578" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="582.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">15</text>
+<text x="737" y="582" font-size="13" font-weight="700" fill="#1B1F24">CUE</text>
+<text x="895" y="582" font-size="13" fill="#56606B">Cue, come da CD. Nella ricerca: carica il brano.</text>
+<circle cx="716" cy="611" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="615.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">16</text>
+<text x="737" y="615" font-size="13" font-weight="700" fill="#1B1F24">PLAY/PAUSE</text>
+<text x="895" y="615" font-size="13" fill="#56606B">Play, pausa. Nella pagina dei cue: salta al punto.</text>
+<circle cx="716" cy="644" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="648.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">17</text>
+<text x="737" y="648" font-size="13" font-weight="700" fill="#1B1F24">EJECT</text>
+<text x="895" y="648" font-size="13" fill="#56606B">In modo USB, tenuto 1,5 s: espelle la chiavetta.</text>
+<circle cx="716" cy="677" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="681.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">18</text>
+<text x="737" y="681" font-size="13" font-weight="700" fill="#1B1F24">TEMPO ±6/±10/±16</text>
+<text x="895" y="681" font-size="13" fill="#56606B">Portata dello slider TEMPO.</text>
+<circle cx="716" cy="710" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="714.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">19</text>
+<text x="737" y="714" font-size="13" font-weight="700" fill="#1B1F24">MASTER TEMPO</text>
+<text x="895" y="714" font-size="13" fill="#56606B">Tiene la tonalità. Tenuto 1,5 s in modo USB: VINYL.</text>
+<circle cx="716" cy="743" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="747.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">20</text>
+<text x="737" y="747" font-size="13" font-weight="700" fill="#1B1F24">TEMPO</text>
+<text x="895" y="747" font-size="13" fill="#56606B">Velocità.</text>
+<circle cx="716" cy="776" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="780.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">21</text>
+<text x="737" y="780" font-size="13" font-weight="700" fill="#1B1F24">FESSURA DEL CD</text>
+<text x="895" y="780" font-size="13" fill="#56606B">Sul davanti. I CD funzionano come prima.</text>
+<circle cx="716" cy="809" r="10.5" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="716" y="813.2" font-size="12.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">22</text>
+<text x="737" y="813" font-size="13" font-weight="700" fill="#1B1F24">POWER</text>
+<text x="895" y="813" font-size="13" fill="#56606B">Interruttore sul retro.</text>
+</svg>

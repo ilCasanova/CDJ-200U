@@ -1,0 +1,11 @@
+# build output
+build/
+*.elf
+*.map
+*.uf2
+*.iso
+__pycache__/
+firmware/cdj-patch/CDJ_200_patch*
+# original Pioneer firmware: supply your own copy
+firmware/cdj-patch/original/*.HEX
+firmware/rp2350/src/CDJ_200.HEX

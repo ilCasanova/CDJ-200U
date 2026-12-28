@@ -1,0 +1,11 @@
+name: It works! / Funziona!
+description: Tell us about your player / Raccontaci del tuo lettore
+labels: [report]
+body:
+  - type: input
+    id: setup
+    attributes: {label: "Player region, version, stick / Paese del lettore, versione, chiavetta"}
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: "Notes and photos / Note e foto"}

@@ -1,0 +1,4 @@
+* text=auto
+*.asm text
+*.stl binary
+*.pdf binary

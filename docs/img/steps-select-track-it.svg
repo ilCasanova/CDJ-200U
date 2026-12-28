@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1062 491" width="1062" height="491" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Scegliere un brano</title>
+<rect x="0.5" y="0.5" width="1061" height="490" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<text x="26" y="46" font-size="26" font-weight="700" fill="#1B1F24">Scegliere un brano</text>
+<text x="26" y="73" font-size="16.5" fill="#56606B">Cartelle e playlist rekordbox si usano allo stesso modo.</text>
+<polyline points="50,118 830,118" fill="none" stroke="#C9CFD6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="26" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="50" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="50" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="38" y="142" width="206" height="124" rx="8" ry="8" fill="#15181C"/>
+<text x="122" y="176.7" font-size="15.8" text-anchor="middle" fill="#FFFFFF">HOLD/RESET</text>
+<rect x="86.3" y="193.5" width="71.4" height="54.6" rx="6.3" ry="6.3" fill="#0A0C0E"/>
+<rect x="92.6" y="199.8" width="58.8" height="42" rx="4.2" ry="4.2" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="2.1"/>
+<rect x="196" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="205.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="215.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="220" cy="219.7" r="3.8" fill="#1F5EFF"/>
+<text x="40" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Premi HOLD/RESET</text>
+<text x="40" y="319" font-size="17" fill="#56606B">Apre la ricerca. JET, ZIP e</text>
+<text x="40" y="341.4" font-size="17" fill="#56606B">WAH devono essere</text>
+<text x="40" y="363.9" font-size="17" fill="#56606B">spenti.</text>
+<rect x="38" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="141" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">TRACK NAME</text>
+<rect x="286" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="310" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="310" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<rect x="298" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<text x="382" y="180.3" font-size="12.6" text-anchor="middle" fill="#1B1F24">FOLDER SEARCH</text>
+<circle cx="341.3" cy="215.8" r="20.7" fill="#A9B1BA"/>
+<circle cx="341.3" cy="215.8" r="17.8" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.5"/>
+<rect x="333.9" y="214.4" width="14.8" height="3" fill="#1B1F24"/>
+<polygon points="340.1,209.9 340.1,221.8 330.7,215.8" fill="#1B1F24"/>
+<circle cx="422.7" cy="215.8" r="20.7" fill="#A9B1BA"/>
+<circle cx="422.7" cy="215.8" r="17.8" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.5"/>
+<rect x="415.3" y="214.4" width="14.8" height="3" fill="#1B1F24"/>
+<polygon points="423.9,209.9 423.9,221.8 433.3,215.8" fill="#1B1F24"/>
+<rect x="368.7" y="214.8" width="26.6" height="2.1" fill="#1B1F24"/>
+<rect x="456" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="465.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="475.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="459.9" cy="224.5" r="3.8" fill="#1F5EFF"/>
+<text x="300" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">FOLDER SEARCH</text>
+<text x="300" y="319" font-size="17" fill="#56606B">Cartella precedente o</text>
+<text x="300" y="341.4" font-size="17" fill="#56606B">seguente. Il nome appare</text>
+<text x="300" y="363.9" font-size="17" fill="#56606B">un attimo.</text>
+<rect x="298" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="401" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">HOUSE 2026</text>
+<polygon points="282,268 272,273.5 272,262.5" fill="#1F5EFF"/>
+<polyline points="261,268 272,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="546" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="570" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="570" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="558" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<rect x="558" y="142" width="78.3" height="124" rx="8" ry="8" fill="#15181C"/>
+<rect x="626.3" y="142" width="10" height="124" fill="#15181C"/>
+<circle cx="597.1" cy="204" r="32.6" fill="#0F1215" stroke="#4A525C" stroke-width="0.3"/>
+<circle cx="597.1" cy="204" r="29.5" fill="none" stroke="#1F5EFF" stroke-width="1"/>
+<circle cx="597.1" cy="204" r="28.2" fill="#59626D"/>
+<circle cx="597.1" cy="204" r="26.5" fill="#C3CAD2" stroke="#EEF1F4" stroke-width="0.3"/>
+<circle cx="597.1" cy="204" r="19.6" fill="#CDD3DA"/>
+<circle cx="597.1" cy="204" r="9.9" fill="#D8DDE3"/>
+<text x="700.1" y="186" font-size="9.5" text-anchor="middle" fill="#1B1F24">TRACK SEARCH</text>
+<rect x="650.8" y="194" width="45.9" height="35.9" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="652.8" y="196" width="41.9" height="31.9" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="681.3,207.5 681.3,216.5 674.1,212" fill="#1B1F24"/>
+<polygon points="674.3,207.5 674.3,216.5 667.1,212" fill="#1B1F24"/>
+<rect x="664.7" y="207.5" width="2" height="9" fill="#1B1F24"/>
+<rect x="703.6" y="194" width="45.9" height="35.9" rx="5" ry="5" fill="#A9B1BA"/>
+<rect x="705.6" y="196" width="41.9" height="31.9" rx="4" ry="4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1"/>
+<polygon points="719,207.5 719,216.5 726.2,212" fill="#1B1F24"/>
+<polygon points="726,207.5 726,216.5 733.1,212" fill="#1B1F24"/>
+<rect x="733.5" y="207.5" width="2" height="9" fill="#1B1F24"/>
+<circle cx="636.3" cy="156" r="9" fill="#1F5EFF"/>
+<text x="636.3" y="160.5" font-size="13" text-anchor="middle" font-weight="700" fill="#FFFFFF">/</text>
+<text x="560" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Jog o TRACK SEARCH</text>
+<text x="560" y="319" font-size="17" fill="#56606B">Scorri i brani. I titoli lunghi</text>
+<text x="560" y="341.4" font-size="17" fill="#56606B">scorrono da soli.</text>
+<rect x="558" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="661" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">NEXT TRACK</text>
+<polygon points="542,268 532,273.5 532,262.5" fill="#1F5EFF"/>
+<polyline points="521,268 532,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="806" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="830" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="830" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">4</text>
+<rect x="818" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<circle cx="902" cy="204" r="45.7" fill="#A9B1BA"/>
+<circle cx="902" cy="204" r="42.5" fill="#4A525C" stroke="#23272E" stroke-width="2.2"/>
+<circle cx="902" cy="174.6" r="3.9" fill="#F5A623"/>
+<text x="902" y="209.4" font-size="14.2" text-anchor="middle" font-weight="700" fill="#FFFFFF">CUE</text>
+<rect x="976" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="985.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="995.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="980" cy="241.3" r="3.8" fill="#1F5EFF"/>
+<text x="820" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Premi CUE</text>
+<text x="820" y="319" font-size="17" fill="#56606B">Carica il brano. Se uno sta</text>
+<text x="820" y="341.4" font-size="17" fill="#56606B">suonando, tieni CUE 1,5 s.</text>
+<rect x="818" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="921" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">LOADING</text>
+<polygon points="802,268 792,273.5 792,262.5" fill="#1F5EFF"/>
+<polyline points="781,268 792,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="26" y="470" font-size="16" fill="#56606B">L'ultima voce delle cartelle, REKORDBOX, apre le playlist; USB FOLDERS torna indietro. Con AUTO CUE spento il brano parte da solo.</text>
+</svg>

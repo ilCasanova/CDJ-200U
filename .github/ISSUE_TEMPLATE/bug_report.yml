@@ -1,0 +1,28 @@
+name: Bug report / Segnalazione
+description: Something does not work as described / Qualcosa non funziona come descritto
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Version / Versione, placeholder: v1.00}
+    validations: {required: true}
+  - type: dropdown
+    id: mode
+    attributes: {label: Mode / Modo, options: [USB, CD, Install or update / Installazione o aggiornamento]}
+    validations: {required: true}
+  - type: input
+    id: stick
+    attributes: {label: Stick and file system / Chiavetta e file system, placeholder: "SanDisk 32 GB, FAT32, exported from rekordbox"}
+  - type: input
+    id: audio
+    attributes: {label: Audio format / Formato audio, placeholder: "FLAC 44.1 kHz 16 bit"}
+  - type: dropdown
+    id: cold
+    attributes: {label: Had the player just been switched on? / Il lettore era appena acceso?, options: ["Yes / Sì", "No", "Don't know / Non so"]}
+  - type: dropdown
+    id: power
+    attributes: {label: Board power / Alimentazione della scheda, options: ["A: external / esterna", "B: from the player / dal lettore"]}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, step by step / Cosa è successo, passo per passo", description: Include what the display showed / Scrivi anche cosa mostrava il display}
+    validations: {required: true}

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1062 534" width="1062" height="534" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Update over USB</title>
+<rect x="0.5" y="0.5" width="1061" height="533" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<text x="26" y="46" font-size="26" font-weight="700" fill="#1B1F24">Update over USB</text>
+<text x="26" y="73" font-size="16.5" fill="#56606B">The board carries the player's patch: update the board, then the player.</text>
+<polyline points="50,118 830,118" fill="none" stroke="#C9CFD6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="26" y="94" width="230" height="370" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="50" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="50" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="38" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<rect x="86" y="171.5" width="92.5" height="65" rx="6.2" ry="6.2" fill="#16324F" stroke="#0B1B2C" stroke-width="1.9"/>
+<rect x="178.5" y="185.2" width="32.5" height="37.5" rx="2.5" ry="2.5" fill="#DDE1E6" stroke="#59626D" stroke-width="1.9"/>
+<rect x="73.5" y="192.8" width="20" height="22.5" rx="5" ry="5" fill="#DDE1E6" stroke="#59626D" stroke-width="1.9"/>
+<rect x="118.5" y="190.2" width="27.5" height="27.5" rx="2.5" ry="2.5" fill="#0A0C0E"/>
+<circle cx="161" cy="185.2" r="5.6" fill="#59626D" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="101" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="101" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="112.2" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="112.2" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="123.5" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="123.5" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="134.8" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="134.8" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="146" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="146" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="157.2" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="157.2" cy="231.5" r="2.5" fill="#F5A623"/>
+<text x="40" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Update the board</text>
+<text x="40" y="319" font-size="17" fill="#56606B">Hold BOOTSEL, connect</text>
+<text x="40" y="341.4" font-size="17" fill="#56606B">USB-C to the PC, copy the</text>
+<text x="40" y="363.9" font-size="17" fill="#56606B">.uf2. Version B: cable</text>
+<text x="40" y="386.3" font-size="17" fill="#56606B">without 5 V.</text>
+<rect x="286" y="94" width="230" height="370" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="310" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="310" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<rect x="427.2" y="106" width="76.8" height="24" rx="12" ry="12" fill="#FFE9BF" stroke="#B87400" stroke-width="1"/>
+<text x="465.6" y="122.5" font-size="14.5" text-anchor="middle" font-weight="700" fill="#6B4300">hold 2 s</text>
+<rect x="298" y="142" width="206" height="124" rx="8" ry="8" fill="#15181C"/>
+<text x="343" y="191.4" font-size="9.7" text-anchor="middle" fill="#FFFFFF">TEXT MODE</text>
+<circle cx="343" cy="213.1" r="15.4" fill="#0A0C0E"/>
+<circle cx="343" cy="213.1" r="12.6" fill="#2B3037" stroke="#59626D" stroke-width="1.4"/>
+<text x="421" y="189.1" font-size="9.7" text-anchor="middle" fill="#FFFFFF">JET</text>
+<rect x="389" y="198.3" width="64" height="29.7" rx="3.4" ry="3.4" fill="#0A0C0E"/>
+<rect x="392.4" y="201.7" width="57.1" height="22.9" rx="2.3" ry="2.3" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1.1"/>
+<circle cx="382" cy="204" r="9" fill="#1F5EFF"/>
+<text x="382" y="208.5" font-size="13" text-anchor="middle" font-weight="700" fill="#FFFFFF">+</text>
+<rect x="456" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="465.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="475.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="484.9" cy="211.4" r="3.8" fill="#1F5EFF"/>
+<circle cx="466.8" cy="219.7" r="3.8" fill="#1F5EFF"/>
+<text x="300" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Switch on holding both</text>
+<text x="300" y="319" font-size="17" fill="#56606B">Player off. Hold TEXT</text>
+<text x="300" y="341.4" font-size="17" fill="#56606B">MODE + JET, switch on,</text>
+<text x="300" y="363.9" font-size="17" fill="#56606B">keep holding 2 s.</text>
+<rect x="298" y="412" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="401" y="439" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">PLAY=START</text>
+<polygon points="282,279 272,284.5 272,273.5" fill="#1F5EFF"/>
+<polyline points="261,279 272,279" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="546" y="94" width="230" height="370" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="570" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="570" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="558" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<text x="642" y="162.5" font-size="9.5" text-anchor="middle" fill="#1B1F24">PLAY/PAUSE</text>
+<circle cx="642" cy="209.7" r="39.6" fill="#A9B1BA"/>
+<circle cx="642" cy="209.7" r="36.8" fill="#4A525C" stroke="#23272E" stroke-width="1.9"/>
+<circle cx="642" cy="184.2" r="3.4" fill="#7CE38B"/>
+<polygon points="629.8,202.6 629.8,216.7 641.1,209.7" fill="#FFFFFF"/>
+<rect x="645.8" y="203.1" width="3.8" height="13.2" fill="#FFFFFF"/>
+<rect x="652.4" y="203.1" width="3.8" height="13.2" fill="#FFFFFF"/>
+<rect x="716" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="725.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="735.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="720" cy="249" r="3.8" fill="#1F5EFF"/>
+<text x="560" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Press PLAY</text>
+<text x="560" y="319" font-size="17" fill="#56606B">Within 30 s. Any other key</text>
+<text x="560" y="341.4" font-size="17" fill="#56606B">cancels.</text>
+<rect x="558" y="412" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="661" y="439" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">UPDATING</text>
+<polygon points="542,279 532,284.5 532,273.5" fill="#1F5EFF"/>
+<polyline points="521,279 532,279" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="806" y="94" width="230" height="370" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="830" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="830" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">4</text>
+<rect x="818" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<rect x="866" y="171.5" width="92.5" height="65" rx="6.2" ry="6.2" fill="#16324F" stroke="#0B1B2C" stroke-width="1.9"/>
+<rect x="958.5" y="185.2" width="32.5" height="37.5" rx="2.5" ry="2.5" fill="#DDE1E6" stroke="#59626D" stroke-width="1.9"/>
+<rect x="853.5" y="192.8" width="20" height="22.5" rx="5" ry="5" fill="#DDE1E6" stroke="#59626D" stroke-width="1.9"/>
+<rect x="898.5" y="190.2" width="27.5" height="27.5" rx="2.5" ry="2.5" fill="#0A0C0E"/>
+<circle cx="941" cy="185.2" r="5.6" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="881" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="881" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="892.2" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="892.2" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="903.5" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="903.5" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="914.8" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="914.8" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="926" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="926" cy="231.5" r="2.5" fill="#F5A623"/>
+<circle cx="937.2" cy="176.5" r="2.5" fill="#F5A623"/>
+<circle cx="937.2" cy="231.5" r="2.5" fill="#F5A623"/>
+<text x="820" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Wait</text>
+<text x="820" y="319" font-size="17" fill="#56606B">About a minute. Do not cut</text>
+<text x="820" y="341.4" font-size="17" fill="#56606B">the power. UPDATE OK</text>
+<text x="820" y="363.9" font-size="17" fill="#56606B">may not appear.</text>
+<rect x="818" y="412" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="921" y="439" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">UPDATE OK</text>
+<polygon points="802,279 792,284.5 792,273.5" fill="#1F5EFF"/>
+<polyline points="781,279 792,279" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="26" y="492" font-size="16" fill="#56606B">Start from a player that has not played anything since it was switched on. First delete any CDJ_200.HEX from the stick: it would be used</text>
+<text x="26" y="513" font-size="16" fill="#56606B">instead. If the display stays dark, wait five minutes, then switch off and on.</text>
+</svg>

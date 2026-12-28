@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: CDJ-200U
+message: If you use or build on this project, please credit it as below.
+authors:
+  - family-names: Casanova
+    given-names: Andrea
+    alias: ilCasanova
+version: "1.00"
+license: Apache-2.0
+repository-code: https://github.com/ilCasanova/CDJ-200U

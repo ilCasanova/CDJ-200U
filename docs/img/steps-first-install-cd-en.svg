@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1062 491" width="1062" height="491" role="img" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>First installation, from CD</title>
+<rect x="0.5" y="0.5" width="1061" height="490" rx="14" ry="14" fill="#F6F7F9" stroke="#C9CFD6" stroke-width="1"/>
+<text x="26" y="46" font-size="26" font-weight="700" fill="#1B1F24">First installation, from CD</text>
+<text x="26" y="73" font-size="16.5" fill="#56606B">Needed once. Later updates come from the board.</text>
+<polyline points="50,118 830,118" fill="none" stroke="#C9CFD6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="26" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="50" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="50" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="38" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<circle cx="141" cy="204" r="55" fill="#D8DDE3" stroke="#7C8793" stroke-width="1.9"/>
+<circle cx="141" cy="204" r="37.5" fill="none" stroke="#B8C0C9" stroke-width="1.2"/>
+<circle cx="141" cy="204" r="17.5" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.9"/>
+<circle cx="141" cy="204" r="6.2" fill="#59626D"/>
+<text x="40" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Burn the ISO</text>
+<text x="40" y="319" font-size="17" fill="#56606B">On a CD-R, as a disc</text>
+<text x="40" y="341.4" font-size="17" fill="#56606B">image.</text>
+<rect x="286" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="310" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="310" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">2</text>
+<rect x="298" y="142" width="206" height="124" rx="8" ry="8" fill="#15181C"/>
+<text x="343" y="191.4" font-size="9.7" text-anchor="middle" fill="#FFFFFF">TEXT MODE</text>
+<circle cx="343" cy="213.1" r="15.4" fill="#0A0C0E"/>
+<circle cx="343" cy="213.1" r="12.6" fill="#2B3037" stroke="#59626D" stroke-width="1.4"/>
+<text x="421" y="189.1" font-size="9.7" text-anchor="middle" fill="#FFFFFF">WAH</text>
+<rect x="389" y="198.3" width="64" height="29.7" rx="3.4" ry="3.4" fill="#0A0C0E"/>
+<rect x="392.4" y="201.7" width="57.1" height="22.9" rx="2.3" ry="2.3" fill="#FFFFFF" stroke="#A9B1BA" stroke-width="1.1"/>
+<circle cx="382" cy="204" r="9" fill="#1F5EFF"/>
+<text x="382" y="208.5" font-size="13" text-anchor="middle" font-weight="700" fill="#FFFFFF">+</text>
+<rect x="456" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="465.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="475.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="484.9" cy="211.4" r="3.8" fill="#1F5EFF"/>
+<circle cx="475.6" cy="219.7" r="3.8" fill="#1F5EFF"/>
+<text x="300" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Switch on holding both</text>
+<text x="300" y="319" font-size="17" fill="#56606B">Player off. Hold TEXT</text>
+<text x="300" y="341.4" font-size="17" fill="#56606B">MODE + WAH and switch</text>
+<text x="300" y="363.9" font-size="17" fill="#56606B">it on.</text>
+<rect x="298" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="401" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">DOWNLOAD</text>
+<polygon points="282,268 272,273.5 272,262.5" fill="#1F5EFF"/>
+<polyline points="261,268 272,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="546" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="570" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="570" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="558" y="142" width="206" height="124" rx="8" ry="8" fill="#E3E8EE"/>
+<circle cx="661" cy="204" r="55" fill="#D8DDE3" stroke="#7C8793" stroke-width="1.9"/>
+<circle cx="661" cy="204" r="37.5" fill="none" stroke="#B8C0C9" stroke-width="1.2"/>
+<circle cx="661" cy="204" r="17.5" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.9"/>
+<circle cx="661" cy="204" r="6.2" fill="#59626D"/>
+<text x="560" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">Insert the CD-R</text>
+<text x="560" y="319" font-size="17" fill="#56606B">The text scrolls. Do not</text>
+<text x="560" y="341.4" font-size="17" fill="#56606B">switch off until the disc</text>
+<text x="560" y="363.9" font-size="17" fill="#56606B">comes out.</text>
+<rect x="558" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="661" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">DOWNLOAD</text>
+<polygon points="542,268 532,273.5 532,262.5" fill="#1F5EFF"/>
+<polyline points="521,268 532,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<rect x="806" y="94" width="230" height="348" rx="12" ry="12" fill="#FFFFFF" stroke="#C9CFD6" stroke-width="1"/>
+<circle cx="830" cy="118" r="14" fill="#1F5EFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="830" y="123.6" font-size="16.1" text-anchor="middle" font-weight="700" fill="#FFFFFF">4</text>
+<rect x="818" y="142" width="206" height="124" rx="8" ry="8" fill="#DDE1E6"/>
+<text x="902" y="163.2" font-size="11.6" text-anchor="middle" fill="#1B1F24">EJECT</text>
+<rect x="859.8" y="180.9" width="84.4" height="68.1" rx="13.6" ry="13.6" fill="#A9B1BA"/>
+<rect x="863.9" y="184.9" width="76.2" height="59.9" rx="10.9" ry="10.9" fill="#DDE1E6"/>
+<rect x="872.1" y="191.8" width="59.9" height="46.3" rx="6.8" ry="6.8" fill="#A9B1BA"/>
+<rect x="874.8" y="194.5" width="54.4" height="40.8" rx="5.4" ry="5.4" fill="#FFFFFF" stroke="#7C8793" stroke-width="1.4"/>
+<polygon points="893.8,216.2 910.2,216.2 902,206.7" fill="#1B1F24"/>
+<rect x="893.8" y="219" width="16.3" height="3.3" fill="#1B1F24"/>
+<rect x="976" y="206" width="39.2" height="52" rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#1B1F24" stroke-width="1.4"/>
+<rect x="985.3" y="208.5" width="20.6" height="11.1" fill="#B8C0C9"/>
+<circle cx="995.6" cy="239.1" r="10.5" fill="#B8C0C9"/>
+<circle cx="1011.7" cy="210.4" r="3.8" fill="#1F5EFF"/>
+<text x="820" y="294" font-size="17.5" font-weight="700" fill="#1B1F24">The disc comes out</text>
+<text x="820" y="319" font-size="17" fill="#56606B">Success: COMPLETE.</text>
+<text x="820" y="341.4" font-size="17" fill="#56606B">Switch off and on again.</text>
+<text x="820" y="363.9" font-size="17" fill="#56606B">ERROR: start over.</text>
+<rect x="818" y="390" width="206" height="40" rx="6" ry="6" fill="#050607" stroke="#3A424C" stroke-width="1"/>
+<text x="921" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">COMPLETE</text>
+<polygon points="802,268 792,273.5 792,262.5" fill="#1F5EFF"/>
+<polyline points="781,268 792,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="26" y="470" font-size="16" fill="#56606B">It is Pioneer's own update procedure. The disc must be burned as an image: opening it, you should see CDJ_200.HEX, not an .iso file.</text>
+</svg>
