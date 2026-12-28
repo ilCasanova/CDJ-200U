@@ -2,7 +2,7 @@
 
 *[Italiano](../it/build.md)*
 
-You need this only if you want to change something. To use the project, take the ready-made files from the release.
+You need this only if you want to change something. To use the project, the Patcher in the release is enough.
 
 ## 1. Player patch
 
@@ -46,3 +46,13 @@ The result is `build/cdj200u.uf2`. The libraries in `lib/` contain changes made 
 - Always install the board firmware and the player patch **as a pair**.
 - Try it from a cold start: player just switched on, no CD inside.
 - Keep the official release files and a recovery CD within reach.
+
+## The tool of the release (Patcher)
+
+The Patcher is a single HTML page. It holds only the bytes that differ from the original firmware, the empty disc image and the UF2 without the player's firmware. Python 3 builds it from the two finished files:
+
+```sh
+python patcher/make_patcher.py --version 1.00 --original CDJ_200.HEX --iso CD-update.iso --uf2 cdj200u.uf2 --out Patcher.html
+```
+
+`--iso` is an ISO 9660 image with your `CDJ_200.HEX` in its root. The script stops if the ISO and the UF2 do not contain the same firmware. Texts and graphics are in `patcher/template.html`.

@@ -5,7 +5,7 @@
 <p align="center"><a href="README.it.md">Italiano</a> · <a href="docs/en/install.md">Install</a> · <a href="docs/en/user-guide.md">User guide</a> · <a href="docs/en/features.md">Features</a> · <a href="docs/en/known-issues.md">Known issues</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 > [!WARNING]
-> Experimental project: you open a mains-powered device and replace its firmware, at your own risk. Read the [disclaimer](DISCLAIMER.md) before you start.
+> **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.** Experimental project: you open a mains-powered device and replace its firmware, entirely at your own risk. Read the [disclaimer](DISCLAIMER.md) before you start.
 >
 > **Play from a copy of your USB stick.** v1.00 is the version I used on my player, plus one fix for writing to the stick that has been checked only in simulation. These exact files, the board's and the install disc, have not been on a real player yet. See [known issues](docs/en/known-issues.md).
 
@@ -44,19 +44,18 @@ The player thinks it is still reading a CD. An RP2350 board, a small microcontro
 ## Get started
 
 1. **Get the parts**: a Waveshare RP2350-USB-A, a 4-pin JST PH cable, a 5 V USB supply and a blank CD-R. You also need a CD burner, and a soldering iron for three wires on the board. [Hardware](docs/en/hardware.md)
-2. **Download the [latest release](https://github.com/ilCasanova/CDJ-200U/releases)**: the ISO for the CD and the UF2 for the board.
+2. **Download the [latest release](https://github.com/ilCasanova/CDJ-200U/releases) and build your files**: open the Patcher in your browser, drop the original firmware on it, save the ISO for the CD and the UF2 for the board.
 3. **Connect and flash**: [step-by-step guide](docs/en/install.md)
 4. **Play**: [user guide](docs/en/user-guide.md), also as a [PDF](docs/CDJ-200U_User_Guide_EN.pdf)
 
 | Release file | What it is for |
 |---|---|
-| `CDJ-200U_v1.00_CD-update.iso` | First install: burn it to a CD-R |
-| `CDJ-200U_v1.00_RP2350.uf2` | RP2350 board firmware. It also contains the player patch, for updates without a CD |
-| `CDJ-200_original_1.40_restore.iso` | Pioneer's original firmware, unmodified: only to go back |
+| `CDJ-200U_v1.00_Patcher.html` | The tool: a page that works offline. It joins the patch with the original firmware and creates the files to install |
+| `CDJ-200_original_1.40_restore.iso` | Pioneer's original firmware, unmodified: give it to the Patcher, and use it to go back |
 
 ## Build it yourself
 
-All the source is in [`firmware/`](firmware): the player patch, with its own assembler, and the RP2350 firmware. [How to build](docs/en/build.md)
+All the source is in [`firmware/`](firmware): the player patch, with its own assembler, and the RP2350 firmware. The tool of the release is in [`patcher/`](patcher). [How to build](docs/en/build.md)
 
 There is also an [emulator](emulator/README.md) that runs the player's firmware on your computer. It is only for testing changes: it plays no sound and you do not need it to use the project.
 

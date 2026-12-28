@@ -12,7 +12,7 @@ Not inside the player, if you power the board from outside. You do have to conne
 Yes, it is designed for that: unplug the cable and put the original firmware back. Pioneer's 1.40 file is in the release. The steps have not been tried one by one yet: see [installation](install.md#going-back-to-the-original).
 
 **Can I brick the player?**
-The risk exists, and you take it yourself: read the [disclaimer](../../DISCLAIMER.md). The factory firmware is never overwritten, and Pioneer's update from CD is there to recover the player.
+The risk exists, and you take it yourself. **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.** Read the [disclaimer](../../DISCLAIMER.md). The factory firmware is never overwritten, and Pioneer's update from CD is there to recover the player.
 
 **Will it damage my stick?**
 It should not: the board writes only the play history. A fault that could damage files was found on a test version and fixed, but the fix has been checked only in simulation. **Use a copy and keep a backup.** Details in [known issues](known-issues.md#read-this-first-writing-to-the-stick).
@@ -22,6 +22,9 @@ The parts were chosen to stay under 20 euros, without the player and the tools.
 
 **Does it work on other CDJs?**
 No. The firmware is only for the CDJ-200. Do not try it on other models. The same approach and the same board should also be usable on the **CDJ-800MK2**, which is built on the same platform, but it would need its own patch: [details](how-it-works.md#other-players-the-cdj-800mk2).
+
+**Why do I have to build the files myself?**
+Because the player's firmware belongs to Pioneer: here I publish only my patch. The [Patcher](install.md#build-your-files) joins it with the original in a few seconds, on your computer.
 
 **Can I use another RP2350 board?**
 The files in the release are for the Waveshare RP2350-USB-A. For another board you would have to adapt the source and build it.

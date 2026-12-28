@@ -12,7 +12,7 @@ Dentro il lettore no, se alimenti la scheda da fuori. Devi però collegare tre f
 Sì, è pensato per questo: stacchi il cavetto e rimetti il firmware originale. Il file 1.40 di Pioneer è nella release. I passi non sono ancora stati provati uno per uno: vedi [installazione](install.md#tornare-alloriginale).
 
 **Posso rendere inutilizzabile il lettore?**
-Il rischio c'è, e te lo prendi tu: leggi le [avvertenze](../../DISCLAIMER.it.md). Il firmware di fabbrica non viene mai sovrascritto, e per recuperare il lettore c'è l'aggiornamento da CD di Pioneer.
+Il rischio c'è, e te lo prendi tu. **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.** Leggi le [avvertenze](../../DISCLAIMER.it.md). Il firmware di fabbrica non viene mai sovrascritto, e per recuperare il lettore c'è l'aggiornamento da CD di Pioneer.
 
 **Può rovinare la mia chiavetta?**
 Non dovrebbe: la scheda scrive solo la cronologia. Un difetto che poteva danneggiare dei file è stato trovato su una versione di prova e corretto, ma la correzione è stata provata solo in simulazione. **Usa una copia e tieni un backup.** I dettagli sono nei [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
@@ -22,6 +22,9 @@ I pezzi sono stati scelti per restare sotto i 20 euro, senza contare il lettore 
 
 **Funziona su altri CDJ?**
 No. Il firmware è solo per il CDJ-200. Non provarlo su altri modelli. Lo stesso approccio e la stessa scheda dovrebbero andare bene anche per il **CDJ-800MK2**, che è costruito sulla stessa piattaforma, ma servirebbe una modifica fatta apposta: [dettagli](how-it-works.md#altri-lettori-il-cdj-800mk2).
+
+**Perché devo creare i file da solo?**
+Perché il firmware del lettore è di Pioneer: qui pubblico solo la mia patch. Il [Patcher](install.md#crea-i-tuoi-file) la unisce all'originale in pochi secondi, sul tuo computer.
 
 **Posso usare un'altra scheda RP2350?**
 I file della release sono per la Waveshare RP2350-USB-A. Per un'altra scheda bisogna adattare il sorgente e compilarlo.

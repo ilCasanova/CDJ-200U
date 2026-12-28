@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Creates the patcher page of a release: one HTML file that works offline and turns the original CDJ-200
+firmware 1.40 into the CD image and the UF2 of CDJ-200U. The page holds only what this project adds:
+the bytes that differ from the original, the empty shell of the disc image and the UF2 without the player's firmware.
+
+    python make_patcher.py --version 1.00 --original CDJ_200.HEX --iso CD-update.iso --uf2 RP2350.uf2 --out Patcher.html
+
+--original: Pioneer's CDJ_200.HEX 1.40, or a disc image that contains it. --iso and --uf2: the two finished files."""
+import argparse, base64, hashlib, json, os, struct, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'firmware', 'cdj-patch'))
+import cdjhex
+
+HEX_SPACE = 1336000     # room for the player's HEX inside the UF2 (firmware/rp2350/src/cdj_hex.S)
+sha = lambda b: hashlib.sha256(b).hexdigest()
+b64 = lambda b: base64.b64encode(bytes(b)).decode()
+
+def find_hex(iso):
+    """Position and length of CDJ_200.HEX in an ISO 9660 image."""
+    root = iso[16 * 2048 + 156:]; at, size = struct.unpack('<I', root[2:6])[0] * 2048, struct.unpack('<I', root[10:14])[0]; p = at
+    while p < at + size and iso[p]:
+        r = iso[p:p + iso[p]]
+        if r[33:33 + r[32]].split(b';')[0].upper() == b'CDJ_200.HEX': return struct.unpack('<I', r[2:6])[0] * 2048, struct.unpack('<I', r[10:14])[0]
+        p += iso[p]
+    raise SystemExit('no CDJ_200.HEX in the disc image')
+
+def image(text):
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'x.hex'); open(p, 'wb').write(text); return bytes(cdjhex.to_image(cdjhex.read_hex(p)))
+
+def hex_text(img, rec):
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'x.hex'); cdjhex.write_hex(img, p, rec=rec); return open(p, 'rb').read()
+
+def sparse(new, old=b''):
+    """Only the bytes of `new` that differ from `old` (zeros where `old` ends): [offset, length, data]..."""
+    out, i, n = bytearray(), 0, len(new); old = old + bytes(max(0, n - len(old)))
+    while i < n:
+        if new[i] == old[i]: i += 1; continue
+        j = i
+        while j < n and new[j] != old[j]: j += 1
+        out += struct.pack('<II', i, j - i) + new[i:j]; i = j
+    return bytes(out)
+
+def expand(size, data, old=b''):
+    img = bytearray(old[:size] + bytes(max(0, size - len(old)))); p = 0
+    while p < len(data): o, n = struct.unpack('<II', data[p:p + 8]); img[o:o + n] = data[p + 8:p + 8 + n]; p += 8 + n
+    return bytes(img)
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for k in ('version', 'original', 'iso', 'uf2', 'out'): a.add_argument('--' + k, required=True)
+    a = a.parse_args(); rd = lambda p: open(p, 'rb').read()
+    orig = rd(a.original)
+    if orig[0x8001:0x8006] == b'CD001': o, n = find_hex(orig); orig = orig[o:o + n]
+    old = image(orig); iso, uf2 = rd(a.iso), rd(a.uf2)
+    at, n = find_hex(iso); new = image(iso[at:at + n])
+    assert hex_text(new, 16) == iso[at:at + n], 'the HEX in the disc image was not written by cdjhex.write_hex'
+    shell = iso[:at] + bytes(n) + iso[at + n:]
+    # UF2: block 0 is kept as it is, the others hold 256 bytes each at consecutive addresses
+    blocks = len(uf2) // 512; flash = b''.join(uf2[k * 512 + 32:k * 512 + 288] for k in range(1, blocks)); rec32 = hex_text(new, 32); hx = flash.find(rec32)
+    assert hx > 0 and not any(flash[hx + len(rec32):hx + HEX_SPACE]), 'the player firmware in the UF2 is not the one in the disc image'
+    head = uf2[512:512 + 32]; tail = uf2[1020:1024]
+    def rebuild(fl):
+        out = bytearray(uf2[:512])
+        for k in range(blocks - 1): out += head[:12] + struct.pack('<IIII', 0x10000000 + k * 256, 256, k, blocks - 1) + head[28:32] + fl[k * 256:k * 256 + 256] + bytes(220) + tail
+        return bytes(out)
+    assert rebuild(flash) == uf2, 'unexpected UF2 layout'
+    diff = sparse(new, old); sh = sparse(shell)
+    assert expand(len(new), diff, old) == new and expand(len(shell), sh) == shell
+    name = 'CDJ-200U_v%s_' % a.version
+    data = dict(version=a.version, origLen=len(old), origSha=sha(old), newLen=len(new), newSha=sha(new), diff=b64(diff),
+                iso=dict(name=name + 'CD-update.iso', size=len(iso), sha=sha(iso), hexAt=at, shell=b64(sh)),
+                uf2=dict(name=name + 'RP2350.uf2', size=len(uf2), sha=sha(uf2), hexAt=hx, space=HEX_SPACE, block0=b64(uf2[:512]), head=b64(head), tail=b64(tail), pre=b64(flash[:hx]), post=b64(flash[hx + HEX_SPACE:])))
+    logo = rd(os.path.join(HERE, '..', 'docs', 'img', 'logo-dark.svg')).decode(); logo = logo[logo.index('<svg'):]
+    page = rd(os.path.join(HERE, 'template.html')).decode('utf-8').replace('__VERSION__', a.version).replace('__LOGO__', logo).replace('__DATA__', json.dumps(data))
+    open(a.out, 'w', encoding='utf-8', newline='\n').write(page)
+    print('%s: %d bytes. Player firmware: %d bytes kept from the original, %d of this project' % (a.out, os.path.getsize(a.out), sum(x == y for x, y in zip(old, new)), sum(x != y for x, y in zip(old, new)) + len(new) - len(old)))
+    for f in ('iso', 'uf2'): print(data[f]['sha'], data[f]['name'])
+
+if __name__ == '__main__': main()

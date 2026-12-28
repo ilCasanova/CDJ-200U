@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CDJ-200U Patcher v__VERSION__</title>
+<style>
+:root{--bg:#0b0e14;--s1:#12161e;--s2:#191e28;--s3:#222936;--line:#2f3848;--tx:#e6eaf2;--tx2:#a9b3c4;--pri:#8ab4ff;--pri2:#1f6bff;--onpri:#04142f;--ok:#7ddc9a;--okbg:#12301f;--err:#ffb4ab;--errbg:#3a1614;--warn:#ffcf70;--warnbg:#33260b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 520px at 75% -160px,#143a86 0,#0d1a38 45%,transparent 75%) no-repeat,var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=it] .en,html[lang=en] .it{display:none!important}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+header{display:flex;align-items:center;gap:16px;padding:28px 0 0}
+header svg{width:112px;height:auto;filter:drop-shadow(0 0 14px rgba(31,107,255,.75))}
+header .ver{color:var(--tx2);font-size:14px}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:6px 16px;font-size:14px;font-weight:500;color:var(--tx2)}
+.lang button[aria-pressed=true]{background:#24406f;color:#dbe7ff}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.15;font-weight:500;margin:44px 0 12px;letter-spacing:-.4px}
+.lead{color:var(--tx2);font-size:18px;max-width:680px;margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:14px;color:var(--tx2);background:rgba(18,22,30,.6)}
+.card{background:var(--s1);border:1px solid #1d2430;border-radius:24px;padding:28px;margin:0 0 20px;box-shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.22)}
+.card>h2,.h2{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:500;margin:0 0 8px;line-height:1.3}
+.n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#24406f;color:#dbe7ff;font-size:16px;font-weight:600;transition:background .2s}
+.done .n{background:var(--ok);color:#06210f}
+.card p{margin:8px 0;color:var(--tx2)}
+.card b,.card strong{color:var(--tx)}
+a{color:var(--pri)}
+code{font:14px/1.4 "Roboto Mono",Consolas,Menlo,monospace;background:var(--s3);border-radius:6px;padding:2px 6px;color:#d7e3ff;overflow-wrap:anywhere}
+#drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:20px 0 0;padding:40px 20px;border:2px dashed #3d4a61;border-radius:20px;background:var(--s2);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+#drop:hover,#drop.over,#file:focus-visible+#drop{border-color:var(--pri);background:#16233d;box-shadow:0 0 0 4px rgba(31,107,255,.18),0 0 40px rgba(31,107,255,.25)}
+#drop svg{width:52px;height:52px;fill:var(--pri)}
+#drop .big{font-size:19px;font-weight:500;color:var(--tx)}
+#drop .small{font-size:14px;color:var(--tx2);margin-bottom:12px}
+#file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:99px;padding:10px 24px;font:500 15px/1.2 inherit;font-family:inherit;background:var(--pri);color:var(--onpri);cursor:pointer;transition:box-shadow .15s,background .15s}
+.btn:hover{background:#a6c6ff;box-shadow:0 2px 12px rgba(31,107,255,.45)}
+.btn:disabled{background:#2a313d;color:#78828f;cursor:not-allowed;box-shadow:none}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.msg{display:flex;gap:14px;border-radius:16px;padding:16px 18px;margin:16px 0 0;font-size:15px}
+.msg[hidden]{display:none}
+.msg>i{flex:none;font-style:normal;font-weight:700;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.msg div{min-width:0}.msg b{display:block;font-size:16px}
+.msg p{color:inherit;margin:4px 0 0}
+.good{background:var(--okbg);color:#c9f3d6}.good>i{background:var(--ok);color:#06210f}.good b{color:#e4fbeb}
+.bad{background:var(--errbg);color:#ffdad5}.bad>i{background:var(--err);color:#410002}.bad b{color:#fff0ee}
+.warn{background:var(--warnbg);color:#ffe7b8}.warn>i{background:var(--warn);color:#2b1d00}.warn b{color:#fff4dc}
+.legal{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--s2);padding:18px 20px;margin:16px 0;font-size:15px}
+.legal .shout{color:#ffe7b8;font-weight:600;margin-top:0}
+.legal li{margin:0 0 8px;color:var(--tx2)}.legal ul{padding-left:20px;margin:10px 0}
+label.ck{display:flex;gap:14px;align-items:flex-start;cursor:pointer;padding:8px 0}
+label.ck input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--pri2)}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.file{background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.file h3{margin:0;font-size:18px;font-weight:500}
+.file .name{font:14px "Roboto Mono",Consolas,monospace;color:#d7e3ff;overflow-wrap:anywhere}
+.file p{font-size:14px;margin:4px 0 10px;flex:1}
+.file .sha{font:12px/1.5 "Roboto Mono",Consolas,monospace;color:#8c97a9;overflow-wrap:anywhere;margin:10px 0 0}
+section>.h2{margin:44px 0 14px;font-size:26px}
+details{background:var(--s1);border:1px solid #1d2430;border-radius:16px;margin:0 0 10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:17px 22px;font-weight:500;font-size:17px;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--s2)}
+summary:after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border:solid var(--tx2);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+details[open] summary:after{transform:rotate(225deg) translate(-3px,-3px)}
+details .in{padding:2px 22px 18px;color:var(--tx2)}
+details .in p{margin:8px 0}.in b{color:var(--tx)}
+details li{margin:0 0 8px}details ol,details ul{padding-left:22px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--tx);font-weight:500}
+footer{margin-top:44px;color:#8c97a9;font-size:14px}
+@media(max-width:640px){.files{grid-template-columns:1fr}.card{padding:22px 18px}header svg{width:92px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>__LOGO__<span class="ver">Patcher v__VERSION__</span>
+<div class="lang" role="group" aria-label="Language / Lingua"><button type="button" data-l="en">English</button><button type="button" data-l="it">Italiano</button></div></header>
+
+<main>
+<h1><span class="en">Build your CDJ-200U files</span><span class="it">Crea i tuoi file CDJ-200U</span></h1>
+<p class="lead en">Give this page Pioneer's original CDJ-200 firmware 1.40. It adds the CDJ-200U patch and hands you the two files to install.</p>
+<p class="lead it">Dai a questa pagina il firmware originale Pioneer 1.40 del CDJ-200. Lei aggiunge la patch CDJ-200U e ti consegna i due file da installare.</p>
+<ul class="chips">
+<li><span class="en">Works offline</span><span class="it">Funziona senza internet</span></li>
+<li><span class="en">Nothing leaves your computer</span><span class="it">Niente esce dal tuo computer</span></li>
+<li><span class="en">Every file is checked, byte by byte</span><span class="it">Ogni file è controllato, byte per byte</span></li>
+<li><span class="en">Only for the Pioneer CDJ-200</span><span class="it">Solo per il Pioneer CDJ-200</span></li>
+</ul>
+
+<div class="card" id="c1">
+<h2><span class="n">1</span><span class="en">Choose the original firmware</span><span class="it">Scegli il firmware originale</span></h2>
+<p class="en">Either file works, no need to extract anything:<br><code>CDJ-200_original_1.40_restore.iso</code> from the same release page as this tool, or your own <code>CDJ_200.HEX</code> version 1.40.</p>
+<p class="it">Va bene uno qualsiasi dei due, senza estrarre niente:<br><code>CDJ-200_original_1.40_restore.iso</code>, dalla stessa pagina della release di questo strumento, oppure il tuo <code>CDJ_200.HEX</code> versione 1.40.</p>
+<input type="file" id="file" accept=".iso,.hex,.HEX,.ISO">
+<label id="drop" for="file">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+<span class="big en">Drop the file here</span><span class="big it">Trascina qui il file</span>
+<span class="small en">.iso or .HEX</span><span class="small it">.iso oppure .HEX</span>
+<span class="btn"><span class="en">Choose file</span><span class="it">Scegli il file</span></span>
+</label>
+<div id="status" aria-live="polite"></div>
+</div>
+
+<div class="card" id="c2">
+<h2><span class="n">2</span><span class="en">Read and accept</span><span class="it">Leggi e accetta</span></h2>
+<div class="legal" tabindex="0" role="region" aria-label="Disclaimer">
+<div class="en"><p class="shout">I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools, of the firmware, of the files they create, of the wiring diagrams, of the 3D models or of the instructions.</p>
+<ul>
+<li><b>Everything is provided "as is"</b>, without any warranty, express or implied: not that it works, that it is safe, that it has no faults, or that it suits your purpose.</li>
+<li><b>This covers direct and indirect damage of any kind</b>: a CDJ that no longer starts or is damaged; lost or corrupted files and USB sticks; damage to computers, mixers, speakers or other equipment; fire, short circuits and electric shock; injury to people or animals; interrupted events, lost income and repair costs.</li>
+<li><b>There is dangerous mains voltage inside the player.</b> Unplug it before you open it: turning it off is not enough. If you have no experience with this, ask a qualified technician.</li>
+<li><b>Writing firmware always carries a risk</b>, even if you follow every step. Never cut the power while it is writing.</li>
+<li><b>Opening or modifying the player can void its warranty</b> and affect its compliance with safety rules.</li>
+<li><b>These exact files have not been on a real player yet.</b> Use a copy of your USB stick and keep a backup.</li>
+</ul>
+<p>You alone decide to use this project, and you do so entirely at your own risk. These limits apply to the fullest extent allowed by law. If you do not agree, do not use these tools. Full text: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
+<div class="it"><p class="shout">NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool, del firmware, dei file che creano, degli schemi di collegamento, dei modelli 3D o delle istruzioni.</p>
+<ul>
+<li><b>Tutto è fornito "così com'è"</b>, senza alcuna garanzia, esplicita o implicita: né che funzioni, né che sia sicuro, né che sia privo di difetti o adatto al tuo scopo.</li>
+<li><b>Vale per danni diretti e indiretti di qualsiasi tipo</b>: un CDJ che non si accende più o si danneggia; file e chiavette USB persi o rovinati; danni a computer, mixer, casse o altri apparecchi; incendi, cortocircuiti e scosse elettriche; lesioni a persone o animali; eventi interrotti, mancati guadagni e costi di riparazione.</li>
+<li><b>Dentro il lettore c'è la tensione di rete, pericolosa.</b> Stacca la spina prima di aprirlo: spegnerlo non basta. Se non hai esperienza, rivolgiti a un tecnico qualificato.</li>
+<li><b>Scrivere un firmware comporta sempre un rischio</b>, anche seguendo ogni passo. Non togliere mai corrente durante la scrittura.</li>
+<li><b>Aprire o modificare il lettore può far decadere la garanzia</b> e incidere sulla conformità alle norme di sicurezza.</li>
+<li><b>Questi file esatti non sono ancora stati su un lettore vero.</b> Usa una copia della chiavetta e tieni un backup.</li>
+</ul>
+<p>Sei tu l'unico a decidere di usare questo progetto, e lo fai interamente a tuo rischio. Questi limiti valgono nella misura massima consentita dalla legge. Se non sei d'accordo, non usare questi tool. Testo completo: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.it.md">AVVERTENZE</a>.</p></div>
+</div>
+<label class="ck"><input type="checkbox" id="agree"><span><span class="en">I have read this, and I use these files at my own risk.</span><span class="it">Ho letto, e uso questi file a mio rischio.</span></span></label>
+</div>
+
+<div class="card" id="c3">
+<h2><span class="n">3</span><span class="en">Save the two files</span><span class="it">Salva i due file</span></h2>
+<p class="en" id="hint-en">They are ready when steps 1 and 2 are done.</p><p class="it" id="hint-it">Sono pronti quando i passi 1 e 2 sono fatti.</p>
+<div class="files">
+<div class="file"><h3><span class="en">For the CD</span><span class="it">Per il CD</span></h3><span class="name" id="iso-name"></span>
+<p class="en">First installation on the player. Burn it to a blank CD-R as a disc image.</p><p class="it">Prima installazione sul lettore. Da masterizzare su un CD-R vuoto come immagine disco.</p>
+<button class="btn" id="iso" type="button" disabled><span class="en">Save the ISO</span><span class="it">Salva la ISO</span></button><p class="sha" id="iso-sha"></p></div>
+<div class="file"><h3><span class="en">For the board</span><span class="it">Per la scheda</span></h3><span class="name" id="uf2-name"></span>
+<p class="en">Waveshare RP2350-USB-A. It also contains the player's firmware, for later updates without a CD.</p><p class="it">Waveshare RP2350-USB-A. Contiene anche il firmware del lettore, per gli aggiornamenti successivi senza CD.</p>
+<button class="btn" id="uf2" type="button" disabled><span class="en">Save the UF2</span><span class="it">Salva l'UF2</span></button><p class="sha" id="uf2-sha"></p></div>
+</div>
+</div>
+</main>
+
+<section>
+<h2 class="h2"><span class="en">What to do next</span><span class="it">Cosa fare dopo</span></h2>
+
+<details open><summary><span class="en">1. Load the board</span><span class="it">1. Carica la scheda</span></summary><div class="in">
+<ol class="en"><li>Hold the <b>BOOTSEL</b> button on the board and connect its USB-C port to the computer.</li><li>Release the button. A disk called <code>RP2350</code> appears.</li><li>Copy the <b>.uf2</b> file onto it. The board restarts by itself and the disk disappears: this is normal.</li><li>Disconnect the board.</li></ol>
+<ol class="it"><li>Tieni premuto il tasto <b>BOOTSEL</b> della scheda e collega la sua USB-C al computer.</li><li>Rilascia il tasto. Compare un disco chiamato <code>RP2350</code>.</li><li>Copiaci sopra il file <b>.uf2</b>. La scheda si riavvia da sola e il disco sparisce: è normale.</li><li>Scollega la scheda.</li></ol></div></details>
+
+<details><summary><span class="en">2. Burn the CD</span><span class="it">2. Masterizza il CD</span></summary><div class="in">
+<div class="en"><p>Use a blank <b>CD-R</b> and burn the .iso <b>as a disc image</b>, not as a file.</p><ul><li><b>Windows</b>: right-click the .iso, then <i>Burn disc image</i>. On Windows 11 it is under <i>Show more options</i>.</li><li><b>macOS</b>: right-click the .iso in the Finder, then <i>Burn Disk Image to Disc</i>.</li><li><b>Linux</b>: use Brasero or K3b, <i>Burn image</i>.</li></ul><p><b>Check it</b>: open the finished disc. You must see <code>CDJ_200.HEX</code>. If you see an .iso file, it was burned the wrong way.</p></div>
+<div class="it"><p>Usa un <b>CD-R</b> vuoto e masterizza la .iso <b>come immagine disco</b>, non come file.</p><ul><li><b>Windows</b>: tasto destro sulla .iso, poi <i>Masterizza immagine disco</i>. In Windows 11 è sotto <i>Mostra altre opzioni</i>.</li><li><b>macOS</b>: tasto destro sulla .iso nel Finder, poi <i>Masterizza immagine disco</i>.</li><li><b>Linux</b>: usa Brasero o K3b, <i>Masterizza immagine</i>.</li></ul><p><b>Controlla</b>: apri il disco finito. Devi vedere <code>CDJ_200.HEX</code>. Se vedi un file .iso, è stato masterizzato nel modo sbagliato.</p></div></div></details>
+
+<details><summary><span class="en">3. Connect the board to the player</span><span class="it">3. Collega la scheda al lettore</span></summary><div class="in">
+<p class="en">Three wires, to a connector that is already inside the player. <b>Unplug the player from the mains first.</b> Drawings and parts are in the <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/hardware.md">hardware guide</a>.</p>
+<p class="it">Tre fili, a un connettore che nel lettore c'è già. <b>Prima stacca il lettore dalla rete.</b> Disegni e pezzi sono nella <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/it/hardware.md">guida all'hardware</a>.</p>
+<table><tr><th>CN106</th><th>RP2350-USB-A</th></tr><tr><td><span class="en">Pin 1</span><span class="it">Piedino 1</span></td><td>GP1</td></tr><tr><td><span class="en">Pin 2</span><span class="it">Piedino 2</span></td><td>GP0</td></tr><tr><td><span class="en">Pin 3</span><span class="it">Piedino 3</span></td><td><b><span class="en">Leave it unconnected</span><span class="it">Non va collegato</span></b></td></tr><tr><td><span class="en">Pin 4</span><span class="it">Piedino 4</span></td><td>GND</td></tr></table></div></details>
+
+<details><summary><span class="en">4. Install on the player</span><span class="it">4. Installa sul lettore</span></summary><div class="in">
+<ol class="en"><li>Close the player and power the board from its USB-C port. No stick yet.</li><li>With the player off, hold <b>TEXT MODE + WAH</b> and turn it on.</li><li>The display shows <code>DOWNLOAD</code>. Release the buttons and insert the CD.</li><li><b>Wait, and do not touch the power.</b> At the end the display shows <code>COMPLETE</code> and the CD comes out.</li><li>Turn the player off and on. Try a normal audio CD first, then insert the stick and hold <b>TEXT MODE</b> for 1 second.</li></ol>
+<ol class="it"><li>Richiudi il lettore e alimenta la scheda dalla sua USB-C. Ancora niente chiavetta.</li><li>A lettore spento, tieni premuti <b>TEXT MODE + WAH</b> e accendilo.</li><li>Il display mostra <code>DOWNLOAD</code>. Rilascia i tasti e inserisci il CD.</li><li><b>Aspetta, e non toccare l'alimentazione.</b> Alla fine il display mostra <code>COMPLETE</code> e il CD esce.</li><li>Spegni e riaccendi il lettore. Prova prima un normale CD audio, poi inserisci la chiavetta e tieni premuto <b>TEXT MODE</b> per 1 secondo.</li></ol>
+<p class="en">Full guide, later updates and troubleshooting: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/en/install.md">installation</a>.</p><p class="it">Guida completa, aggiornamenti successivi e problemi: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/docs/it/install.md">installazione</a>.</p></div></details>
+
+<h2 class="h2"><span class="en">Questions</span><span class="it">Domande</span></h2>
+
+<details><summary><span class="en">Where do I find the original firmware?</span><span class="it">Dove trovo il firmware originale?</span></summary><div class="in">
+<p class="en">In the <a href="https://github.com/ilCasanova/CDJ-200U/releases">release page</a>, as <code>CDJ-200_original_1.40_restore.iso</code>. It is Pioneer's own file, unmodified. If you still have Pioneer's update package, you can use the <code>CDJ_200.HEX</code> inside it.</p>
+<p class="it">Nella <a href="https://github.com/ilCasanova/CDJ-200U/releases">pagina della release</a>, col nome <code>CDJ-200_original_1.40_restore.iso</code>. È il file di Pioneer, non modificato. Se hai ancora il pacchetto di aggiornamento di Pioneer, puoi usare il <code>CDJ_200.HEX</code> che contiene.</p></div></details>
+
+<details><summary><span class="en">How do I go back to the original?</span><span class="it">Come torno all'originale?</span></summary><div class="in">
+<p class="en">Burn <code>CDJ-200_original_1.40_restore.iso</code> as it is, <b>without</b> passing it through this page, and install it in the same way with TEXT MODE + WAH. Then unplug the cable from CN106. Keep that file. This has not been tried step by step on a real player yet.</p>
+<p class="it">Masterizza <code>CDJ-200_original_1.40_restore.iso</code> così com'è, <b>senza</b> passarla da questa pagina, e installala allo stesso modo con TEXT MODE + WAH. Poi stacca il cavetto da CN106. Conserva quel file. Non è ancora stato provato passo per passo su un lettore vero.</p></div></details>
+
+<details><summary><span class="en">What does this page do, exactly?</span><span class="it">Cosa fa, di preciso, questa pagina?</span></summary><div class="in">
+<p class="en">It reads the original firmware, checks that it is version 1.40, replaces and adds only the bytes of the CDJ-200U patch, and writes the result into the disc image and into the board's file. Then it compares the SHA-256 of both with the expected one: if a single byte differs, it gives you nothing. Everything happens in your browser, and the file is not sent anywhere.</p>
+<p class="it">Legge il firmware originale, controlla che sia la versione 1.40, sostituisce e aggiunge solo i byte della patch CDJ-200U, e scrive il risultato nell'immagine disco e nel file della scheda. Poi confronta lo SHA-256 dei due file con quello atteso: se cambia anche un solo byte, non ti dà niente. Tutto avviene nel tuo browser, e il file non viene inviato da nessuna parte.</p></div></details>
+
+<details><summary><span class="en">Can I use it for another CDJ?</span><span class="it">Posso usarla per un altro CDJ?</span></summary><div class="in">
+<p class="en">No. These files are only for the CDJ-200. The page refuses the firmware of other models.</p><p class="it">No. Questi file sono solo per il CDJ-200. La pagina rifiuta il firmware degli altri modelli.</p></div></details>
+</section>
+
+<footer>
+<p><b>CDJ-200U</b> · Andrea Casanova · <a href="https://github.com/ilCasanova/CDJ-200U">github.com/ilCasanova/CDJ-200U</a></p>
+<p class="en">Independent project, not affiliated with Pioneer, Pioneer DJ or AlphaTheta. The original firmware belongs to its owner: this page contains only the bytes added by this project. Code under the Apache License 2.0.</p>
+<p class="it">Progetto indipendente, non affiliato a Pioneer, Pioneer DJ o AlphaTheta. Il firmware originale appartiene al suo proprietario: questa pagina contiene solo i byte aggiunti da questo progetto. Codice sotto Apache License 2.0.</p>
+</footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+const un64 = s => { const b = atob(s), r = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; };
+const latin = (b, from, n) => { let s = ''; for (let i = from; i < from + n && i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
+const le32 = (b, p) => (b[p] | b[p + 1] << 8 | b[p + 2] << 16 | b[p + 3] << 24) >>> 0;
+
+/* SHA-256 written out, because crypto.subtle may be missing when the page is opened from the disk */
+const K = [], H0 = [];
+(() => { const frac = x => (x - Math.floor(x)) * 4294967296 | 0; for (let n = 2; K.length < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (H0.length < 8) H0.push(frac(Math.sqrt(n))); K.push(frac(Math.cbrt(n))); } } })();
+function sha256(b) {
+  const h = H0.slice(), w = new Int32Array(64), full = (b.length + 72) >> 6 << 6, t = new Uint8Array(full - (b.length >> 6 << 6)), cut = full - t.length;
+  t.set(b.subarray(cut)); t[b.length - cut] = 128; const v = new DataView(t.buffer); v.setUint32(t.length - 8, Math.floor(b.length / 536870912)); v.setUint32(t.length - 4, b.length * 8 >>> 0);
+  for (let p = 0; p < full; p += 64) {
+    const s = p < cut ? b : t, o = p < cut ? p : p - cut;
+    for (let i = 0; i < 16; i++) w[i] = s[o + i * 4] << 24 | s[o + i * 4 + 1] << 16 | s[o + i * 4 + 2] << 8 | s[o + i * 4 + 3];
+    for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = w[i - 16] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + w[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10) | 0; }
+    let [a, c, d, e, f, g, j, k] = h;
+    for (let i = 0; i < 64; i++) {
+      const t1 = k + ((f >>> 6 | f << 26) ^ (f >>> 11 | f << 21) ^ (f >>> 25 | f << 7)) + (f & g ^ ~f & j) + K[i] + w[i] | 0, t2 = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & c ^ a & d ^ c & d) | 0;
+      k = j; j = g; g = f; f = e + t1 | 0; e = d; d = c; c = a; a = t1 + t2 | 0;
+    }
+    [a, c, d, e, f, g, j, k].forEach((x, i) => h[i] = h[i] + x | 0);
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+/* messages: [title, text] in English and Italian */
+const M = {
+  empty: [['The file is empty', 'Download or copy it again.'], ['Il file è vuoto', 'Scaricalo o copialo di nuovo.']],
+  big: [['The file is too large', 'The original firmware is about 1.3 MB.'], ['Il file è troppo grande', 'Il firmware originale è di circa 1,3 MB.']],
+  archive: [['This is an archive or a program', 'Extract it first, then use the CDJ_200.HEX inside it.'], ['Questo è un archivio o un programma', 'Prima estrailo, poi usa il CDJ_200.HEX che contiene.']],
+  uf2: [['This is the file for the board', 'Here you need Pioneer\'s original firmware: CDJ-200_original_1.40_restore.iso or CDJ_200.HEX.'], ['Questo è il file per la scheda', 'Qui serve il firmware originale Pioneer: CDJ-200_original_1.40_restore.iso oppure CDJ_200.HEX.']],
+  noHex: [['There is no CDJ_200.HEX in this disc image', 'Use CDJ-200_original_1.40_restore.iso from the release.'], ['In questa immagine disco non c\'è CDJ_200.HEX', 'Usa CDJ-200_original_1.40_restore.iso, dalla release.']],
+  type: [['This is not a CDJ-200 firmware', 'Use CDJ-200_original_1.40_restore.iso from the release, or CDJ_200.HEX version 1.40.'], ['Questo non è un firmware del CDJ-200', 'Usa CDJ-200_original_1.40_restore.iso, dalla release, oppure CDJ_200.HEX versione 1.40.']],
+  damaged: [['The file is damaged or incomplete', 'Its internal checksums do not match. Download or copy it again.'], ['Il file è rovinato o incompleto', 'Le sue somme di controllo interne non tornano. Scaricalo o copialo di nuovo.']],
+  model: [['This firmware is for another player', 'CDJ-200U works only on the Pioneer CDJ-200.'], ['Questo firmware è di un altro lettore', 'CDJ-200U funziona solo sul Pioneer CDJ-200.']],
+  patched: [['This firmware already contains CDJ-200U', 'Start from Pioneer\'s original file: CDJ-200_original_1.40_restore.iso, from the release.'], ['Questo firmware contiene già CDJ-200U', 'Parti dal file originale Pioneer: CDJ-200_original_1.40_restore.iso, dalla release.']],
+  version: [['It is a CDJ-200 firmware, but not the original 1.40', 'It is another version, or it was modified. Use CDJ-200_original_1.40_restore.iso, from the release.'], ['È un firmware del CDJ-200, ma non la 1.40 originale', 'È un\'altra versione, oppure è stato modificato. Usa CDJ-200_original_1.40_restore.iso, dalla release.']],
+  build: [['The files could not be built correctly', 'The final check failed, so nothing can be saved. This page may be damaged: download it again.'], ['I file non sono stati creati correttamente', 'Il controllo finale non è riuscito, quindi non c\'è niente da salvare. Questa pagina può essere rovinata: scaricala di nuovo.']],
+  ok: [['Original firmware 1.40 recognised', 'Your two files are ready and match the expected ones byte by byte.'], ['Firmware originale 1.40 riconosciuto', 'I due file sono pronti e identici a quelli attesi, byte per byte.']],
+  work: [['Checking the file…', ''], ['Controllo il file…', '']]
+};
+const fail = c => { const e = new Error(c); e.code = c; throw e; };
+
+function hexFromIso(b) {
+  const r = 16 * 2048 + 156, at = le32(b, r + 2) * 2048, end = Math.min(at + le32(b, r + 10), b.length);
+  for (let p = at; p < end && b[p]; p += b[p]) if (latin(b, p + 33, b[p + 32]).split(';')[0].toUpperCase() === 'CDJ_200.HEX') {
+    const s = le32(b, p + 2) * 2048, n = le32(b, p + 10); if (s + n > b.length) fail('damaged'); return b.subarray(s, s + n);
+  }
+  fail('noHex');
+}
+function readHex(b) {
+  const img = new Uint8Array(2 << 20).fill(255), d = new Uint8Array(260), nib = c => c > 47 && c < 58 ? c - 48 : c > 64 && c < 71 ? c - 55 : c > 96 && c < 103 ? c - 87 : -1; let base = 0, top = 0, p = 0, end = false;
+  while (p < b.length && !end) {
+    while (p < b.length && b[p] <= 32) p++;
+    if (p >= b.length) break;
+    if (b[p++] !== 58) fail('damaged');
+    let n = 0, sum = 0;
+    for (; p < b.length && b[p] > 32; p += 2) { const h = nib(b[p]), l = nib(b[p + 1]); if (h < 0 || l < 0 || n > 259) fail('damaged'); sum += d[n++] = h << 4 | l; }
+    if (n < 5 || n !== d[0] + 5 || sum & 255) fail('damaged');
+    const a = base + (d[1] << 8 | d[2]);
+    if (d[3] === 0) { if (a + d[0] > img.length) fail('type'); img.set(d.subarray(4, 4 + d[0]), a); top = Math.max(top, a + d[0]); }
+    else if (d[3] === 1) end = true;
+    else if (d[3] === 2) base = (d[4] << 8 | d[5]) << 4;
+    else if (d[3] === 4) base = (d[4] << 8 | d[5]) * 65536;
+  }
+  if (!end) fail('damaged');
+  return img.subarray(0, top);
+}
+function writeHex(img, rec) {
+  const X = Array.from({length: 256}, (_, i) => i.toString(16).toUpperCase().padStart(2, '0')), out = [];
+  const line = (t, a, d) => { let s = d.length + (a >> 8) + (a & 255) + t, r = ':' + X[d.length] + X[a >> 8] + X[a & 255] + X[t]; for (const x of d) { r += X[x]; s += x; } out.push(r + X[-s & 255]); };
+  line(2, 0, [0, 0]);
+  for (let a = 0, seg = 0; a < img.length;) {
+    if (a >> 16 !== seg) { seg = a >> 16; line(2, 0, [seg << 4 & 255, 0]); }
+    const n = Math.min(rec, img.length - a, 65536 - (a & 65535)); line(0, a & 65535, img.subarray(a, a + n)); a += n;
+  }
+  return new TextEncoder().encode(out.join('\r\n') + '\r\n:00000001FF\r\n');
+}
+function apply(target, s) { for (let p = 0; p < s.length;) { const o = le32(s, p), n = le32(s, p + 4); target.set(s.subarray(p + 8, p + 8 + n), o); p += 8 + n; } return target; }
+
+function build(b) {
+  if (!b.length) fail('empty');
+  if (b.length > 64 << 20) fail('big');
+  const m = latin(b, 0, 4);
+  if (/^(PK|MZ|Rar|7z)/.test(m)) fail('archive');
+  if (m === 'UF2\n') fail('uf2');
+  if (latin(b, 0x8001, 5) === 'CD001') b = hexFromIso(b);
+  let p = 0; while (p < b.length && b[p] <= 32) p++;
+  if (b[p] !== 58) fail('type');
+  const orig = readHex(b), id = latin(orig, 8, 16);
+  if (id !== '_PIONEER_CDJ-200') fail(/CDJ/.test(latin(orig, 0, 64)) ? 'model' : 'type');
+  if (orig.length !== D.origLen || sha256(orig) !== D.origSha) fail(orig[0x2618] === 0x4e && orig[0x2619] === 0xf9 ? 'patched' : 'version');
+  const img = new Uint8Array(D.newLen); img.set(orig); apply(img, un64(D.diff));
+  if (sha256(img) !== D.newSha) fail('build');
+  const iso = apply(new Uint8Array(D.iso.size), un64(D.iso.shell)); iso.set(writeHex(img, 16), D.iso.hexAt);
+  const u = D.uf2, pre = un64(u.pre), post = un64(u.post), flash = new Uint8Array(pre.length + u.space + post.length); flash.set(pre); flash.set(writeHex(img, 32), u.hexAt); flash.set(post, pre.length + u.space);
+  const uf2 = new Uint8Array(u.size), v = new DataView(uf2.buffer), head = un64(u.head), tail = un64(u.tail), n = u.size / 512 - 1; uf2.set(un64(u.block0));
+  for (let k = 0; k < n; k++) { const o = (k + 1) * 512; uf2.set(head, o); v.setUint32(o + 12, 0x10000000 + k * 256, true); v.setUint32(o + 20, k, true); v.setUint32(o + 24, n, true); uf2.set(flash.subarray(k * 256, k * 256 + 256), o + 32); uf2.set(tail, o + 508); }
+  if (sha256(iso) !== D.iso.sha || sha256(uf2) !== u.sha) fail('build');
+  return {iso, uf2};
+}
+
+let files = null;
+function show(code, cls, name) {
+  const box = document.createElement('div'); box.className = 'msg ' + cls; const i = document.createElement('i'); i.textContent = cls === 'good' ? '✓' : cls === 'bad' ? '!' : '…'; i.setAttribute('aria-hidden', 'true'); box.append(i);
+  const w = document.createElement('div');
+  ['en', 'it'].forEach((l, k) => { const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'); d.className = l; b.textContent = M[code][k][0]; p.textContent = M[code][k][1]; d.append(b, p); w.append(d); });
+  if (name) { const c = document.createElement('code'); c.textContent = name; w.append(c); }
+  box.append(w); $('status').replaceChildren(box);
+}
+function refresh() {
+  const ok = files && $('agree').checked; $('iso').disabled = $('uf2').disabled = !ok;
+  $('c1').classList.toggle('done', !!files); $('c2').classList.toggle('done', $('agree').checked);
+  $('hint-en').textContent = ok ? 'Save both: they always go together.' : 'They are ready when steps 1 and 2 are done.'; $('hint-it').textContent = ok ? 'Salvali tutti e due: vanno sempre insieme.' : 'Sono pronti quando i passi 1 e 2 sono fatti.';
+}
+async function take(f) {
+  if (!f) return;
+  files = null; $('c3').classList.remove('done'); refresh(); show('work', 'warn', f.name); await new Promise(r => setTimeout(r, 40));
+  try { if (f.size > 64 << 20) fail('big'); files = build(new Uint8Array(await f.arrayBuffer())); show('ok', 'good', f.name); }
+  catch (e) { show(M[e.code] ? e.code : 'type', 'bad', f.name); }
+  refresh();
+}
+function save(k) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([files[k]], {type: 'application/octet-stream'})); a.download = D[k].name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  save[k] = 1; if (save.iso && save.uf2) $('c3').classList.add('done');
+}
+function lang(l) { document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
+
+for (const k of ['iso', 'uf2']) { $(k + '-name').textContent = D[k].name; $(k + '-sha').textContent = 'SHA-256 ' + D[k].sha; $(k).addEventListener('click', () => save(k)); }
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => lang(b.dataset.l)));
+$('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
+$('agree').addEventListener('change', refresh);
+let depth = 0;
+addEventListener('dragenter', e => { e.preventDefault(); depth++; $('drop').classList.add('over'); });
+addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('drop').classList.remove('over'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); depth = 0; $('drop').classList.remove('over'); const l = [...e.dataTransfer.files]; take(l.find(f => /\.(iso|hex)$/i.test(f.name)) || l[0]); });
+lang(/^it/i.test(navigator.language || '') ? 'it' : 'en'); refresh();
+</script>
+</body>
+</html>

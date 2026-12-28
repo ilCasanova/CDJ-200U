@@ -2,9 +2,10 @@
 
 *[English](../en/install.md)* · Prima leggi le [avvertenze](../../DISCLAIMER.it.md).
 
-L'ordine è questo: carichi la scheda, la colleghi al lettore, installi il firmware sul lettore da un CD, provi. Il CD serve solo la prima volta.
+L'ordine è questo: crei i tuoi file, carichi la scheda, la colleghi al lettore, installi il firmware sul lettore da un CD, provi. Il CD serve solo la prima volta.
 
 > [!WARNING]
+> - **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.**
 > - **Stacca il lettore dalla rete prima di aprirlo**, e tienilo staccato finché è aperto. Dentro ci sono tensioni pericolose, e **spegnerlo non basta**: la rete arriva comunque alla presa, al fusibile e al filtro.
 > - **Non togliere mai corrente mentre si scrive il firmware.**
 > - **Usa una copia della tua chiavetta.** Vedi i [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
@@ -13,6 +14,7 @@ L'ordine è questo: carichi la scheda, la colleghi al lettore, installi il firmw
 
 | Passo | Stato |
 |---|---|
+| Creazione dei file col Patcher | Provata in un browser basato su Chromium: i due file sono identici, byte per byte, a quelli preparati da me |
 | Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. **Il disco della v1.00 non è ancora stato provato** |
 | Caricamento della scheda RP2350 | Provato con la versione appena prima della v1.00. Il file della v1.00 aggiunge la [correzione per la chiavetta](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta) e non è ancora stato su un lettore vero |
 | Aggiornamento da USB | Provato. A volte il lettore non si riavvia da solo, vedi [sotto](#se-qualcosa-va-storto) |
@@ -37,10 +39,28 @@ Dalla release scarica:
 
 | File | Per |
 |---|---|
+| `CDJ-200U_v1.00_Patcher.html` | Creare i file da installare |
+| `CDJ-200_original_1.40_restore.iso` | Il firmware originale Pioneer 1.40, da dare al Patcher. Conservalo: serve anche per tornare indietro |
+
+Se hai già il tuo `CDJ_200.HEX` 1.40 di Pioneer, va bene anche quello.
+
+## Crea i tuoi file
+
+La release non contiene file già pronti da installare. Contiene la patch, dentro uno strumento che la unisce al firmware originale sul tuo computer. Non serve internet e il file non viene inviato da nessuna parte.
+
+1. Apri `CDJ-200U_v1.00_Patcher.html` con un doppio clic: si apre nel browser.
+2. Trascina `CDJ-200_original_1.40_restore.iso` nel riquadro. Non serve estrarre niente.
+3. Leggi le avvertenze e accettale.
+4. Salva i due file:
+
+| File creato | Per |
+|---|---|
 | `CDJ-200U_v1.00_CD-update.iso` | Il CD |
 | `CDJ-200U_v1.00_RP2350.uf2` | La scheda. Contiene anche il firmware del lettore, per gli aggiornamenti successivi |
 
-Usa sempre due file della **stessa release**.
+Lo strumento controlla sia il file che gli dai sia quelli che crea. Se cambia anche un solo byte ti dice cosa non va e non ti fa salvare niente.
+
+Usa sempre due file creati dalla **stessa release**.
 
 ## 1. Carica la scheda
 
@@ -91,7 +111,7 @@ Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il
 
 **La scheda**
 
-1. Metti il lettore in modo CD, poi carica il nuovo `.uf2` con BOOTSEL come al passo 1. Se la scheda è alimentata dall'interno del lettore (versione B), prima leggi l'avviso sulla USB-C in [hardware](hardware.md). Poi ricollega la scheda al suo alimentatore: per la parte seguente deve essere accesa.
+1. Crea il nuovo `.uf2` col Patcher della nuova release. Metti il lettore in modo CD, poi caricalo con BOOTSEL come al passo 1. Se la scheda è alimentata dall'interno del lettore (versione B), prima leggi l'avviso sulla USB-C in [hardware](hardware.md). Poi ricollega la scheda al suo alimentatore: per la parte seguente deve essere accesa.
 
 **Il lettore**
 
@@ -119,7 +139,7 @@ Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il
 
 **L'hardware (versione A).** Stacca il lettore dalla rete, aprilo, stacca il cavetto da CN106, richiudi. Non è stato cambiato altro.
 
-**Il firmware.** Nella release c'è `CDJ-200_original_1.40_restore.iso`, un'immagine disco col file originale Pioneer 1.40, `CDJ_200.HEX`, non modificato. Poi, a scelta:
+**Il firmware.** Nella release c'è `CDJ-200_original_1.40_restore.iso`, un'immagine disco col file originale Pioneer 1.40, `CDJ_200.HEX`, non modificato. Usala così com'è, **senza** passarla dal Patcher. Poi, a scelta:
 
 - masterizza l'immagine su un CD-R e ripeti il [passo 3](#3-installa-da-cd-solo-la-prima-volta), oppure
 - copia il `CDJ_200.HEX` che contiene nella radice della chiavetta e segui l'aggiornamento da USB. Il display mostra `PLAY=ORIG`.
@@ -129,6 +149,10 @@ Nessuna delle due strade è ancora stata provata passo per passo su un lettore v
 Questo file appartiene a Pioneer e non è coperto dalle licenze del progetto: vedi [NOTICE](../../NOTICE).
 
 ## Se qualcosa va storto
+
+**Il Patcher rifiuta il file**: leggi il messaggio, dice cosa non va. Il file più sicuro è `CDJ-200_original_1.40_restore.iso`, dalla release. Una ISO o un uf2 già modificati non vanno bene.
+
+**Il Patcher non si apre, o i pulsanti non fanno niente**: scarica di nuovo la pagina e aprila con un browser aggiornato (Chrome, Edge, Firefox o Safari).
 
 L'aggiornamento scrive una metà della memoria di programma del lettore. Il firmware di fabbrica sta nell'altra metà e non viene mai toccato, e quello nuovo viene segnato come valido solo alla fine. Se la scrittura si interrompe, il lettore dovrebbe partire col firmware di fabbrica. Questo è stato controllato nel codice e in simulazione. Nell'unico aggiornamento vero non riuscito il lettore si accendeva ancora, senza CDJ-200U, ed è stato recuperato dal CD.
 

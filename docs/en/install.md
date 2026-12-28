@@ -2,9 +2,10 @@
 
 *[Italiano](../it/install.md)* · Read the [disclaimer](../../DISCLAIMER.md) first.
 
-The order is: load the board, connect it to the player, install the firmware on the player from a CD, try it. You need the CD only the first time.
+The order is: build your files, load the board, connect it to the player, install the firmware on the player from a CD, try it. You need the CD only the first time.
 
 > [!WARNING]
+> - **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.**
 > - **Unplug the player from the mains before you open it**, and keep it unplugged while it is open. There is dangerous voltage inside, and **turning it off is not enough**: the mains still reaches the socket, the fuse and the filter.
 > - **Never cut the power while firmware is being written.**
 > - **Use a copy of your USB stick.** See [known issues](known-issues.md#read-this-first-writing-to-the-stick).
@@ -13,6 +14,7 @@ The order is: load the board, connect it to the player, install the firmware on 
 
 | Step | Status |
 |---|---|
+| Building the files with the Patcher | Tested in a Chromium-based browser: the two files are identical, byte by byte, to the ones I prepared |
 | Installing from CD | Done successfully on a real player with a disc made from an earlier version. **The v1.00 disc itself has not been tried yet** |
 | Loading the RP2350 board | Tested with the version just before v1.00. The v1.00 file adds the [fix for the stick](known-issues.md#read-this-first-writing-to-the-stick) and has not been on a real player yet |
 | Updating over USB | Tested. Sometimes the player does not restart by itself, see [below](#if-something-goes-wrong) |
@@ -37,10 +39,28 @@ From the release, download:
 
 | File | For |
 |---|---|
+| `CDJ-200U_v1.00_Patcher.html` | Building the files to install |
+| `CDJ-200_original_1.40_restore.iso` | Pioneer's original firmware 1.40, to give to the Patcher. Keep it: you also need it to go back |
+
+If you already have your own `CDJ_200.HEX` 1.40 from Pioneer, that works too.
+
+## Build your files
+
+The release has no ready-made files to install. It has the patch, inside a tool that joins it with the original firmware on your computer. It needs no internet, and the file is not sent anywhere.
+
+1. Double-click `CDJ-200U_v1.00_Patcher.html`: it opens in your browser.
+2. Drop `CDJ-200_original_1.40_restore.iso` on the box. There is nothing to extract.
+3. Read the disclaimer and accept it.
+4. Save the two files:
+
+| Created file | For |
+|---|---|
 | `CDJ-200U_v1.00_CD-update.iso` | The CD |
 | `CDJ-200U_v1.00_RP2350.uf2` | The board. It also contains the player's firmware, for later updates |
 
-Always use two files from the **same release**.
+The tool checks both the file you give it and the files it creates. If a single byte is different it tells you what is wrong and does not let you save anything.
+
+Always use two files created by the **same release**.
 
 ## 1. Load the board
 
@@ -91,7 +111,7 @@ No CD needed. Two parts have to be updated, always together: the board and the p
 
 **The board**
 
-1. Put the player in CD mode, then load the new `.uf2` with BOOTSEL as in step 1. If the board is powered from inside the player (version B), read the warning about USB-C in [hardware](hardware.md) first. Then connect the board to its power supply again: it must be on for the next part.
+1. Create the new `.uf2` with the Patcher of the new release. Put the player in CD mode, then load it with BOOTSEL as in step 1. If the board is powered from inside the player (version B), read the warning about USB-C in [hardware](hardware.md) first. Then connect the board to its power supply again: it must be on for the next part.
 
 **The player**
 
@@ -119,7 +139,7 @@ No CD needed. Two parts have to be updated, always together: the board and the p
 
 **The hardware (version A).** Unplug the player from the mains, open it, unplug the cable from CN106, close it. Nothing else was changed.
 
-**The firmware.** The release has `CDJ-200_original_1.40_restore.iso`, a disc image with Pioneer's original 1.40 file, `CDJ_200.HEX`, unmodified. Then either:
+**The firmware.** The release has `CDJ-200_original_1.40_restore.iso`, a disc image with Pioneer's original 1.40 file, `CDJ_200.HEX`, unmodified. Use it as it is, **without** passing it through the Patcher. Then either:
 
 - burn the image to a CD-R and repeat [step 3](#3-install-from-cd-first-time-only), or
 - copy the `CDJ_200.HEX` inside it to the root of the stick and follow the update over USB. The display shows `PLAY=ORIG`.
@@ -129,6 +149,10 @@ Neither way has been tried step by step on a real player yet. The first one is P
 This file belongs to Pioneer and is not covered by the licenses of this project: see [NOTICE](../../NOTICE).
 
 ## If something goes wrong
+
+**The Patcher refuses the file**: read the message, it says what is wrong. The safest file is `CDJ-200_original_1.40_restore.iso`, from the release. An ISO or UF2 that is already modified does not work.
+
+**The Patcher does not open, or its buttons do nothing**: download the page again and open it with an up-to-date browser (Chrome, Edge, Firefox or Safari).
 
 The update writes one half of the player's program memory. The factory firmware is in the other half and is never touched, and the new firmware is marked as valid only at the very end. If the write is interrupted, the player should start with the factory firmware. This was checked in the code and in simulation. In the one real update that failed, the player still turned on, without CDJ-200U, and was recovered from the CD.
 

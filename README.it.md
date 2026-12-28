@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="docs/it/install.md">Installazione</a> · <a href="docs/it/user-guide.md">Guida all'uso</a> · <a href="docs/it/features.md">Funzioni</a> · <a href="docs/it/known-issues.md">Problemi noti</a> · <a href="CHANGELOG.it.md">Changelog</a></p>
 
 > [!WARNING]
-> Progetto sperimentale: apri un apparecchio collegato alla rete elettrica e ne sostituisci il firmware, a tuo rischio. Leggi le [avvertenze](DISCLAIMER.it.md) prima di iniziare.
+> **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.** Progetto sperimentale: apri un apparecchio collegato alla rete elettrica e ne sostituisci il firmware, interamente a tuo rischio. Leggi le [avvertenze](DISCLAIMER.it.md) prima di iniziare.
 >
 > **Suona da una copia della chiavetta.** La v1.00 è la versione che ho usato sul mio lettore, più una correzione per le scritture sulla chiavetta controllata solo in simulazione. Questi file esatti, quello della scheda e il disco di installazione, non sono ancora stati su un lettore vero. Vedi i [problemi noti](docs/it/known-issues.md).
 
@@ -44,19 +44,18 @@ Il lettore crede di leggere ancora un CD. Una scheda RP2350, cioè una piccola s
 ## Per iniziare
 
 1. **Procurati i pezzi**: una Waveshare RP2350-USB-A, un cavetto JST PH a 4 poli, un alimentatore USB da 5 V e un CD-R vuoto. Servono anche un masterizzatore, e un saldatore per tre fili sulla scheda. [Hardware](docs/it/hardware.md)
-2. **Scarica l'[ultima release](https://github.com/ilCasanova/CDJ-200U/releases)**: la ISO per il CD e il file UF2 per la scheda.
+2. **Scarica l'[ultima release](https://github.com/ilCasanova/CDJ-200U/releases) e crea i tuoi file**: apri il Patcher nel browser, trascinaci il firmware originale, salva la ISO per il CD e il file UF2 per la scheda.
 3. **Collega e installa**: [guida passo per passo](docs/it/install.md)
 4. **Suona**: [guida all'uso](docs/it/user-guide.md), anche in [PDF](docs/CDJ-200U_User_Guide_IT.pdf)
 
 | File della release | A cosa serve |
 |---|---|
-| `CDJ-200U_v1.00_CD-update.iso` | Prima installazione: da masterizzare su un CD-R |
-| `CDJ-200U_v1.00_RP2350.uf2` | Firmware della scheda RP2350. Contiene anche la modifica per il lettore, per gli aggiornamenti senza CD |
-| `CDJ-200_original_1.40_restore.iso` | Il firmware originale Pioneer, non modificato: solo per tornare indietro |
+| `CDJ-200U_v1.00_Patcher.html` | Lo strumento: una pagina che funziona senza internet. Unisce la patch al firmware originale e crea i file da installare |
+| `CDJ-200_original_1.40_restore.iso` | Il firmware originale Pioneer, non modificato: da dare al Patcher, e per tornare indietro |
 
 ## Compilarlo da soli
 
-Tutto il sorgente è in [`firmware/`](firmware): la modifica del lettore, con il suo assemblatore, e il firmware dell'RP2350. [Come si compila](docs/it/build.md)
+Tutto il sorgente è in [`firmware/`](firmware): la modifica del lettore, con il suo assemblatore, e il firmware dell'RP2350. Lo strumento della release è in [`patcher/`](patcher). [Come si compila](docs/it/build.md)
 
 C'è anche un [emulatore](emulator/README.it.md) che fa girare il firmware del lettore sul computer. Serve solo a provare le modifiche: non produce suono e non occorre per usare il progetto.
 
