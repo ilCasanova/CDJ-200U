@@ -13,7 +13,7 @@
 | Power, version A | 5 V USB power supply and USB-C cable | No soldering inside the player |
 | Power, version B | See below | Needs soldering inside the player |
 | For the first install | One blank CD-R and a CD burner | |
-| Optional | 3D printed case: base, cover, LED diffuser | [Models](../../hardware/3d-models), work in progress |
+| Optional | 3D printed case: RP holder, RP cover, LED diffuser | [Models](../../hardware/3d-models), work in progress |
 
 The wires do have to be connected to the RP2350 board. That soldering is on the board, not on the player.
 
@@ -72,4 +72,4 @@ Do not take power from CN106 pin 3: it is the 3.3 V supply of the player's logic
 
 ## Case
 
-The [3D models](../../hardware/3d-models) are a **work in progress**: base, cover and LED diffuser. Feel free to design your own solution, and share it if you do. They are derived from the *Waveshare RP2350-USB-A Case* by **barrenechea** (Printables 1261378, CC BY 4.0).
+The [3D models](../../hardware/3d-models) are a **work in progress**: RP holder, RP cover and LED diffuser. Feel free to design your own solution, and share it if you do. They are derived from the *Waveshare RP2350-USB-A Case* by **barrenechea** (Printables 1261378, CC BY 4.0).

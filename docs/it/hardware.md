@@ -13,7 +13,7 @@
 | Alimentazione, versione A | Alimentatore USB da 5 V e cavo USB-C | Nessuna saldatura nel lettore |
 | Alimentazione, versione B | Vedi sotto | Servono saldature nel lettore |
 | Per la prima installazione | Un CD-R vuoto e un masterizzatore | |
-| Facoltativo | Custodia stampata in 3D: base, coperchio, diffusore LED | [Modelli](../../hardware/3d-models), ancora in lavorazione |
+| Facoltativo | Custodia stampata in 3D: RP holder (supporto), RP cover (coperchio), Led diffuser (diffusore) | [Modelli](../../hardware/3d-models), ancora in lavorazione |
 
 I fili vanno comunque collegati alla scheda RP2350: quella saldatura è sulla scheda, non sul lettore.
 
@@ -72,4 +72,4 @@ Non prendere corrente dal piedino 3 di CN106: è l'alimentazione a 3,3 V della l
 
 ## Custodia
 
-I [modelli 3D](../../hardware/3d-models) sono **ancora in lavorazione**: base, coperchio e diffusore LED. Puoi anche realizzare una soluzione tua, e condividerla se ti va. Derivano dalla *Waveshare RP2350-USB-A Case* di **barrenechea** (Printables 1261378, CC BY 4.0).
+I [modelli 3D](../../hardware/3d-models) sono **ancora in lavorazione**: RP holder (supporto), RP cover (coperchio) e Led diffuser (diffusore). Puoi anche realizzare una soluzione tua, e condividerla se ti va. Derivano dalla *Waveshare RP2350-USB-A Case* di **barrenechea** (Printables 1261378, CC BY 4.0).
