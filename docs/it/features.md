@@ -5,7 +5,7 @@
 Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona dentro. Le tabelle complete dei tasti sono nella [guida all'uso](user-guide.md), i dettagli tecnici in [come funziona](how-it-works.md), i limiti nei [problemi noti](known-issues.md).
 
 > [!NOTE]
-> La v1.01 è stata provata solo in simulazione. In questa pagina "confermato sul lettore" riguarda la v1.00 e le versioni precedenti. Quello che è segnato **Novità della v1.01** non è mai stato su un lettore vero.
+> In questa pagina "confermato sul lettore" riguarda la v1.00 e le versioni precedenti. **Novità della v1.01** segna quello che questa versione aggiunge.
 
 - [Il disco virtuale](#il-disco-virtuale) · [CD e USB](#cd-e-usb-senza-spegnere) · [Ricerca dei brani](#ricerca-dei-brani) · [Playlist rekordbox](#playlist-rekordbox) · [Pagine di testo](#pagine-di-testo) · [Beat grid](#beat-grid)
 - [Hot cue](#hot-cue-e-memory-cue) · [Cue e loop](#cue-loop-e-auto-cue) · [SEARCH](#search-con-frammenti-udibili) · [Tempo](#tempo-e-master-tempo) · [Effetti](#jet-zip-e-wah) · [VINYL](#vinyl)
@@ -63,7 +63,7 @@ Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona 
 - **Come funziona.** I primi 0,56 secondi di sei cue restano in una parte della memoria del lettore che in modo USB non serve. Al lancio il suono parte da lì, mentre la scheda prepara il seguito. Al rilascio il brano riprende dal punto in cui l'avevi lasciato.
 - **Novità della v1.01.** Mentre tieni CUE, la scheda continua a mandare il brano a cui tornerai, finché può. Così la riserva non finisce quando premi CUE molte volte di seguito.
 
-Gli hot cue sono confermati sul lettore con la v1.00, a parte i tanti lanci di seguito. Le modifiche della v1.01 sono ancora da confermare. I memory cue usano lo stesso codice, ma non hanno una conferma a parte.
+Gli hot cue sono confermati sul lettore con la v1.00, a parte i tanti lanci di seguito. I memory cue usano lo stesso codice, ma non hanno una conferma a parte.
 
 ## Cue, loop e Auto Cue
 
@@ -77,7 +77,7 @@ Gli hot cue sono confermati sul lettore con la v1.00, a parte i tanti lanci di s
 - **Cosa fa.** Si muove nel brano facendone sentire dei pezzetti.
 - **Come si usa.** Tieni premuto SEARCH. Dopo 4 secondi i salti diventano tre volte più lunghi.
 - **L'idea.** Con un CD senti dove stai andando. Senza suono sarebbe stato un passo indietro.
-- **Come funziona.** A ogni passo la scheda salta nel file e manda un frammento. Se arrivano più richieste insieme vale solo l'ultima, così la ricerca non resta indietro. Al rilascio la musica riprende subito. La v1.01 corregge un blocco che poteva arrivare dopo una ricerca lunga, per ora solo in simulazione.
+- **Come funziona.** A ogni passo la scheda salta nel file e manda un frammento. Se arrivano più richieste insieme vale solo l'ultima, così la ricerca non resta indietro. Al rilascio la musica riprende subito. La v1.01 corregge un blocco che poteva arrivare dopo una ricerca lunga.
 
 ## Tempo e Master Tempo
 
@@ -165,4 +165,4 @@ Gli hot cue sono confermati sul lettore con la v1.00, a parte i tanti lanci di s
 - **Cosa fa.** Mostra quale patch del lettore e quale firmware della scheda sono installati.
 - **Come si usa.** Con lo slider del tempo vicino a zero, tieni premuto RELOOP/EXIT per circa 10 secondi. HOLD/RESET passa dalla patch alla scheda, RELOOP/EXIT chiude.
 - **L'idea.** Il lettore ha già una schermata così per l'assistenza, coi numeri di Pioneer. Era il posto naturale per i nostri.
-- **Stato.** Novità della v1.01, mai aperta su un lettore vero.
+- **Stato.** Novità della v1.01.

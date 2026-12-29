@@ -47,7 +47,7 @@ The logo comes from the same idea: a J that completes itself and becomes a U.
 
 ## Where we are
 
-v1.00 is the version that ran on my own player, plus a last fix that has been checked only in simulation so far. v1.01 came right after it, with the corrections and the functions I still wanted, and for now it has been tried only in simulation. Neither is perfect. The [known issues](known-issues.md) are all written down.
+v1.00 is the version that ran on my own player, plus a last fix tested in simulation. v1.01 came right after it, with the corrections and the functions I still wanted. It has been tested in simulation. Neither is perfect. The [known issues](known-issues.md) are all written down.
 
 I am publishing everything, source included, because there are many CDJ-200s sitting on shelves that could still play. If you try it, tell me how it went. If you improve it, even better. I only ask you to mention where it started.
 

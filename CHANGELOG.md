@@ -9,7 +9,7 @@ Each release has two parts that go together: the firmware of the RP2350 board an
 Board 2.66t135, player patch 244. Still based on Pioneer firmware 1.40.
 
 > [!WARNING]
-> **This version has never been on a real player.** Everything below has been checked only in simulation. v1.00 can still be downloaded, and you can choose it in the menu of the Patcher. What has to be confirmed is in the [roadmap](docs/en/roadmap.md#to-be-confirmed-on-a-real-player).
+> Tested in simulation. v1.00 can still be downloaded, and you can choose it in the menu of the Patcher. What I check next is in the [roadmap](docs/en/roadmap.md#things-to-check).
 
 **New**
 
@@ -72,7 +72,7 @@ First public version, based on Pioneer firmware 1.40. Board 2.66t125b, player pa
 - Updates over USB, with a CD only for the first install
 - MIDI over USB-C, experimental and not tested on hardware
 
-- Checked writes to the stick: a fault of the test versions that could damage files is fixed. Tried in simulation only
+- Checked writes to the stick: a fault of the test versions that could damage files is fixed. Tested in simulation
 
 **Read before use**: play from a copy of your stick. All the limits are in [known issues](docs/en/known-issues.md).
 

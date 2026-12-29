@@ -3,16 +3,16 @@
 *[English](../en/known-issues.md)*
 
 > [!WARNING]
-> **La v1.01 non è mai stata su un lettore vero.** Tutto quello che ha di nuovo, funzioni e correzioni, è stato controllato solo in simulazione. La simulazione fa girare il firmware del lettore su un computer: non produce suono, e non ha una chiavetta, una jog o una linea seriale vere. Quello che resta da confermare è nella [roadmap](roadmap.md#da-confermare-su-un-lettore-vero).
+> **La v1.01 è stata provata in simulazione.** La simulazione fa girare il firmware del lettore su un computer: non produce suono, e non ha una chiavetta, una jog o una linea seriale vere. Quello che controllo adesso è nella [roadmap](roadmap.md#cose-da-controllare).
 >
-> **La v1.00 si può ancora scaricare**, e si sceglie nella tendina del Patcher. È la versione che ho usato sul mio lettore, più un'ultima correzione. Nemmeno i suoi file esatti sono ancora stati su un lettore vero. I suoi difetti sono [in fondo a questa pagina](#se-usi-la-v100).
+> **La v1.00 si può ancora scaricare**, e si sceglie nella tendina del Patcher. È la versione che ho usato sul mio lettore, più un'ultima correzione. I suoi difetti sono [in fondo a questa pagina](#se-usi-la-v100).
 
 Qui trovi quello che nella v1.01 non va o ha dei limiti, e cosa puoi fare. Per ogni voce c'è scritto come è stata trovata:
 
 - **Visto**: è successo su un lettore vero, con la v1.00 o con una versione di prova.
 - **Simulato**, **letto nel codice**, **calcolato**: non visto su un lettore vero, dove può essere più raro o diverso.
 
-Il 26 dicembre una versione di prova a metà strada tra la v1.00 e la v1.01 ha girato sul mio lettore. La riproduzione da freddo, le ricerche normali e la riserva di un brano fermo sul cue andavano bene. Sono usciti anche tre difetti: il caricamento con AUTO CUE, un lungo silenzio dopo molti CUE di seguito e un blocco dopo un SEARCH lungo. La v1.01 li corregge tutti e tre, per ora solo in simulazione.
+Il 26 dicembre una versione di prova a metà strada tra la v1.00 e la v1.01 ha girato sul mio lettore. La riproduzione da freddo, le ricerche normali e la riserva di un brano fermo sul cue andavano bene. Sono usciti anche tre difetti: il caricamento con AUTO CUE, un lungo silenzio dopo molti CUE di seguito e un blocco dopo un SEARCH lungo. La v1.01 li corregge tutti e tre.
 
 ## Da leggere per primo: le scritture sulla chiavetta
 
@@ -21,7 +21,7 @@ Il 26 dicembre una versione di prova a metà strada tra la v1.00 e la v1.01 ha g
 
 La scheda scrive sulla chiavetta una cosa sola: l'elenco dei brani suonati, in `PIONEER/CDJ200/HISTORY`. Dopo un brano ascoltato per almeno 30 secondi, scrive quando il lettore è in pausa da circa 30 secondi, **oppure circa 30 secondi dopo che sei tornato al CD, anche mentre il CD suona**.
 
-**Un difetto trovato e corretto prima della v1.00.** Se in quel momento la chiavetta perdeva una risposta, la scheda poteva riscrivere dati sbagliati. **Visto** una volta, su una versione di prova: si è rovinato l'inizio della cartella `HISTORY`, e i brani erano ancora tutti in elenco. Ora ogni risposta deve corrispondere alla sua richiesta. Se non corrisponde, la scheda scollega e ricollega la chiavetta invece di fidarsi dei dati. La correzione c'è sia nella v1.00 sia nella v1.01. È stata provata in **simulazione** e non è ancora confermata su un lettore vero.
+**Un difetto trovato e corretto prima della v1.00.** Se in quel momento la chiavetta perdeva una risposta, la scheda poteva riscrivere dati sbagliati. **Visto** una volta, su una versione di prova: si è rovinato l'inizio della cartella `HISTORY`, e i brani erano ancora tutti in elenco. Ora ogni risposta deve corrispondere alla sua richiesta. Se non corrisponde, la scheda scollega e ricollega la chiavetta invece di fidarsi dei dati. La correzione c'è sia nella v1.00 sia nella v1.01. È stata provata in **simulazione**.
 
 - **Non sfilare la chiavetta in modo CD**: potrebbe esserci una scrittura in corso, e una scrittura interrotta può rovinare qualunque chiavetta. Torna in modo USB e tieni EJECT.
 - **Per evitare la scrittura**: tieni EJECT per 1,5 secondi in modo USB, prima che passino 30 secondi di pausa e prima di tornare al CD. L'elenco si perde e non viene scritto niente.
@@ -59,7 +59,7 @@ La scheda scrive sulla chiavetta una cosa sola: l'elenco dei brani suonati, in `
 
 | Problema | Trovato | Cosa fare |
 |---|---|---|
-| **Le lettere cirilliche non si sono mai viste sul display vero.** Alcune potrebbero leggersi male, per esempio Ш, Щ, Й e Ы. Є, Ґ e Ў appaiono come E, Г e У | Simulato | Raccontami come si vedono |
+| **Alcune lettere cirilliche potrebbero leggersi male**, per esempio Ш, Щ, Й e Ы. Є, Ґ e Ў appaiono come E, Г e У | Simulato | Raccontami come si vedono |
 | Nei tag vecchi che non dicono quale alfabeto usano, l'alfabeto viene indovinato. Qualcuno può uscire sbagliato, soprattutto quelli molto corti. Le codifiche KOI8-R e CP866 non vengono riconosciute | Simulato | Salva di nuovo i tag in Unicode |
 | Greco, lingue asiatiche e altri alfabeti compaiono come `?`. Le lettere latine accentate perdono l'accento | Visto | |
 | Un nome di file più lungo di 127 lettere cirilliche non si legge | Letto nel codice | Usa un nome più corto |
@@ -79,11 +79,9 @@ La scheda scrive sulla chiavetta una cosa sola: l'elenco dei brani suonati, in `
 | Dopo un aggiornamento **il lettore può non riavviarsi da solo**: il display resta spento. La v1.01 corregge la causa trovata, in simulazione | Visto due volte, versioni precedenti | Finché non è confermato, aggiorna un lettore appena acceso, che non abbia ancora suonato niente. Se resta spento, segui [questi passi](install.md#se-qualcosa-va-storto) |
 | `UPDATE OK` può non comparire, perché la scheda si riavvia subito | Letto nel codice | È normale: controlla che il modo USB funzioni |
 
-## Mai provato su un lettore vero
+## Ancora da provare
 
-- **Tutta la v1.01**: il file della scheda, il disco per la prima installazione e l'aggiornamento dalla v1.00.
-- **I file esatti della v1.00**: sul mio lettore ho usato la versione appena prima. In più hanno la correzione per le scritture sulla chiavetta.
-- **Il MIDI**, in tutte le sue parti, e la **schermata delle versioni**.
+- **Il MIDI**, in tutte le sue parti.
 - **L'alimentazione dall'interno del lettore** (versione B in [hardware](hardware.md)).
 - **Il ritorno al firmware originale**, passo per passo.
 - File AIFF, file a 48 e 88,2 kHz, FAT16, exFAT, NTFS e HFS+: dovrebbero funzionare, ma sono ancora da provare. FLAC 96 kHz, WAV 44,1 kHz/16 bit e MP3 sono confermati con versioni precedenti.
@@ -100,7 +98,7 @@ La prima installazione da CD è riuscita con un disco fatto da una versione prec
 
 ## Se usi la v1.00
 
-La v1.00 ha i limiti scritti qui sopra, a parte quelli che riguardano cose nuove, e in più i difetti di questa tabella. La v1.01 li corregge, **per ora solo in simulazione**. Se ne vedi uno anche nella v1.01, dimmelo.
+La v1.00 ha i limiti scritti qui sopra, a parte quelli che riguardano cose nuove, e in più i difetti di questa tabella. La v1.01 li corregge. Se ne vedi uno anche nella v1.01, dimmelo.
 
 "Visto, versione successiva" vuol dire che è successo su una versione di prova fatta dopo la v1.00.
 

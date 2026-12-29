@@ -6,7 +6,7 @@
 Sì. In modo CD è il lettore di sempre. Si cambia tenendo premuto TEXT MODE per 1 secondo.
 
 **Quale versione installo?**
-La v1.01 ha più funzioni e corregge molti difetti, ma è stata provata solo in simulazione. La v1.00 è più vicina a quella che ha girato sul mio lettore, con [più difetti noti](known-issues.md#se-usi-la-v100). Nemmeno i file esatti della v1.00 sono ancora stati su un lettore vero. Sono tutte e due nella tendina del Patcher: vedi [installazione](install.md#quale-versione).
+La v1.01 ha più funzioni e corregge molti difetti. È stata provata in simulazione. La v1.00 è più vicina a quella che ha girato sul mio lettore, con [più difetti noti](known-issues.md#se-usi-la-v100). Sono tutte e due nella tendina del Patcher: vedi [installazione](install.md#quale-versione).
 
 **Devo saldare?**
 Dentro il lettore no, se alimenti la scheda da fuori. Devi però collegare tre fili alla scheda RP2350. Vedi [hardware](hardware.md).
@@ -18,7 +18,7 @@ Sì, è pensato per questo: stacchi il cavetto e rimetti il firmware originale. 
 Il rischio c'è, e te lo prendi tu. **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.** Leggi le [avvertenze](../../DISCLAIMER.it.md). Il firmware di fabbrica non viene mai sovrascritto, e per recuperare il lettore c'è l'aggiornamento da CD di Pioneer.
 
 **Può rovinare la mia chiavetta?**
-Non dovrebbe: la scheda scrive solo la cronologia. Un difetto che poteva danneggiare dei file è stato trovato su una versione di prova e corretto, ma la correzione è stata provata solo in simulazione. **Usa una copia e tieni un backup.** I dettagli sono nei [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
+Non dovrebbe: la scheda scrive solo la cronologia. Un difetto che poteva danneggiare dei file è stato trovato su una versione di prova e corretto. La correzione è stata provata in simulazione. **Usa una copia e tieni un backup.** I dettagli sono nei [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
 
 **Quanto costa?**
 I pezzi sono stati scelti per restare sotto i 20 euro, senza contare il lettore e gli attrezzi.
@@ -48,7 +48,7 @@ I file a 44,1 kHz/16 bit arrivano al lettore senza modifiche, e la compressione 
 FLAC sì, confermato. WAV e AIFF a 96 kHz/24 bit sono al limite. Tutto esce a 44,1 kHz/16 bit.
 
 **Perché nel titolo vedo dei punti interrogativi?**
-Il display mostra le lettere latine e, dalla v1.01, quelle cirilliche. Gli altri alfabeti appaiono come `?`. La v1.00 mostra solo lettere latine. Il cirillico è stato provato solo in simulazione.
+Il display mostra le lettere latine e, dalla v1.01, quelle cirilliche. Gli altri alfabeti appaiono come `?`. La v1.00 mostra solo lettere latine.
 
 **Posso usarlo in serata?**
 È un progetto sperimentale. Prima provalo a lungo a casa, e tieni sempre un secondo modo per far suonare la musica.

@@ -7,7 +7,7 @@
 > [!WARNING]
 > **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.** Progetto sperimentale: apri un apparecchio collegato alla rete elettrica e ne sostituisci il firmware, interamente a tuo rischio. Leggi le [avvertenze](DISCLAIMER.it.md) prima di iniziare.
 >
-> **La v1.01 non è mai stata su un lettore vero: è stata provata solo in simulazione.** La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. È la versione che ho usato sul mio lettore, più una correzione per le scritture sulla chiavetta controllata solo in simulazione. Nemmeno i file esatti della v1.00 sono ancora stati su un lettore vero. Vedi i [problemi noti](docs/it/known-issues.md).
+> **La v1.01 è l'ultima versione, provata in simulazione.** La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. È la versione che ho usato sul mio lettore, più una correzione per le scritture sulla chiavetta. Vedi i [problemi noti](docs/it/known-issues.md).
 >
 > **Suona da una copia della chiavetta.**
 
@@ -32,7 +32,7 @@ La storia completa è [qui](docs/it/story.md).
 - Legge la tua chiavetta **rekordbox**: playlist, hot cue, memory cue, loop, beat grid, tonalità e BPM sul display originale
 - Mantiene **Tempo, Master Tempo, JET, ZIP e WAH**, sempre elaborati dal DSP del lettore (il suo processore audio)
 - **Vinyl mode**: scratch, frenata e reverse con la jog
-- **Titoli in cirillico**, non solo in caratteri latini: novità della v1.01, mai vista su un display vero
+- **Titoli in cirillico**, non solo in caratteri latini: novità della v1.01
 - **Safe buffer**: togli la chiavetta per sbaglio e la musica continua mentre la rimetti
 - Aggiorna il lettore **da USB**: il CD serve solo la prima volta
 

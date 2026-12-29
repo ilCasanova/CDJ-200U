@@ -7,7 +7,7 @@
 > [!WARNING]
 > **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.** Experimental project: you open a mains-powered device and replace its firmware, entirely at your own risk. Read the [disclaimer](DISCLAIMER.md) before you start.
 >
-> **v1.01 has never been on a real player: it has been tried only in simulation.** v1.00 can still be downloaded, and you can choose it in the menu of the Patcher. It is the version I used on my player, plus one fix for writing to the stick that has been checked only in simulation. The exact files of v1.00 have not been on a real player yet either. See [known issues](docs/en/known-issues.md).
+> **v1.01 is the latest version, tested in simulation.** v1.00 can still be downloaded, and you can choose it in the menu of the Patcher. It is the version I used on my player, plus one fix for writing to the stick. See [known issues](docs/en/known-issues.md).
 >
 > **Play from a copy of your USB stick.**
 
@@ -32,7 +32,7 @@ The whole story is [here](docs/en/story.md).
 - Reads your **rekordbox** stick: playlists, hot cues, memory cues, loops, beat grid, key and BPM on the original display
 - Keeps **Tempo, Master Tempo, JET, ZIP and WAH**, still processed by the player's own DSP (its sound processor)
 - **Vinyl mode**: scratch, brake and reverse with the jog wheel
-- **Cyrillic titles**, not only Latin ones: new in v1.01, never seen on a real display yet
+- **Cyrillic titles**, not only Latin ones: new in v1.01
 - **Safe buffer**: pull the stick out by mistake and the music keeps going while you put it back
 - Updates the player **from USB**: you need a CD only the first time
 

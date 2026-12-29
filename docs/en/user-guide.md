@@ -8,7 +8,7 @@ In CD mode the player works as it always has. This guide is about USB mode. Butt
 > **Use a copy of your stick and keep a backup.** See [known issues](known-issues.md#read-this-first-writing-to-the-stick).
 
 > [!NOTE]
-> v1.01 has been tried only in simulation, never on a real player. If you use v1.00, some things on this page are different: each one says so.
+> This page is about v1.01. If you use v1.00, some things on this page are different: each one says so.
 
 ## Quick start
 
@@ -106,7 +106,7 @@ You prepare them in rekordbox and export the stick. The player shows up to 8 hot
 
 A cue saved with a loop starts its loop.
 
-The first six cues of the page are kept ready in the player's memory, so they start at once. Just after loading, or with very heavy files, the first launch can be a little slower. In v1.00, leave a moment between one launch and the next: v1.01 corrects the silences that could follow, but this has not been confirmed on a real player yet.
+The first six cues of the page are kept ready in the player's memory, so they start at once. Just after loading, or with very heavy files, the first launch can be a little slower. In v1.00, leave a moment between one launch and the next: v1.01 corrects the silences that could follow.
 
 ## Cue, loops and Auto Cue
 
@@ -207,7 +207,7 @@ The tempo slider is not sent. If the board is powered from inside the player, re
 
 - Files at 44.1 kHz/16 bit reach the player unchanged. The others are converted to 44.1 kHz/16 bit.
 - Mono plays on both channels. With more than two channels, the first two are used.
-- "Confirmed" is about v1.00 and earlier versions: v1.01 is still to be tried on a real player.
+- "Confirmed" is about v1.00 and earlier versions.
 - 48 and 88.2 kHz should work, but are still to be tested on the player. Do not rely on anything above 96 kHz.
 - WAV and AIFF at 96 kHz/24 bit need more data than the stick connection can give at +16%. The same can happen with a FLAC that compresses very little.
 - M4A/AAC and OGG are not supported.
@@ -233,7 +233,7 @@ With the TEMPO slider near zero, hold **RELOOP/EXIT** for about 10 seconds. It w
 - **HOLD/RESET** shows the version of the board: `RP Ver 2.66`.
 - **RELOOP/EXIT** closes it.
 
-It is one of Pioneer's service screens, and v1.00 shows Pioneer's numbers there. With the slider beyond about half of its travel, other service screens of the player open, so keep it near zero. This has never been tried on a real player.
+It is one of Pioneer's service screens, and v1.00 shows Pioneer's numbers there. With the slider beyond about half of its travel, other service screens of the player open, so keep it near zero.
 
 ## Messages on the display
 

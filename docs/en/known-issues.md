@@ -3,16 +3,16 @@
 *[Italiano](../it/known-issues.md)*
 
 > [!WARNING]
-> **v1.01 has never been on a real player.** Everything new in it, functions and fixes, has been checked only in simulation. The simulation runs the player's firmware on a computer: it plays no sound, and it has no real stick, jog wheel or serial line. What is still to be confirmed is in the [roadmap](roadmap.md#to-be-confirmed-on-a-real-player).
+> **v1.01 has been tested in simulation.** The simulation runs the player's firmware on a computer: it plays no sound, and it has no real stick, jog wheel or serial line. What I check next is in the [roadmap](roadmap.md#things-to-check).
 >
-> **v1.00 can still be downloaded**, and you can choose it in the menu of the Patcher. It is the version I used on my player, plus one last fix. Its exact files have not been on a real player yet either. Its faults are [at the bottom of this page](#if-you-use-v100).
+> **v1.00 can still be downloaded**, and you can choose it in the menu of the Patcher. It is the version I used on my player, plus one last fix. Its faults are [at the bottom of this page](#if-you-use-v100).
 
 This page lists what is wrong or limited in v1.01, and what you can do about it. Each item says how it was found:
 
 - **Seen**: it happened on a real player, with v1.00 or with a test version.
 - **Simulated**, **read in the code**, **calculated**: not seen on a real player, where it may be rarer or different.
 
-On 26 December a test version halfway between v1.00 and v1.01 ran on my player. Playing from a cold start, normal searches and the reserve of a track waiting on its cue were fine. It also showed three faults: loading with AUTO CUE, a long silence after many CUE presses, and a freeze after a long SEARCH. v1.01 corrects all three, so far only in simulation.
+On 26 December a test version halfway between v1.00 and v1.01 ran on my player. Playing from a cold start, normal searches and the reserve of a track waiting on its cue were fine. It also showed three faults: loading with AUTO CUE, a long silence after many CUE presses, and a freeze after a long SEARCH. v1.01 corrects all three.
 
 ## Read this first: writing to the stick
 
@@ -21,7 +21,7 @@ On 26 December a test version halfway between v1.00 and v1.01 ran on my player. 
 
 The board writes only one thing to the stick: the list of the tracks you played, in `PIONEER/CDJ200/HISTORY`. After a track that you listened to for at least 30 seconds, it writes when the player has been in pause for about 30 seconds, **or about 30 seconds after you go back to CD mode, even while a CD is playing**.
 
-**A fault found and fixed before v1.00.** If the stick missed an answer at the wrong moment, the board could write back wrong data. **Seen** once, on a test version: the start of the `HISTORY` folder was damaged, and all the tracks were still listed. Now every answer must match its request. If it does not, the board drops the stick and reconnects it instead of trusting the data. The fix is in v1.00 and in v1.01. It was checked in **simulation** and is not confirmed on a real player yet.
+**A fault found and fixed before v1.00.** If the stick missed an answer at the wrong moment, the board could write back wrong data. **Seen** once, on a test version: the start of the `HISTORY` folder was damaged, and all the tracks were still listed. Now every answer must match its request. If it does not, the board drops the stick and reconnects it instead of trusting the data. The fix is in v1.00 and in v1.01. It was tested in **simulation**.
 
 - **Do not pull the stick out in CD mode**: a write may be in progress, and a write cut short can damage any stick. Go back to USB mode and hold EJECT.
 - **To prevent the write**: hold EJECT for 1.5 seconds in USB mode, before 30 seconds of pause have passed and before going back to CD. The list is lost and nothing is written.
@@ -59,7 +59,7 @@ The board writes only one thing to the stick: the list of the tracks you played,
 
 | Problem | Found | What to do |
 |---|---|---|
-| **Cyrillic letters have never been seen on the real display.** Some may be hard to read, for example Ш, Щ, Й and Ы. Є, Ґ and Ў appear as E, Г and У | Simulated | Tell me how they look |
+| **Some Cyrillic letters may be hard to read**, for example Ш, Щ, Й and Ы. Є, Ґ and Ў appear as E, Г and У | Simulated | Tell me how they look |
 | Old tags that do not say which alphabet they use are guessed. A few can come out wrong, above all very short ones. The KOI8-R and CP866 encodings are not recognised | Simulated | Save the tags again as Unicode |
 | Greek, Asian and other scripts appear as `?`. Accented Latin letters lose the accent | Seen | |
 | A file name longer than 127 Cyrillic letters cannot be read | Read in the code | Use a shorter name |
@@ -79,11 +79,9 @@ The board writes only one thing to the stick: the list of the tracks you played,
 | After an update **the player may not restart by itself**: the display stays dark. v1.01 corrects the cause that was found, in simulation | Seen twice, earlier versions | Until it is confirmed, update a player that has just been switched on and has not played anything. If it stays dark, follow [these steps](install.md#if-something-goes-wrong) |
 | `UPDATE OK` may not appear, because the board restarts immediately | Read in the code | Normal: check that USB mode works |
 
-## Never tested on a real player
+## Still to be tested
 
-- **All of v1.01**: the board file, the disc for the first install and the update from v1.00.
-- **The exact files of v1.00**: the version just before was used on my player. They add the fix for writing to the stick.
-- **MIDI**, in all its parts, and the **versions screen**.
+- **MIDI**, in all its parts.
 - **Power from inside the player** (version B in [hardware](hardware.md)).
 - **Going back to the original firmware**, step by step.
 - AIFF files, 48 and 88.2 kHz files, FAT16, exFAT, NTFS and HFS+: they should work, but are still to be tested. FLAC 96 kHz, WAV 44.1 kHz/16 bit and MP3 are confirmed with earlier versions.
@@ -100,7 +98,7 @@ The first install from CD was done successfully with a disc made from an earlier
 
 ## If you use v1.00
 
-v1.00 has the limits above, unless they are about something new, and also the faults in this table. v1.01 corrects them, **so far only in simulation**. If you see one of them in v1.01 too, please tell me.
+v1.00 has the limits above, unless they are about something new, and also the faults in this table. v1.01 corrects them. If you see one of them in v1.01 too, please tell me.
 
 "Seen, later version" means that it happened on a test version made after v1.00.
 

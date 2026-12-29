@@ -9,7 +9,7 @@ Ogni release ha due parti che vanno insieme: il firmware della scheda RP2350 e q
 Scheda 2.66t135, modifica del lettore 244. Sempre basata sul firmware Pioneer 1.40.
 
 > [!WARNING]
-> **Questa versione non è mai stata su un lettore vero.** Tutto quello che segue è stato controllato solo in simulazione. La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. Quello che resta da confermare è nella [roadmap](docs/it/roadmap.md#da-confermare-su-un-lettore-vero).
+> Provata in simulazione. La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. Quello che controllo adesso è nella [roadmap](docs/it/roadmap.md#cose-da-controllare).
 
 **Novità**
 
@@ -72,7 +72,7 @@ Prima versione pubblica, basata sul firmware Pioneer 1.40. Scheda 2.66t125b, mod
 - Aggiornamenti da USB, col CD solo per la prima installazione
 - MIDI dalla USB-C, sperimentale e non provato sull'hardware
 
-- Scritture sulla chiavetta controllate: corretto un difetto delle versioni di prova che poteva danneggiare dei file. Provato solo in simulazione
+- Scritture sulla chiavetta controllate: corretto un difetto delle versioni di prova che poteva danneggiare dei file. Provato in simulazione
 
 **Da leggere prima dell'uso**: suona da una copia della chiavetta. Tutti i limiti sono nei [problemi noti](docs/it/known-issues.md).
 

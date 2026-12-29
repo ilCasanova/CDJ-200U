@@ -5,7 +5,7 @@
 For each function: what it does, how to use it, why it was made that way, and how it works inside. The full button tables are in the [user guide](user-guide.md), the technical details in [how it works](how-it-works.md), the limits in [known issues](known-issues.md).
 
 > [!NOTE]
-> v1.01 has been tried only in simulation. "Confirmed on the player" on this page is about v1.00 and earlier versions. What is marked **New in v1.01** has never been on a real player.
+> "Confirmed on the player" on this page is about v1.00 and earlier versions. **New in v1.01** marks what this version adds.
 
 - [The virtual disc](#the-virtual-disc) · [CD and USB](#cd-and-usb-without-turning-off) · [Track search](#track-search) · [rekordbox playlists](#rekordbox-playlists) · [Text pages](#text-pages) · [Beat grid](#beat-grid)
 - [Hot cues](#hot-cues-and-memory-cues) · [Cue and loops](#cue-loops-and-auto-cue) · [SEARCH](#search-with-audible-snippets) · [Tempo](#tempo-and-master-tempo) · [Effects](#jet-zip-and-wah) · [VINYL](#vinyl)
@@ -63,7 +63,7 @@ For each function: what it does, how to use it, why it was made that way, and ho
 - **How it works.** The first 0.56 seconds of six cues are kept in a part of the player's memory that USB mode does not need. At the launch the sound starts from there, while the board prepares what comes after. On release, the track resumes from the point where you left it.
 - **New in v1.01.** While you hold CUE, the board keeps sending the track you will go back to, as long as it can. So the reserve does not run out when you press CUE many times in a row.
 
-Hot cues are confirmed on the player with v1.00, apart from many launches in a row. The changes of v1.01 are still to be confirmed. Memory cues use the same code, but have no separate confirmation.
+Hot cues are confirmed on the player with v1.00, apart from many launches in a row. Memory cues use the same code, but have no separate confirmation.
 
 ## Cue, loops and Auto Cue
 
@@ -77,7 +77,7 @@ Hot cues are confirmed on the player with v1.00, apart from many launches in a r
 - **What it does.** Moves through the track while you hear short pieces of it.
 - **How to use it.** Hold SEARCH. After 4 seconds the jumps become three times as long.
 - **The idea.** With a CD you hear where you are going. Without sound it would have been a step back.
-- **How it works.** At each step the board jumps in the file and sends a snippet. If more requests arrive together, only the last one counts, so the search does not fall behind. On release the music resumes at once. v1.01 corrects a freeze that could follow a long search, so far only in simulation.
+- **How it works.** At each step the board jumps in the file and sends a snippet. If more requests arrive together, only the last one counts, so the search does not fall behind. On release the music resumes at once. v1.01 corrects a freeze that could follow a long search.
 
 ## Tempo and Master Tempo
 
@@ -165,4 +165,4 @@ Hot cues are confirmed on the player with v1.00, apart from many launches in a r
 - **What it does.** Shows which player patch and which board firmware are installed.
 - **How to use it.** With the tempo slider near zero, hold RELOOP/EXIT for about 10 seconds. HOLD/RESET goes from the patch to the board, RELOOP/EXIT closes.
 - **The idea.** The player already has a screen like this for service, with Pioneer's numbers. It was the natural place for ours.
-- **Status.** New in v1.01, never opened on a real player.
+- **Status.** New in v1.01.

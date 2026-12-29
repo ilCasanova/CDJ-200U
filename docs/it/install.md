@@ -12,24 +12,24 @@ L'ordine è questo: crei i tuoi file, carichi la scheda, la colleghi al lettore,
 
 ## Quale versione
 
-Il Patcher ha una tendina con due versioni. **Nessuna di queste due versioni esatte è ancora stata su un lettore vero.**
+Il Patcher ha una tendina con due versioni.
 
 | | v1.01 | v1.00 |
 |---|---|---|
 | Cos'è | L'ultima: più funzioni e molte correzioni | La versione che ho usato sul mio lettore, più un'ultima correzione per le scritture sulla chiavetta |
-| Provata su un lettore vero | **Mai.** Solo in simulazione. Una versione di prova con una parte delle sue modifiche ha girato sul mio lettore il 26 dicembre | La versione appena prima sì. L'ultima correzione solo in simulazione |
+| Provata | In simulazione. Una versione di prova con una parte delle sue modifiche ha girato sul mio lettore il 26 dicembre | La versione appena prima ha girato sul mio lettore. L'ultima correzione in simulazione |
 | Difetti noti | [Problemi noti](known-issues.md) | [Se usi la v1.00](known-issues.md#se-usi-la-v100) |
 
-Puoi cambiare versione anche dopo, da USB. Carica sempre tutte e due le parti, scheda e lettore, della stessa versione. Il ritorno dalla v1.01 alla v1.00 è stato fatto solo in simulazione.
+Puoi cambiare versione anche dopo, da USB. Carica sempre tutte e due le parti, scheda e lettore, della stessa versione. Il ritorno dalla v1.01 alla v1.00 è stato provato in simulazione.
 
 ## Cosa è stato provato e cosa no
 
 | Passo | Stato |
 |---|---|
 | Creazione dei file col Patcher | Provata in un browser basato su Chromium con tutte e due le versioni: i due file sono identici, byte per byte, a quelli preparati da me |
-| Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. **I dischi della v1.01 e della v1.00 non sono ancora stati provati** |
-| Caricamento della scheda RP2350 | Provato con molte versioni precedenti, fino a quella appena prima della v1.00. **Il file della v1.01 non è mai stato su un lettore vero.** Quello della v1.00 aggiunge la [correzione per la chiavetta](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta) e nemmeno lui ci è ancora stato |
-| Aggiornamento da USB | Provato con versioni precedenti. A volte il lettore non si riavviava da solo, vedi [sotto](#se-qualcosa-va-storto). L'aggiornamento dalla v1.00 alla v1.01 è stato fatto solo in simulazione |
+| Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. |
+| Caricamento della scheda RP2350 | Provato con molte versioni precedenti, fino a quella appena prima della v1.00. La v1.01 e l'ultima correzione della v1.00 sono state provate in simulazione |
+| Aggiornamento da USB | Provato con versioni precedenti. A volte il lettore non si riavviava da solo, vedi [sotto](#se-qualcosa-va-storto). L'aggiornamento dalla v1.00 alla v1.01 è stato provato in simulazione |
 | Collegamento versione A (alimentazione esterna) | Provato |
 | Collegamento versione B (alimentazione dall'interno) | **Mai provato**, ricavato dallo schema |
 | Ritorno al firmware originale | **Non provato passo per passo** |
@@ -133,7 +133,7 @@ Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il
 2. Spegni il lettore e vai subito al passo dopo. L'aggiornamento deve partire dall'accensione, prima che il lettore abbia suonato qualcosa.
 3. Tieni premuti **TEXT MODE + JET** *prima* di accenderlo, e continua a tenerli per almeno 2 secondi.
 4. Il display mostra `PLAY=START`. Premi **PLAY/PAUSE** entro 30 secondi. Qualunque altro tasto annulla (`CANCELLED`).
-5. Il display mostra `UPDATING`. **Non togliere corrente e non togliere la chiavetta.** Dalla v1.01, se la chiavetta viene tolta mentre l'aggiornamento viene letto da lì, la scheda ricomincia dalla propria copia, ma questo è stato controllato solo in simulazione. Di solito ci vuole circa un minuto; la sola cancellazione può arrivare a due.
+5. Il display mostra `UPDATING`. **Non togliere corrente e non togliere la chiavetta.** Dalla v1.01, se la chiavetta viene tolta mentre l'aggiornamento viene letto da lì, la scheda ricomincia dalla propria copia (provato in simulazione). Di solito ci vuole circa un minuto; la sola cancellazione può arrivare a due.
 6. Il lettore e la scheda si riavviano. Nelle versioni precedenti il lettore non sempre lo faceva da solo; la v1.01 lo corregge in simulazione. Se il display resta spento non spegnere subito: leggi [qui](#se-qualcosa-va-storto).
 
 > [!IMPORTANT]

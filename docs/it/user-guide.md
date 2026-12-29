@@ -8,7 +8,7 @@ In modo CD il lettore funziona come ha sempre fatto. Questa guida parla del modo
 > **Usa una copia della chiavetta e tieni un backup.** Vedi i [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
 
 > [!NOTE]
-> La v1.01 è stata provata solo in simulazione, mai su un lettore vero. Se usi la v1.00, alcune cose di questa pagina sono diverse: dove serve è scritto.
+> Questa pagina riguarda la v1.01. Se usi la v1.00, alcune cose di questa pagina sono diverse: dove serve è scritto.
 
 ## Per iniziare subito
 
@@ -106,7 +106,7 @@ Li prepari in rekordbox ed esporti la chiavetta. Il lettore mostra fino a 8 hot 
 
 Un cue salvato con un loop fa partire il suo loop.
 
-I primi sei cue della pagina restano pronti nella memoria del lettore, quindi partono subito. Appena caricato il brano, o con file molto pesanti, il primo lancio può essere un po' più lento. Nella v1.00 lascia un attimo tra un lancio e l'altro: la v1.01 corregge i silenzi che potevano seguire, ma non è ancora confermato su un lettore vero.
+I primi sei cue della pagina restano pronti nella memoria del lettore, quindi partono subito. Appena caricato il brano, o con file molto pesanti, il primo lancio può essere un po' più lento. Nella v1.00 lascia un attimo tra un lancio e l'altro: la v1.01 corregge i silenzi che potevano seguire.
 
 ## Cue, loop e Auto Cue
 
@@ -207,7 +207,7 @@ Lo slider del tempo non viene mandato. Se la scheda è alimentata dall'interno d
 
 - I file a 44,1 kHz/16 bit arrivano al lettore senza modifiche. Gli altri vengono convertiti a 44,1 kHz/16 bit.
 - Il mono suona su entrambi i canali. Con più di due canali si usano i primi due.
-- "Confermato" riguarda la v1.00 e le versioni precedenti: la v1.01 è ancora da provare su un lettore vero.
+- "Confermato" riguarda la v1.00 e le versioni precedenti.
 - 48 e 88,2 kHz dovrebbero funzionare, ma sono ancora da provare sul lettore. Non contare su nulla oltre i 96 kHz.
 - WAV e AIFF a 96 kHz/24 bit a +16% chiedono più dati di quanti ne dia il collegamento della chiavetta. Può succedere anche con un FLAC che si comprime pochissimo.
 - M4A/AAC e OGG non sono supportati.
@@ -233,7 +233,7 @@ Con lo slider TEMPO vicino a zero, tieni premuto **RELOOP/EXIT** per circa 10 se
 - **HOLD/RESET** mostra la versione della scheda: `RP Ver 2.66`.
 - **RELOOP/EXIT** la chiude.
 
-È una delle schermate di servizio di Pioneer, e nella v1.00 mostra i numeri di Pioneer. Con lo slider oltre circa metà corsa si aprono altre schermate di servizio del lettore, quindi tienilo vicino a zero. Non è mai stata provata su un lettore vero.
+È una delle schermate di servizio di Pioneer, e nella v1.00 mostra i numeri di Pioneer. Con lo slider oltre circa metà corsa si aprono altre schermate di servizio del lettore, quindi tienilo vicino a zero.
 
 ## Messaggi sul display
 

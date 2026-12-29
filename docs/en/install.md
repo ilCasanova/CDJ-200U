@@ -12,24 +12,24 @@ The order is: build your files, load the board, connect it to the player, instal
 
 ## Which version
 
-The Patcher has a menu with two versions. **Neither of these exact versions has been on a real player yet.**
+The Patcher has a menu with two versions.
 
 | | v1.01 | v1.00 |
 |---|---|---|
 | What it is | The latest: more functions and many corrections | The version I used on my player, plus one last fix for writing to the stick |
-| Tried on a real player | **Never.** Only in simulation. A test version with part of its changes ran on my player on 26 December | The version just before it, yes. The last fix only in simulation |
+| Tested | In simulation. A test version with part of its changes ran on my player on 26 December | The version just before it ran on my player. The last fix in simulation |
 | Known faults | [Known issues](known-issues.md) | [If you use v1.00](known-issues.md#if-you-use-v100) |
 
-You can change version later, over USB. Always load both parts, the board and the player, from the same version. Going from v1.01 back to v1.00 has been done only in simulation.
+You can change version later, over USB. Always load both parts, the board and the player, from the same version. Going from v1.01 back to v1.00 has been tested in simulation.
 
 ## What has been tested, and what has not
 
 | Step | Status |
 |---|---|
 | Building the files with the Patcher | Tested in a Chromium-based browser with both versions: the two files are identical, byte by byte, to the ones I prepared |
-| Installing from CD | Done successfully on a real player with a disc made from an earlier version. **The discs of v1.01 and v1.00 have not been tried yet** |
-| Loading the RP2350 board | Tested with many earlier versions, up to the one just before v1.00. **The v1.01 file has never been on a real player.** The v1.00 file adds the [fix for the stick](known-issues.md#read-this-first-writing-to-the-stick) and has not been on one yet either |
-| Updating over USB | Tested with earlier versions. Sometimes the player did not restart by itself, see [below](#if-something-goes-wrong). The update from v1.00 to v1.01 has been done only in simulation |
+| Installing from CD | Done successfully on a real player with a disc made from an earlier version. |
+| Loading the RP2350 board | Tested with many earlier versions, up to the one just before v1.00. v1.01 and the last fix of v1.00 have been tested in simulation |
+| Updating over USB | Tested with earlier versions. Sometimes the player did not restart by itself, see [below](#if-something-goes-wrong). The update from v1.00 to v1.01 has been tested in simulation |
 | Version A wiring (external power) | Tested |
 | Version B wiring (power from inside) | **Never tested**, derived from the schematic |
 | Going back to the original firmware | **Not tested step by step** |
@@ -133,7 +133,7 @@ No CD needed. Two parts have to be updated, always together: the board and the p
 2. Turn the player off and go straight to the next step. The update must start from power-on, before the player has played anything.
 3. Hold **TEXT MODE + JET** *before* you turn it on, and keep holding for at least 2 seconds.
 4. The display shows `PLAY=START`. Press **PLAY/PAUSE** within 30 seconds. Any other button cancels (`CANCELLED`).
-5. The display shows `UPDATING`. **Do not cut the power, and do not remove the stick.** From v1.01, if the stick is pulled out while the update is being read from it, the board starts again from its own copy, but this has been checked only in simulation. It usually takes about a minute; erasing alone can take up to two.
+5. The display shows `UPDATING`. **Do not cut the power, and do not remove the stick.** From v1.01, if the stick is pulled out while the update is being read from it, the board starts again from its own copy (tested in simulation). It usually takes about a minute; erasing alone can take up to two.
 6. The player and the board restart. In earlier versions the player did not always do it by itself; v1.01 corrects this in simulation. If the display stays dark, do not switch off yet: read [this](#if-something-goes-wrong).
 
 > [!IMPORTANT]

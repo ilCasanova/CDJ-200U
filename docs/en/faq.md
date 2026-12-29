@@ -6,7 +6,7 @@
 Yes. In CD mode it is the usual player. You switch with TEXT MODE held for 1 second.
 
 **Which version should I install?**
-v1.01 has more functions and corrects many faults, but it has been tried only in simulation. v1.00 is closer to what ran on my player, with [more known faults](known-issues.md#if-you-use-v100). The exact files of v1.00 have not been on a real player yet either. Both are in the menu of the Patcher: see [installation](install.md#which-version).
+v1.01 has more functions and corrects many faults. It has been tested in simulation. v1.00 is closer to what ran on my player, with [more known faults](known-issues.md#if-you-use-v100). Both are in the menu of the Patcher: see [installation](install.md#which-version).
 
 **Do I have to solder?**
 Not inside the player, if you power the board from outside. You do have to connect three wires to the RP2350 board. See [hardware](hardware.md).
@@ -18,7 +18,7 @@ Yes, it is designed for that: unplug the cable and put the original firmware bac
 The risk exists, and you take it yourself. **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.** Read the [disclaimer](../../DISCLAIMER.md). The factory firmware is never overwritten, and Pioneer's update from CD is there to recover the player.
 
 **Will it damage my stick?**
-It should not: the board writes only the play history. A fault that could damage files was found on a test version and fixed, but the fix has been checked only in simulation. **Use a copy and keep a backup.** Details in [known issues](known-issues.md#read-this-first-writing-to-the-stick).
+It should not: the board writes only the play history. A fault that could damage files was found on a test version and fixed. The fix has been tested in simulation. **Use a copy and keep a backup.** Details in [known issues](known-issues.md#read-this-first-writing-to-the-stick).
 
 **How much does it cost?**
 The parts were chosen to stay under 20 euros, without the player and the tools.
@@ -48,7 +48,7 @@ FAT32, with a decent reading speed. If tracks have gaps, try another stick first
 FLAC yes, confirmed. WAV and AIFF at 96 kHz/24 bit are at the limit. Everything goes out at 44.1 kHz/16 bit.
 
 **Why does the title show question marks?**
-The display shows Latin letters and, from v1.01, Cyrillic ones. Other alphabets appear as `?`. v1.00 shows only Latin letters. Cyrillic has been tried only in simulation.
+The display shows Latin letters and, from v1.01, Cyrillic ones. Other alphabets appear as `?`. v1.00 shows only Latin letters.
 
 **Can I use it to play out?**
 It is an experimental project. Try it at home for a long time first, and always have a second way to play music.

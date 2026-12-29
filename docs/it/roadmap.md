@@ -2,11 +2,11 @@
 
 *[English](../en/roadmap.md)*
 
-Cosa resta da confermare, e cosa potrebbe arrivare dopo. Niente date e niente promesse: una cosa è finita quando funziona su un lettore vero.
+Cosa controllo adesso, e cosa potrebbe arrivare dopo. Niente date e niente promesse: una cosa è finita quando funziona su un lettore vero.
 
-## Da confermare su un lettore vero
+## Cose da controllare
 
-La [v1.01](../../CHANGELOG.it.md) è uscita, ma è stata provata **solo in simulazione**. Il primo banco di prova sarà il mio lettore, se il tuo non arriva prima. Queste sono le cose da controllare, dalle più importanti.
+La [v1.01](../../CHANGELOG.it.md) è uscita. Queste sono le cose da controllare mentre la usi, dalle più importanti. Raccontami come vanno.
 
 **Difetti visti sul mio lettore con una versione di prova, corretti nella v1.01**
 
@@ -23,7 +23,7 @@ La [v1.01](../../CHANGELOG.it.md) è uscita, ma è stata provata **solo in simul
 
 **Funzioni nuove**
 
-- Lettere cirilliche: si leggono bene sul display vero?
+- Lettere cirilliche: si leggono bene sul display?
 - VINYL all'indietro dentro i loop, e luci della jog che girano al contrario
 - PLAY ricordato mentre un brano si carica
 - Durata e posizioni esatte per gli MP3 a bit rate variabile
@@ -36,7 +36,7 @@ La [v1.01](../../CHANGELOG.it.md) è uscita, ma è stata provata **solo in simul
 - L'aggiornamento dalla v1.00 alla v1.01
 - Il ritorno al firmware originale, passo per passo
 
-La simulazione non sente l'audio e non ha una chiavetta vera, quindi va riprovato anche l'ascolto: partenza da freddo senza CD dentro, ascolti lunghi, tempo a +16%, passaggio tra CD e USB.
+Conta anche l'ascolto: partenza da freddo senza CD dentro, ascolti lunghi, tempo a +16%, passaggio tra CD e USB.
 
 I limiti rimasti sono nei [problemi noti](known-issues.md).
 

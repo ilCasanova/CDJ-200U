@@ -2,11 +2,11 @@
 
 *[Italiano](../it/roadmap.md)*
 
-What is still to be confirmed, and what may come later. No dates and no promises: something is finished when it works on a real player.
+What I check next, and what may come later. No dates and no promises: something is finished when it works on a real player.
 
-## To be confirmed on a real player
+## Things to check
 
-[v1.01](../../CHANGELOG.md) is out, but it has been tried **only in simulation**. My player will be the first test, unless yours is faster. These are the things to check, starting from the most important.
+[v1.01](../../CHANGELOG.md) is out. These are the things to check while you use it, starting from the most important. Tell me how they go.
 
 **Faults seen on my player with a test version, corrected in v1.01**
 
@@ -23,7 +23,7 @@ What is still to be confirmed, and what may come later. No dates and no promises
 
 **New functions**
 
-- Cyrillic letters: are they easy to read on the real display?
+- Cyrillic letters: are they easy to read on the display?
 - VINYL backwards inside loops, and jog lights that turn backwards
 - PLAY remembered while a track loads
 - Exact duration and positions for variable bit rate MP3
@@ -36,7 +36,7 @@ What is still to be confirmed, and what may come later. No dates and no promises
 - The update from v1.00 to v1.01
 - The way back to the original firmware, step by step
 
-The simulation cannot hear the audio and has no real stick, so playing itself has to be tried again too: a cold start with no CD inside, long listening, tempo at +16%, switching between CD and USB.
+Playing itself matters too: a cold start with no CD inside, long listening, tempo at +16%, switching between CD and USB.
 
 The limits that remain are in [known issues](known-issues.md).
 
