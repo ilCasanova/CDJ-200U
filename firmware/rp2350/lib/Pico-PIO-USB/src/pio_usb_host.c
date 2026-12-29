@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "hardware/dma.h"
 #include "hardware/sync.h"
 #include "hardware/pio.h"
 #include "hardware/gpio.h"
@@ -37,6 +38,7 @@ static repeating_timer_t sof_rt;
 static volatile uint32_t sof_count = 0;
 static bool timer_active;
 
+static uint16_t seek_ms;                                  // position in the search cycle of the empty port
 static volatile bool cancel_timer_flag;
 static volatile bool start_timer_flag;
 static __unused uint32_t int_stat;
@@ -120,6 +122,34 @@ usb_device_t *pio_usb_host_init(const pio_usb_configuration_t *c) {
   start_timer(_alarm_pool);
 
   return &pio_usb_device[0];
+}
+
+// CDJ-200U: undo pio_usb_host_init() from the other core, with the core that ran it held in reset, so that it can be called again
+void pio_usb_host_teardown(void) {
+  pio_port_t *pp = PIO_USB_PIO_PORT(0);
+  root_port_t *root = PIO_USB_ROOT_PORT(0);
+  if (!root->initialized) return;
+  root->initialized = false;
+  timer_active = cancel_timer_flag = start_timer_flag = false;
+  if (_alarm_pool) alarm_pool_destroy(_alarm_pool);
+  _alarm_pool = NULL;
+  uint const sms[] = {pp->sm_tx, pp->sm_rx, pp->sm_eop};
+  PIO const pios[] = {pp->pio_usb_tx, pp->pio_usb_rx, pp->pio_usb_rx};
+  for (int i = 0; i < 3; i++) {
+    pio_sm_set_enabled(pios[i], sms[i], false);
+    pio_sm_unclaim(pios[i], sms[i]);
+  }
+  dma_channel_abort(pp->tx_ch);
+  dma_channel_unclaim(pp->tx_ch);
+  pio_clear_instruction_memory(pp->pio_usb_tx);
+  if (pp->pio_usb_rx != pp->pio_usb_tx) pio_clear_instruction_memory(pp->pio_usb_rx);
+  uint const pins[] = {root->pin_dp, root->pin_dm};
+  for (int i = 0; i < 2; i++) {                          // it may have stopped during a bus reset
+    gpio_set_outover(pins[i], GPIO_OVERRIDE_NORMAL);
+    gpio_set_oeover(pins[i], GPIO_OVERRIDE_NORMAL);
+  }
+  memset(pio_usb_ep_pool, 0, sizeof(pio_usb_ep_pool));
+  seek_ms = 0;
 }
 
 void pio_usb_host_stop(void) {
@@ -245,7 +275,6 @@ static void __not_in_flash_func(busy_wait_1_us)(void) {
 
 // CDJ-200U: the board (Waveshare RP2350-USB-A) has a 1.5k pull-up on the port (R13), so the line looks idle even with no
 // device: SE0 never comes and the line state says nothing. A device is there only if it answers (functions below).
-static uint16_t seek_ms;                                  // position in the search cycle of the empty port
 volatile uint32_t pio_usb_seek_cycles, pio_usb_seek_tries, pio_usb_seek_rx;  // diagnostics: resets, requests, replies of any kind
 volatile uint16_t pio_usb_seek_ack_ms;                    // time from the last reset to the acknowledge
 volatile uint8_t pio_usb_seek_pid;                        // last PID received

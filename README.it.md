@@ -7,7 +7,9 @@
 > [!WARNING]
 > **NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool.** Progetto sperimentale: apri un apparecchio collegato alla rete elettrica e ne sostituisci il firmware, interamente a tuo rischio. Leggi le [avvertenze](DISCLAIMER.it.md) prima di iniziare.
 >
-> **Suona da una copia della chiavetta.** La v1.00 è la versione che ho usato sul mio lettore, più una correzione per le scritture sulla chiavetta controllata solo in simulazione. Questi file esatti, quello della scheda e il disco di installazione, non sono ancora stati su un lettore vero. Vedi i [problemi noti](docs/it/known-issues.md).
+> **La v1.01 non è mai stata su un lettore vero: è stata provata solo in simulazione.** La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. È la versione che ho usato sul mio lettore, più una correzione per le scritture sulla chiavetta controllata solo in simulazione. Nemmeno i file esatti della v1.00 sono ancora stati su un lettore vero. Vedi i [problemi noti](docs/it/known-issues.md).
+>
+> **Suona da una copia della chiavetta.**
 
 ## Perché
 
@@ -30,6 +32,7 @@ La storia completa è [qui](docs/it/story.md).
 - Legge la tua chiavetta **rekordbox**: playlist, hot cue, memory cue, loop, beat grid, tonalità e BPM sul display originale
 - Mantiene **Tempo, Master Tempo, JET, ZIP e WAH**, sempre elaborati dal DSP del lettore (il suo processore audio)
 - **Vinyl mode**: scratch, frenata e reverse con la jog
+- **Titoli in cirillico**, non solo in caratteri latini: novità della v1.01, mai vista su un display vero
 - **Safe buffer**: togli la chiavetta per sbaglio e la musica continua mentre la rimetti
 - Aggiorna il lettore **da USB**: il CD serve solo la prima volta
 
@@ -44,13 +47,13 @@ Il lettore crede di leggere ancora un CD. Una scheda RP2350, cioè una piccola s
 ## Per iniziare
 
 1. **Procurati i pezzi**: una Waveshare RP2350-USB-A, un cavetto JST PH a 4 poli, un alimentatore USB da 5 V e un CD-R vuoto. Servono anche un masterizzatore, e un saldatore per tre fili sulla scheda. [Hardware](docs/it/hardware.md)
-2. **Scarica l'[ultima release](https://github.com/ilCasanova/CDJ-200U/releases) e crea i tuoi file**: apri il Patcher nel browser, trascinaci il firmware originale, salva la ISO per il CD e il file UF2 per la scheda.
+2. **Scarica l'[ultima release](https://github.com/ilCasanova/CDJ-200U/releases) e crea i tuoi file**: apri il Patcher nel browser, scegli la versione, trascinaci il firmware originale, salva la ISO per il CD e il file UF2 per la scheda.
 3. **Collega e installa**: [guida passo per passo](docs/it/install.md)
 4. **Suona**: [guida all'uso](docs/it/user-guide.md), anche in [PDF](docs/CDJ-200U_User_Guide_IT.pdf)
 
 | File della release | A cosa serve |
 |---|---|
-| `CDJ-200U_v1.00_Patcher.html` | Lo strumento: una pagina che funziona senza internet. Unisce la patch al firmware originale e crea i file da installare |
+| `CDJ-200U_Patcher.html` | Lo strumento: una sola pagina per tutte le versioni, che funziona anche senza internet. Unisce la patch al firmware originale e crea i file da installare. Contiene la v1.01 e la v1.00, e con la connessione trova da solo quelle successive |
 | `CDJ-200_original_1.40_restore.iso` | Il firmware originale Pioneer, non modificato: da dare al Patcher, e per tornare indietro |
 
 ## Compilarlo da soli

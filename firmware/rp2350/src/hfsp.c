@@ -1,4 +1,4 @@
-/* hfsp.c - HFS+ / HFSX in sola lettura (anche con journal): catalogo e extents overflow. Nomi in UTF-8 decomposto. */
+/* hfsp.c - HFS+ / HFSX in sola lettura (anche con journal): catalogo e extents overflow. Nomi in UTF-8 decomposto (cirillico composto). */
 #include "rofs.h"
 #include <string.h>
 
@@ -117,9 +117,16 @@ static int dir_next(ro_it_t *it, char *name, ro_node_t *n)
         int16_t type = (int16_t)ro_be16(d);
         if (type != 1 && type != 2) continue;
         if (nl == 0 || nl > 255 || 8u + 2u * nl > (uint32_t)kl + 2u) continue;
-        uint16_t u[255]; for (int i = 0; i < nl; i++) u[i] = ro_be16(r + 8 + 2 * i);
+        uint16_t u[255]; int un = 0;
+        for (int i = 0; i < nl; i++) {                                          /* Й Ё Ї Ў: base + segno (0306, 0308) -> una lettera, come nei percorsi di rekordbox */
+            static const uint16_t cy[8][3] = { { 0x418, 0x306, 0x419 }, { 0x438, 0x306, 0x439 }, { 0x415, 0x308, 0x401 }, { 0x435, 0x308, 0x451 },
+                                               { 0x406, 0x308, 0x407 }, { 0x456, 0x308, 0x457 }, { 0x423, 0x306, 0x40E }, { 0x443, 0x306, 0x45E } };
+            uint16_t c = ro_be16(r + 8 + 2 * i); int k = 8;
+            if (un && (c == 0x306 || c == 0x308)) for (k = 0; k < 8 && (u[un - 1] != cy[k][0] || c != cy[k][1]); k++) ;
+            if (k < 8) u[un - 1] = cy[k][2]; else u[un++] = c;
+        }
         if (u[0] < 0x20 || u[0] == '.') continue;                              /* nascosti: ".Trashes", dati privati */
-        ro_u16_to_u8(u, nl, 0, name, 256);                                      /* gia' host order: be16 letto */
+        ro_u16_to_u8(u, un, 0, name, 256);                                      /* gia' host order: be16 letto */
         memset(n, 0, sizeof *n);
         if (type == 1) { n->id = ro_be32(d + 8); n->isdir = 1; }
         else { n->id = ro_be32(d + 8); set_fork(n, d + 88); }

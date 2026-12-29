@@ -47,7 +47,7 @@ Il logo nasce dalla stessa idea: una J che si completa e diventa una U.
 
 ## A che punto siamo
 
-La v1.00 è la versione che ha girato sul mio lettore, più un'ultima correzione per ora controllata solo in simulazione. Non è perfetta. I [problemi noti](known-issues.md) sono tutti scritti.
+La v1.00 è la versione che ha girato sul mio lettore, più un'ultima correzione per ora controllata solo in simulazione. La v1.01 è arrivata subito dopo, con le correzioni e le funzioni che volevo ancora, e per adesso è stata provata solo in simulazione. Nessuna delle due è perfetta. I [problemi noti](known-issues.md) sono tutti scritti.
 
 Pubblico tutto, sorgenti compresi, perché ci sono tanti CDJ-200 fermi su uno scaffale che potrebbero ancora suonare. Se lo provi, raccontami com'è andata. Se lo migliori, ancora meglio. Ti chiedo solo di dire da dove è partito.
 

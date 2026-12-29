@@ -10,14 +10,26 @@ The order is: build your files, load the board, connect it to the player, instal
 > - **Never cut the power while firmware is being written.**
 > - **Use a copy of your USB stick.** See [known issues](known-issues.md#read-this-first-writing-to-the-stick).
 
+## Which version
+
+The Patcher has a menu with two versions. **Neither of these exact versions has been on a real player yet.**
+
+| | v1.01 | v1.00 |
+|---|---|---|
+| What it is | The latest: more functions and many corrections | The version I used on my player, plus one last fix for writing to the stick |
+| Tried on a real player | **Never.** Only in simulation. A test version with part of its changes ran on my player on 26 December | The version just before it, yes. The last fix only in simulation |
+| Known faults | [Known issues](known-issues.md) | [If you use v1.00](known-issues.md#if-you-use-v100) |
+
+You can change version later, over USB. Always load both parts, the board and the player, from the same version. Going from v1.01 back to v1.00 has been done only in simulation.
+
 ## What has been tested, and what has not
 
 | Step | Status |
 |---|---|
-| Building the files with the Patcher | Tested in a Chromium-based browser: the two files are identical, byte by byte, to the ones I prepared |
-| Installing from CD | Done successfully on a real player with a disc made from an earlier version. **The v1.00 disc itself has not been tried yet** |
-| Loading the RP2350 board | Tested with the version just before v1.00. The v1.00 file adds the [fix for the stick](known-issues.md#read-this-first-writing-to-the-stick) and has not been on a real player yet |
-| Updating over USB | Tested. Sometimes the player does not restart by itself, see [below](#if-something-goes-wrong) |
+| Building the files with the Patcher | Tested in a Chromium-based browser with both versions: the two files are identical, byte by byte, to the ones I prepared |
+| Installing from CD | Done successfully on a real player with a disc made from an earlier version. **The discs of v1.01 and v1.00 have not been tried yet** |
+| Loading the RP2350 board | Tested with many earlier versions, up to the one just before v1.00. **The v1.01 file has never been on a real player.** The v1.00 file adds the [fix for the stick](known-issues.md#read-this-first-writing-to-the-stick) and has not been on one yet either |
+| Updating over USB | Tested with earlier versions. Sometimes the player did not restart by itself, see [below](#if-something-goes-wrong). The update from v1.00 to v1.01 has been done only in simulation |
 | Version A wiring (external power) | Tested |
 | Version B wiring (power from inside) | **Never tested**, derived from the schematic |
 | Going back to the original firmware | **Not tested step by step** |
@@ -39,7 +51,7 @@ From the release, download:
 
 | File | For |
 |---|---|
-| `CDJ-200U_v1.00_Patcher.html` | Building the files to install |
+| `CDJ-200U_Patcher.html` | Building the files to install, for any version |
 | `CDJ-200_original_1.40_restore.iso` | Pioneer's original firmware 1.40, to give to the Patcher. Keep it: you also need it to go back |
 
 If you already have your own `CDJ_200.HEX` 1.40 from Pioneer, that works too.
@@ -48,19 +60,21 @@ If you already have your own `CDJ_200.HEX` 1.40 from Pioneer, that works too.
 
 The release has no ready-made files to install. It has the patch, inside a tool that joins it with the original firmware on your computer. It needs no internet, and the file is not sent anywhere.
 
-1. Double-click `CDJ-200U_v1.00_Patcher.html`: it opens in your browser. The page is in English, Italian, Portuguese and Russian. The latest version is already selected in the menu.
+1. Double-click `CDJ-200U_Patcher.html`: it opens in your browser. The page is in English, Italian, Portuguese and Russian. v1.01 is already selected in the menu: choose v1.00 there if you prefer it.
 2. Drop `CDJ-200_original_1.40_restore.iso` on the box. There is nothing to extract.
 3. Read the disclaimer and accept it.
 4. Save the two files:
 
 | Created file | For |
 |---|---|
-| `CDJ-200U_v1.00_CD-update.iso` | The CD |
-| `CDJ-200U_v1.00_RP2350.uf2` | The board. It also contains the player's firmware, for later updates |
+| `CDJ-200U_v1.01_CD-update.iso` | The CD |
+| `CDJ-200U_v1.01_RP2350.uf2` | The board. It also contains the player's firmware, for later updates |
+
+If you choose v1.00, the names say `v1.00`.
 
 The tool checks both the file you give it and the files it creates. If a single byte is different it tells you what is wrong and does not let you save anything.
 
-Always use two files created by the **same release**.
+Always use two files of the **same version**.
 
 ## 1. Load the board
 
@@ -107,11 +121,11 @@ The light on the board is off in CD mode and blue in USB mode when the stick is 
 
 ![Update over USB](../img/steps-update-usb-en.svg)
 
-No CD needed. Two parts have to be updated, always together: the board and the player.
+No CD needed. Two parts have to be updated, always together: the board and the player. This is also how you go from v1.00 to v1.01.
 
 **The board**
 
-1. Create the new `.uf2` with the Patcher of the new release. Put the player in CD mode, then load it with BOOTSEL as in step 1. If the board is powered from inside the player (version B), read the warning about USB-C in [hardware](hardware.md) first. Then connect the board to its power supply again: it must be on for the next part.
+1. Open the Patcher you already have, with a connection: the new version appears in its menu. Create the new `.uf2`. The Patcher of v1.00, `CDJ-200U_v1.00_Patcher.html`, cannot do this: download the new one once. Put the player in CD mode, then load it with BOOTSEL as in step 1. If the board is powered from inside the player (version B), read the warning about USB-C in [hardware](hardware.md) first. Then connect the board to its power supply again: it must be on for the next part.
 
 **The player**
 
@@ -119,8 +133,8 @@ No CD needed. Two parts have to be updated, always together: the board and the p
 2. Turn the player off and go straight to the next step. The update must start from power-on, before the player has played anything.
 3. Hold **TEXT MODE + JET** *before* you turn it on, and keep holding for at least 2 seconds.
 4. The display shows `PLAY=START`. Press **PLAY/PAUSE** within 30 seconds. Any other button cancels (`CANCELLED`).
-5. The display shows `UPDATING`. **Do not cut the power, and do not remove the stick.** It usually takes about a minute; erasing alone can take up to two.
-6. The player and the board restart. If the display stays dark, do not switch off yet: read [this](#if-something-goes-wrong).
+5. The display shows `UPDATING`. **Do not cut the power, and do not remove the stick.** From v1.01, if the stick is pulled out while the update is being read from it, the board starts again from its own copy, but this has been checked only in simulation. It usually takes about a minute; erasing alone can take up to two.
+6. The player and the board restart. In earlier versions the player did not always do it by itself; v1.01 corrects this in simulation. If the display stays dark, do not switch off yet: read [this](#if-something-goes-wrong).
 
 > [!IMPORTANT]
 > The buttons are different on purpose. **TEXT MODE + JET** is the update over USB. **TEXT MODE + WAH** is Pioneer's own update from CD.
@@ -176,4 +190,4 @@ The update writes one half of the player's program memory. The factory firmware 
 
 **Holding TEXT MODE does nothing**: the board and the player are not talking. Unplug from the mains, open the player and check that pin 1 goes to GP1, pin 2 to GP0 and pin 4 to GND.
 
-**Still stuck?** Open an issue: say which step, what the display shows, and which files you used.
+**Still stuck?** Open an issue: say which step, which version, what the display shows, and which files you used.

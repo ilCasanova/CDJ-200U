@@ -2,29 +2,43 @@
 
 *[Italiano](../it/roadmap.md)*
 
-What is being worked on, and what may come later. No dates and no promises: something is finished when it works on a real player.
+What is still to be confirmed, and what may come later. No dates and no promises: something is finished when it works on a real player.
 
-## v1.01, in progress
+## To be confirmed on a real player
 
-**Being worked on now**
+[v1.01](../../CHANGELOG.md) is out, but it has been tried **only in simulation**. My player will be the first test, unless yours is faster. These are the things to check, starting from the most important.
 
-- **Loading with AUTO CUE on**: no more stuck or wrong tracks. PLAY pressed during loading is remembered.
-- **CUE pressed many times in a row** on a hot cue: no silences, and an exact return to the track. A few extreme cases are still open.
-- **Freeze after a long SEARCH.**
-- **Cyrillic characters** in titles, artists and folders. It is ready in simulation; the letters have never been seen on the real display.
+**Faults seen on my player with a test version, corrected in v1.01**
 
-**Already written, to be confirmed on the player**
+- Loading with AUTO CUE on: the right track, always, and never stuck
+- CUE pressed many times in a row on a hot cue: no silences, and an exact return to the track
+- No freeze after a long SEARCH, with the buttons or with the jog wheel
 
-- The board notices if its USB part stops responding when a stick is pulled out, and recovers.
-- The player restarts by itself after an update, even if it has played before.
-- VINYL backwards inside loops, and jog lights that turn backwards.
-- CUE held for a long time, very short presses, PLAY right after CUE.
-- Exact duration and positions for variable bit rate MP3.
-- A MIDI mode reserved for the computer: only in CD mode, with the player no longer responding to its own buttons.
-- A screen with the versions of the board and the player.
-- More reserve sooner, with the track waiting on the cue.
+**Faults seen earlier, corrected in v1.01**
 
-These changes have been checked in simulation. Some have already run on my player, where they showed the three faults at the top of this list.
+- The board recovers if the stick is pulled out while it is being read
+- The player restarts by itself after an update, even if it has played before
+- No short silence while CUE is held on a hot cue
+- Writing to the stick. This fix is in v1.00 too
+
+**New functions**
+
+- Cyrillic letters: are they easy to read on the real display?
+- VINYL backwards inside loops, and jog lights that turn backwards
+- PLAY remembered while a track loads
+- Exact duration and positions for variable bit rate MP3
+- MIDI mode with a real computer
+- The versions screen
+
+**Installing**
+
+- The disc for the first install, made with the files of a release
+- The update from v1.00 to v1.01
+- The way back to the original firmware, step by step
+
+The simulation cannot hear the audio and has no real stick, so playing itself has to be tried again too: a cold start with no CD inside, long listening, tempo at +16%, switching between CD and USB.
+
+The limits that remain are in [known issues](known-issues.md).
 
 ## Later, ideas
 
@@ -39,6 +53,6 @@ None of these has been started, unless it says so.
 
 ## How you can help
 
-- Try it, and [tell me how it went](https://github.com/ilCasanova/CDJ-200U/issues), even if everything worked.
-- Test what I have not: MIDI, exFAT, NTFS, HFS+, 48 and 88.2 kHz files.
+- Try it, and [tell me how it went](https://github.com/ilCasanova/CDJ-200U/issues), even if everything worked. Say which version you used.
+- Test what I have not: everything in the list above, MIDI, exFAT, NTFS, HFS+, 48 and 88.2 kHz files.
 - Share your own case or mounting solution.

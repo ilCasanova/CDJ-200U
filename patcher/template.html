@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>CDJ-200U Patcher v__VERSION__</title>
+<title>CDJ-200U Patcher</title>
 <style>
 :root{--bg:#0b0e14;--s1:#12161e;--s2:#191e28;--s3:#222936;--line:#2f3848;--tx:#e6eaf2;--tx2:#a9b3c4;--pri:#8ab4ff;--pri2:#1f6bff;--onpri:#04142f;--ok:#7ddc9a;--okbg:#12301f;--err:#ffb4ab;--errbg:#3a1614;--warn:#ffcf70;--warnbg:#33260b}
 *{box-sizing:border-box}
@@ -33,7 +33,7 @@ code{font:14px/1.4 "Roboto Mono",Consolas,Menlo,monospace;background:var(--s3);b
 .pick label{font-weight:500}
 .pick select{appearance:none;font:500 16px/1.2 inherit;font-family:inherit;color:var(--tx);background:var(--s3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a8c7fa'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:1px solid #3d4a61;border-radius:12px;padding:11px 44px 11px 16px;min-height:44px;max-width:100%;cursor:pointer}
 .pick select:hover{border-color:var(--pri)}
-.pick p{flex-basis:100%;margin:0;font-size:14px}
+.pick p,#net{flex-basis:100%;margin:0;font-size:14px}
 #drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:20px 0 0;padding:40px 20px;border:2px dashed #3d4a61;border-radius:20px;background:var(--s2);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 #drop:hover,#drop.over,#file:focus-visible+#drop{border-color:var(--pri);background:#16233d;box-shadow:0 0 0 4px rgba(31,107,255,.18),0 0 40px rgba(31,107,255,.25)}
 #drop svg{width:52px;height:52px;fill:var(--pri)}
@@ -69,6 +69,7 @@ summary{list-style:none;cursor:pointer;padding:17px 22px;font-weight:500;font-si
 summary::-webkit-details-marker{display:none}
 summary:hover{background:var(--s2)}
 summary:after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border:solid var(--tx2);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+#sim{border:1px solid #6b5a24;background:#241f10;border-radius:16px;padding:4px 18px;margin:14px 0}#sim[hidden]{display:none}#sim p{margin:10px 0;font-size:15px}
 details[open] summary:after{transform:rotate(225deg) translate(-3px,-3px)}
 details .in{padding:2px 22px 18px;color:var(--tx2)}
 details .in p{margin:8px 0}.in b{color:var(--tx)}
@@ -82,7 +83,7 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 </head>
 <body>
 <div class="wrap">
-<header>__LOGO__<span class="ver">Patcher v__VERSION__</span>
+<header>__LOGO__<span class="ver">Patcher</span>
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en" title="English" aria-label="English">EN</button><button type="button" data-l="it" lang="it" title="Italiano" aria-label="Italiano">IT</button><button type="button" data-l="pt" lang="pt" title="Português" aria-label="Português">PT</button><button type="button" data-l="ru" lang="ru" title="Русский" aria-label="Русский">RU</button></div></header>
 
 <main>
@@ -91,15 +92,17 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <p class="lead it">Dai a questa pagina il firmware originale Pioneer 1.40 del CDJ-200. Lei aggiunge la patch CDJ-200U e ti consegna i due file da installare.</p>
 <p class="lead pt">Dê a esta página o firmware original Pioneer 1.40 do CDJ-200. Ela adiciona o patch CDJ-200U e entrega os dois arquivos para instalar.</p>
 <p class="lead ru">Передайте этой странице оригинальную прошивку Pioneer 1.40 для CDJ-200. Она добавит патч CDJ-200U и выдаст два файла для установки.</p>
-<p class="note en">It works offline, nothing leaves your computer, and every file is checked byte by byte. Only for the Pioneer CDJ-200.</p>
-<p class="note it">Funziona senza internet, niente esce dal tuo computer e ogni file è controllato byte per byte. Solo per il Pioneer CDJ-200.</p>
-<p class="note pt">Funciona sem internet, nada sai do seu computador e cada arquivo é conferido byte a byte. Somente para o Pioneer CDJ-200.</p>
-<p class="note ru">Работает без интернета, ничего не покидает ваш компьютер, и каждый файл проверяется побайтно. Только для Pioneer CDJ-200.</p>
+<p class="note en">It works offline. With a connection it also finds the new versions on GitHub, so this same page is good for the next updates too. Your file stays on your computer, and the result is checked byte by byte. Only for the Pioneer CDJ-200.</p>
+<p class="note it">Funziona senza internet. Se la connessione c'è, trova anche le versioni nuove su GitHub: questa stessa pagina va bene anche per i prossimi aggiornamenti. Il tuo file resta sul tuo computer e il risultato è controllato byte per byte. Solo per il Pioneer CDJ-200.</p>
+<p class="note pt">Funciona sem internet. Com conexão, também encontra as novas versões no GitHub: esta mesma página serve para as próximas atualizações. O seu arquivo fica no seu computador, e o resultado é conferido byte a byte. Somente para o Pioneer CDJ-200.</p>
+<p class="note ru">Работает без интернета. При наличии соединения также находит новые версии на GitHub, поэтому эта же страница подойдёт и для следующих обновлений. Ваш файл остаётся на вашем компьютере, а результат проверяется побайтно. Только для Pioneer CDJ-200.</p>
 
 <div class="card" id="c1">
 <h2><span class="n">1</span><span class="en">Choose the version and the original firmware</span><span class="it">Scegli la versione e il firmware originale</span><span class="pt">Escolha a versão e o firmware original</span><span class="ru">Выберите версию и оригинальную прошивку</span></h2>
 <div class="pick"><label for="ver"><span class="en">Patch version</span><span class="it">Versione Patch</span><span class="pt">Versão do patch</span><span class="ru">Версия патча</span></label><select id="ver"></select>
-<p class="en">The latest one is already selected. If you change it, the page builds the files again.</p><p class="it">È già scelta la più recente. Se la cambi, la pagina ricrea i file.</p><p class="pt">A mais recente já está selecionada. Se você mudar, a página cria os arquivos de novo.</p><p class="ru">Уже выбрана последняя. Если выбрать другую, страница создаст файлы заново.</p></div>
+<p class="en">The latest one is already selected. If you change it, the page builds the files again.</p><p class="it">È già scelta la più recente. Se la cambi, la pagina ricrea i file.</p><p class="pt">A mais recente já está selecionada. Se você mudar, a página cria os arquivos de novo.</p><p class="ru">Уже выбрана последняя. Если выбрать другую, страница создаст файлы заново.</p>
+<div id="net" aria-live="polite"></div></div>
+<div id="sim" hidden><p class="en"><b>This version has been tested only in simulation, not yet on a real player.</b> The menu also has the other versions. The release notes say what each one has been tested on.</p><p class="it"><b>Questa versione è stata provata solo in simulazione, non ancora su un lettore vero.</b> Nel menu ci sono anche le altre versioni. Le note della release dicono dove è stata provata ognuna.</p><p class="pt"><b>Esta versão foi testada apenas em simulação, ainda não em um aparelho real.</b> O menu também tem as outras versões. As notas da release dizem onde cada uma foi testada.</p><p class="ru"><b>Эта версия проверена только в симуляции, но ещё не на настоящем плеере.</b> В меню есть и другие версии. В примечаниях к релизу указано, где проверялась каждая из них.</p></div>
 <p class="en">For the original firmware either file works, no need to extract anything:<br><code>CDJ-200_original_1.40_restore.iso</code> from the same release page as this tool, or your own <code>CDJ_200.HEX</code> version 1.40.</p>
 <p class="it">Per il firmware originale va bene uno di questi due file, senza estrarre niente:<br><code>CDJ-200_original_1.40_restore.iso</code>, dalla stessa pagina della release di questo strumento, oppure il tuo <code>CDJ_200.HEX</code> versione 1.40.</p>
 <p class="pt">Para o firmware original, qualquer um destes dois arquivos serve, sem extrair nada:<br><code>CDJ-200_original_1.40_restore.iso</code>, da mesma página da release desta ferramenta, ou o seu próprio <code>CDJ_200.HEX</code> versão 1.40.</p>
@@ -124,7 +127,7 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <li><b>There is dangerous mains voltage inside the player.</b> Unplug it before you open it: turning it off is not enough. If you have no experience with this, ask a qualified technician.</li>
 <li><b>Writing firmware always carries a risk</b>, even if you follow every step. Never cut the power while it is writing.</li>
 <li><b>Opening or modifying the player can void its warranty</b> and affect its compliance with safety rules.</li>
-<li><b>These exact files have not been on a real player yet.</b> Use a copy of your USB stick and keep a backup.</li>
+<li><b>The files you get may never have been on a real player.</b> The release notes say how each version has been tested. Use a copy of your USB stick and keep a backup.</li>
 </ul>
 <p>You alone decide to use this project, and you do so entirely at your own risk. These limits apply to the fullest extent allowed by law. If you do not agree, do not use these tools. Full text: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
 <div class="it"><p class="shout">NON MI ASSUMO ALCUNA RESPONSABILITÀ per danni causati al CDJ, a persone o cose per l'utilizzo di questi tool, del firmware, dei file che creano, degli schemi di collegamento, dei modelli 3D o delle istruzioni.</p>
@@ -134,7 +137,7 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <li><b>Dentro il lettore c'è la tensione di rete, pericolosa.</b> Stacca la spina prima di aprirlo: spegnerlo non basta. Se non hai esperienza, rivolgiti a un tecnico qualificato.</li>
 <li><b>Scrivere un firmware comporta sempre un rischio</b>, anche seguendo ogni passo. Non togliere mai corrente durante la scrittura.</li>
 <li><b>Aprire o modificare il lettore può far decadere la garanzia</b> e incidere sulla conformità alle norme di sicurezza.</li>
-<li><b>Questi file esatti non sono ancora stati su un lettore vero.</b> Usa una copia della chiavetta e tieni un backup.</li>
+<li><b>I file che ottieni possono non essere mai stati su un lettore vero.</b> Le note della release dicono come è stata provata ogni versione. Usa una copia della chiavetta e tieni un backup.</li>
 </ul>
 <p>Sei tu l'unico a decidere di usare questo progetto, e lo fai interamente a tuo rischio. Questi limiti valgono nella misura massima consentita dalla legge. Se non sei d'accordo, non usare questi tool. Testo completo: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.it.md">AVVERTENZE</a>.</p></div>
 <div class="pt"><p class="shout">NÃO ASSUMO NENHUMA RESPONSABILIDADE por danos causados ao CDJ, a pessoas ou a bens pelo uso destas ferramentas, do firmware, dos arquivos que elas criam, dos esquemas de ligação, dos modelos 3D ou das instruções.</p>
@@ -144,7 +147,7 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <li><b>Dentro do aparelho há tensão da rede elétrica, que é perigosa.</b> Tire o aparelho da tomada antes de abri-lo: desligar não basta. Se você não tem experiência, procure um técnico qualificado.</li>
 <li><b>Gravar um firmware sempre envolve risco</b>, mesmo seguindo todos os passos. Nunca corte a energia durante a gravação.</li>
 <li><b>Abrir ou modificar o aparelho pode anular a garantia</b> e afetar a conformidade com as normas de segurança.</li>
-<li><b>Estes arquivos exatos ainda não foram testados em um aparelho real.</b> Use uma cópia do seu pendrive e mantenha um backup.</li>
+<li><b>Os arquivos que você recebe podem nunca ter sido testados em um aparelho real.</b> As notas da release dizem como cada versão foi testada. Use uma cópia do seu pendrive e mantenha um backup.</li>
 </ul>
 <p>Só você decide usar este projeto, e o faz inteiramente por sua conta e risco. Estes limites valem na máxima extensão permitida pela lei. Se você não concorda, não use estas ferramentas. Texto completo, em inglês: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
 <div class="ru"><p class="shout">Я НЕ НЕСУ НИКАКОЙ ОТВЕТСТВЕННОСТИ за ущерб, причинённый CDJ, людям или имуществу в результате использования этих инструментов, прошивки, создаваемых ими файлов, схем подключения, 3D-моделей или инструкций.</p>
@@ -154,7 +157,7 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <li><b>Внутри плеера есть опасное сетевое напряжение.</b> Перед вскрытием выньте вилку из розетки: просто выключить плеер недостаточно. Если у вас нет опыта, обратитесь к квалифицированному специалисту.</li>
 <li><b>Запись прошивки всегда связана с риском</b>, даже если выполнять каждый шаг. Никогда не отключайте питание во время записи.</li>
 <li><b>Вскрытие или переделка плеера может лишить вас гарантии</b> и повлиять на соответствие нормам безопасности.</li>
-<li><b>Именно эти файлы ещё не проверялись на настоящем плеере.</b> Используйте копию своей флешки и храните резервную копию.</li>
+<li><b>Полученные файлы могли никогда не проверяться на настоящем плеере.</b> В примечаниях к релизу указано, как проверялась каждая версия. Используйте копию своей флешки и храните резервную копию.</li>
 </ul>
 <p>Решение использовать этот проект принимаете только вы, и делаете это полностью на свой риск. Эти ограничения действуют в максимальной степени, допустимой законом. Если вы не согласны, не используйте эти инструменты. Полный текст на английском: <a href="https://github.com/ilCasanova/CDJ-200U/blob/main/DISCLAIMER.md">DISCLAIMER</a>.</p></div>
 </div>
@@ -227,10 +230,10 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <p class="ru">Запишите <code>CDJ-200_original_1.40_restore.iso</code> как есть, <b>не</b> пропуская его через эту страницу, и установите так же, с помощью TEXT MODE + WAH. Затем отсоедините кабель от CN106. Сохраните этот файл. На настоящем плеере эта процедура ещё не проверялась шаг за шагом.</p></div></details>
 
 <details><summary><span class="en">What does this page do, exactly?</span><span class="it">Cosa fa, di preciso, questa pagina?</span><span class="pt">O que esta página faz, exatamente?</span><span class="ru">Что именно делает эта страница?</span></summary><div class="in">
-<p class="en">It reads the original firmware, checks that it is version 1.40, replaces and adds only the bytes of the CDJ-200U patch, and writes the result into the disc image and into the board's file. Then it compares the SHA-256 of both with the expected one: if a single byte differs, it gives you nothing. Everything happens in your browser, and the file is not sent anywhere.</p>
-<p class="it">Legge il firmware originale, controlla che sia la versione 1.40, sostituisce e aggiunge solo i byte della patch CDJ-200U, e scrive il risultato nell'immagine disco e nel file della scheda. Poi confronta lo SHA-256 dei due file con quello atteso: se cambia anche un solo byte, non ti dà niente. Tutto avviene nel tuo browser, e il file non viene inviato da nessuna parte.</p>
-<p class="pt">Ela lê o firmware original, verifica se é a versão 1.40, substitui e adiciona somente os bytes do patch CDJ-200U e grava o resultado na imagem de disco e no arquivo da placa. Depois compara o SHA-256 dos dois com o esperado: se um único byte for diferente, ela não entrega nada. Tudo acontece no seu navegador, e o arquivo não é enviado para lugar nenhum.</p>
-<p class="ru">Она читает оригинальную прошивку, проверяет, что это версия 1.40, заменяет и добавляет только байты патча CDJ-200U и записывает результат в образ диска и в файл для платы. Затем она сравнивает SHA-256 обоих файлов с ожидаемыми: если отличается хотя бы один байт, вы ничего не получите. Всё происходит в вашем браузере, файл никуда не отправляется.</p></div></details>
+<p class="en">It reads the original firmware, checks that it is version 1.40, replaces and adds only the bytes of the CDJ-200U patch, and writes the result into the disc image and into the board's file. Then it compares the SHA-256 of both with the expected one: if a single byte differs, it gives you nothing. Everything happens in your browser, and the file is not sent anywhere. The page only reads the list of versions, and the version you choose, from the project on GitHub.</p>
+<p class="it">Legge il firmware originale, controlla che sia la versione 1.40, sostituisce e aggiunge solo i byte della patch CDJ-200U, e scrive il risultato nell'immagine disco e nel file della scheda. Poi confronta lo SHA-256 dei due file con quello atteso: se cambia anche un solo byte, non ti dà niente. Tutto avviene nel tuo browser, e il file non viene inviato da nessuna parte. Dal progetto su GitHub la pagina legge soltanto l'elenco delle versioni e quella che scegli.</p>
+<p class="pt">Ela lê o firmware original, verifica se é a versão 1.40, substitui e adiciona somente os bytes do patch CDJ-200U e grava o resultado na imagem de disco e no arquivo da placa. Depois compara o SHA-256 dos dois com o esperado: se um único byte for diferente, ela não entrega nada. Tudo acontece no seu navegador, e o arquivo não é enviado para lugar nenhum. Do projeto no GitHub, a página lê somente a lista de versões e a versão que você escolher.</p>
+<p class="ru">Она читает оригинальную прошивку, проверяет, что это версия 1.40, заменяет и добавляет только байты патча CDJ-200U и записывает результат в образ диска и в файл для платы. Затем она сравнивает SHA-256 обоих файлов с ожидаемыми: если отличается хотя бы один байт, вы ничего не получите. Всё происходит в вашем браузере, файл никуда не отправляется. Из проекта на GitHub страница читает только список версий и выбранную версию.</p></div></details>
 
 <details><summary><span class="en">Can I use it for another CDJ?</span><span class="it">Posso usarla per un altro CDJ?</span><span class="pt">Posso usar em outro CDJ?</span><span class="ru">Можно ли использовать это для другого CDJ?</span></summary><div class="in">
 <p class="en">No. These files are only for the CDJ-200. The page refuses the firmware of other models.</p><p class="it">No. Questi file sono solo per il CDJ-200. La pagina rifiuta il firmware degli altri modelli.</p>
@@ -251,7 +254,9 @@ footer{margin-top:44px;color:#8c97a9;font-size:14px}
 <script>
 'use strict';
 const ALL = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);   /* one entry per version, latest first */
-let D = ALL[0];
+/* the versions published after this page: index.json lists them, each has its own file. FORMAT changes only if this page can no longer read them */
+const ONLINE = 'https://raw.githubusercontent.com/ilCasanova/CDJ-200U/main/patcher/versions/', FORMAT = 1, ORIG = ALL[0].origSha;
+let D = ALL[0], touched = false;
 const un64 = s => { const b = atob(s), r = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; };
 const latin = (b, from, n) => { let s = ''; for (let i = from; i < from + n && i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
 const le32 = (b, p) => (b[p] | b[p + 1] << 8 | b[p + 2] << 16 | b[p + 3] << 24) >>> 0;
@@ -291,9 +296,15 @@ const M = {
   version: [['It is a CDJ-200 firmware, but not the original 1.40', 'It is another version, or it was modified. Use CDJ-200_original_1.40_restore.iso, from the release.'], ['È un firmware del CDJ-200, ma non la 1.40 originale', 'È un\'altra versione, oppure è stato modificato. Usa CDJ-200_original_1.40_restore.iso, dalla release.'], ['É um firmware do CDJ-200, mas não o 1.40 original', 'É outra versão ou foi modificado. Use CDJ-200_original_1.40_restore.iso, da release.'], ['Это прошивка CDJ-200, но не оригинальная 1.40', 'Это другая версия, или файл был изменён. Используйте CDJ-200_original_1.40_restore.iso из релиза.']],
   build: [['The files could not be built correctly', 'The final check failed, so nothing can be saved. This page may be damaged: download it again.'], ['I file non sono stati creati correttamente', 'Il controllo finale non è riuscito, quindi non c\'è niente da salvare. Questa pagina può essere rovinata: scaricala di nuovo.'], ['Não foi possível criar os arquivos corretamente', 'A verificação final falhou, então não há nada para salvar. Esta página pode estar corrompida: baixe de novo.'], ['Не удалось правильно создать файлы', 'Итоговая проверка не пройдена, поэтому сохранять нечего. Возможно, эта страница повреждена: скачайте её заново.']],
   ok: [['Original firmware 1.40 recognised', 'Your two files are ready and match the expected ones byte by byte.'], ['Firmware originale 1.40 riconosciuto', 'I due file sono pronti e identici a quelli attesi, byte per byte.'], ['Firmware original 1.40 reconhecido', 'Os dois arquivos estão prontos e são idênticos aos esperados, byte a byte.'], ['Оригинальная прошивка 1.40 распознана', 'Оба файла готовы и побайтно совпадают с ожидаемыми.']],
+  net: [['This version could not be downloaded', 'Check the connection and choose it again, or use another version of the menu.'], ['Non riesco a scaricare questa versione', 'Controlla la connessione e sceglila di nuovo, oppure usa un\'altra versione del menu.'], ['Não foi possível baixar esta versão', 'Verifique a conexão e escolha-a de novo, ou use outra versão do menu.'], ['Не удалось скачать эту версию', 'Проверьте соединение и выберите её снова или возьмите другую версию из меню.']],
+  newer: [['This version needs a newer Patcher', 'Download the Patcher again from the release page.'], ['Questa versione vuole un Patcher più recente', 'Scarica di nuovo il Patcher dalla pagina della release.'], ['Esta versão precisa de um Patcher mais recente', 'Baixe o Patcher de novo na página da release.'], ['Для этой версии нужен более новый Patcher', 'Скачайте Patcher ещё раз со страницы релиза.']],
+  load: [['Downloading the version…', ''], ['Scarico la versione…', ''], ['Baixando a versão…', ''], ['Скачиваю версию…', '']],
   work: [['Checking the file…', ''], ['Controllo il file…', ''], ['Verificando o arquivo…', ''], ['Проверяю файл…', '']]
 };
 const LATEST = ['latest', 'la più recente', 'a mais recente', 'последняя'];
+const NET = {look: ['Looking for new versions…', 'Cerco versioni nuove…', 'Procurando novas versões…', 'Ищу новые версии…'],
+  ok: ['✓ The list is up to date.', '✓ L\'elenco è aggiornato.', '✓ A lista está atualizada.', '✓ Список актуален.'],
+  off: ['No connection to GitHub: these are the versions inside the page.', 'Nessun collegamento con GitHub: queste sono le versioni contenute nella pagina.', 'Sem conexão com o GitHub: estas são as versões contidas na página.', 'Нет связи с GitHub: показаны версии, которые есть в самой странице.']};
 const HINT = [['They are ready when steps 1 and 2 are done.', 'Sono pronti quando i passi 1 e 2 sono fatti.', 'Eles ficam prontos quando os passos 1 e 2 estiverem concluídos.', 'Они будут готовы, когда выполнены шаги 1 и 2.'],
   ['Save both: they always go together.', 'Salvali tutti e due: vanno sempre insieme.', 'Salve os dois: eles sempre andam juntos.', 'Сохраните оба: они всегда используются вместе.']];
 const fail = c => { const e = new Error(c); e.code = c; throw e; };
@@ -370,26 +381,50 @@ function refresh() {
   $('c1').classList.toggle('done', !!files); $('c2').classList.toggle('done', $('agree').checked);
   LANGS.forEach((l, k) => $('hint-' + l).textContent = HINT[ok ? 1 : 0][k]);
 }
-async function take(f) {
-  if (!f) return;
-  src = f; files = null; $('c3').classList.remove('done'); refresh(); show('work', 'warn', f.name); await new Promise(r => setTimeout(r, 40));
-  try { if (f.size > 64 << 20) fail('big'); const b = new Uint8Array(await f.arrayBuffer()); if (f !== src) return; files = build(b); show('ok', 'good', f.name); }
-  catch (e) { if (f !== src) return; show(M[e.code] ? e.code : 'type', 'bad', f.name); }
+const get = async f => { const r = await fetch(ONLINE + f, {cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(60000)}); if (!r.ok) fail('net'); return new Uint8Array(await r.arrayBuffer()); };
+const parse = b => JSON.parse(new TextDecoder().decode(b));
+async function load(v) {   /* a version that is not in the page */
+  let b, d; try { b = await get(v.file); } catch (e) { fail('net'); }
+  if (sha256(b) !== v.sha) fail('net');
+  d = parse(b); if (d.format !== FORMAT || d.origSha !== ORIG) fail('newer');
+  if (d.version !== v.version || [d.newLen, d.iso.size, d.uf2.size].some(n => !(n > 0 && n < 64 << 20)) || ['iso', 'uf2'].some(k => d[k].name !== fileName(v, k))) fail('build');
+  Object.assign(v, d, {sim: v.sim});
+}
+let job = 0;   /* only the last request counts */
+async function run() {
+  const id = ++job, f = src, name = f ? f.name : ''; files = null; $('c3').classList.remove('done'); refresh(); $('status').replaceChildren();
+  try {
+    if (!D.diff) { show('load', 'warn', 'v' + D.version); await load(D); if (id !== job) return; labels(); $('status').replaceChildren(); }
+    if (!f) return;
+    show('work', 'warn', name); await new Promise(r => setTimeout(r, 40));
+    if (f.size > 64 << 20) fail('big'); const b = new Uint8Array(await f.arrayBuffer()); if (id !== job) return; files = build(b); show('ok', 'good', name);
+  } catch (e) { if (id !== job) return; show(M[e.code] ? e.code : 'type', 'bad', D.diff ? name : 'v' + D.version); }
   refresh();
 }
+function take(f) { if (f) { src = f; return run(); } }
 function save(k) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([files[k]], {type: 'application/octet-stream'})); a.download = D[k].name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   save[k] = 1; if (save.iso && save.uf2) $('c3').classList.add('done');
 }
-function pick(i) {
-  D = ALL[i]; files = null; save.iso = save.uf2 = 0; $('c3').classList.remove('done');
-  for (const k of ['iso', 'uf2']) { $(k + '-name').textContent = D[k].name; $(k + '-sha').textContent = 'SHA-256 ' + D[k].sha; }
-  refresh(); if (src) return take(src);
+const fileName = (v, k) => 'CDJ-200U_v' + v.version + (k === 'iso' ? '_CD-update.iso' : '_RP2350.uf2');
+function labels() { $('sim').hidden = !D.sim; for (const k of ['iso', 'uf2']) { $(k + '-name').textContent = fileName(D, k); $(k + '-sha').textContent = D[k] ? 'SHA-256 ' + D[k].sha : ''; } }
+function pick(i) { D = ALL[i]; save.iso = save.uf2 = 0; labels(); return run(); }
+function menu() { const l = LANGS.indexOf(document.documentElement.lang); $('ver').replaceChildren(...ALL.map((v, i) => new Option('v' + v.version + (i ? '' : ' (' + LATEST[l] + ')'), i))); $('ver').value = ALL.indexOf(D); }
+function net(s) { $('net').replaceChildren(...LANGS.map((l, k) => { const p = document.createElement('p'); p.className = l; p.textContent = NET[s][k]; return p; })); }
+const newest = (a, b) => { const x = a.version.split('.'), y = b.version.split('.'); return y[0] - x[0] || y[1] - x[1]; };
+async function look() {   /* adds the versions published after this page */
+  net('look');
+  try {
+    const list = parse(await get('index.json')).versions.filter(e => /^\d+\.\d\d$/.test(e.version) && /^[\w.-]+\.json$/.test(e.file) && /^[0-9a-f]{64}$/.test(e.sha)), top = ALL[0];
+    for (const e of list) { const v = ALL.find(x => x.version === e.version); if (v) v.sim = !!e.sim; else ALL.push({version: e.version, file: e.file, sha: e.sha, sim: !!e.sim}); }
+    ALL.sort(newest); menu(); labels(); net('ok');
+    if (ALL[0] !== top && !touched && !save.iso && !save.uf2) { $('ver').value = 0; pick(0); }
+  } catch (e) { net('off'); }
 }
-function lang(l) { [...$('ver').options].forEach((o, i) => o.textContent = 'v' + ALL[i].version + (i ? '' : ' (' + LATEST[LANGS.indexOf(l)] + ')')); document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
+function lang(l) { document.documentElement.lang = l; menu(); document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); }
 
 for (const k of ['iso', 'uf2']) $(k).addEventListener('click', () => save(k));
-ALL.forEach((v, i) => $('ver').add(new Option('v' + v.version, i))); $('ver').value = 0; $('ver').addEventListener('change', e => pick(+e.target.value)); pick(0);
+$('ver').addEventListener('change', e => { touched = true; pick(+e.target.value); });
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => lang(b.dataset.l)));
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
 $('agree').addEventListener('change', refresh);
@@ -398,7 +433,7 @@ addEventListener('dragenter', e => { e.preventDefault(); depth++; $('drop').clas
 addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('drop').classList.remove('over'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); depth = 0; $('drop').classList.remove('over'); const l = [...e.dataTransfer.files]; take(l.find(f => /\.(iso|hex)$/i.test(f.name)) || l[0]); });
-lang(LANGS.find(l => (navigator.language || '').toLowerCase().startsWith(l)) || 'en'); refresh();
+lang(LANGS.find(l => (navigator.language || '').toLowerCase().startsWith(l)) || 'en'); pick(0); look();
 </script>
 </body>
 </html>

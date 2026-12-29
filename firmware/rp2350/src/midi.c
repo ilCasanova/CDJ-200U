@@ -5,7 +5,6 @@ static uint8_t g_on;
 static int8_t  last_pc = -1;
 
 int midi_on(void) { return g_on; }
-void midi_set(int on) { g_on = on ? 1 : 0; last_pc = -1; }
 
 /* nota per indice tasto (byte*8+bit): -1 = nessuna */
 static int note_of(int byte, uint8_t bit)
@@ -17,10 +16,17 @@ static int note_of(int byte, uint8_t bit)
     return byte == 0 ? b1[b] : byte == 1 ? b2[b] : b3[b];
 }
 
+static uint8_t held[3];                               /* note accese: allo spegnimento si chiudono (il rilascio non arriverebbe piu') */
+void midi_set(int on)
+{
+    if (!on) for (int i = 0; i < 24; i++) if (held[i >> 3] >> (i & 7) & 1) midi_key(i >> 3, (uint8_t)(1u << (i & 7)), 0);
+    g_on = on ? 1 : 0; last_pc = -1;
+}
 void midi_key(int byte, uint8_t bit, int down)
 {
     if (!g_on) return;
     int n = note_of(byte, bit); if (n < 0) return;
+    if (down) held[byte] |= bit; else held[byte] &= (uint8_t)~bit;
     uint8_t m[3] = { down ? 0x90 : 0x80, (uint8_t)n, down ? 127 : 0 };
     plat_midi_send(m);
 }
@@ -41,15 +47,4 @@ void midi_jog(int dir, int ticks)
     if (ticks > 63) ticks = 63;
     uint8_t m[3] = { 0xB0, 16, (uint8_t)(dir > 0 ? 64 + ticks : 64 - ticks) };
     plat_midi_send(m);
-}
-
-void midi_rx(const uint8_t *m)
-{
-    if (!g_on || (m[0] & 0xF0) != 0x90 || m[2] == 0) return;     /* solo Note On: tocco del tasto */
-    for (int byte = 0; byte < 3; byte++) for (int b = 0; b < 8; b++)
-        if (note_of(byte, (uint8_t)(1u << b)) == m[1]) {
-            uint8_t k[3] = { 0, 0, 0 }; k[byte] = (uint8_t)(1u << b);
-            midi_app_inject(k[0], k[1], k[2]);
-            return;
-        }
 }

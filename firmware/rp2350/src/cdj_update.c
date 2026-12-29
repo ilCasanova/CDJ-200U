@@ -19,6 +19,7 @@
 #define T_COMMIT  20000u
 #define T_REBOOT  2000u
 #define T_MSG     3000u
+#define T_SPARE   20000u                  /* il CDJ nel modo aggiornamento aspetta un comando per 30 s, poi si riavvia */
 
 static const char SIG[16] = {'C','O','P','Y','_','I','N','F','O','R','M','A','T','I','O','N'};
 static const char MODEL[16] = {'_','P','I','O','N','E','E','R','_','C','D','J','-','2','0','0'};
@@ -40,6 +41,11 @@ static uint32_t idx_off[NBLK], idx_base[NBLK];
 static uint8_t blk_used[(NBLK + 7) / 8];
 static uint32_t nblocks, cur_blk, sent_blocks, total_blocks;
 static uint8_t buf[4 + BLK];
+/* Sorgente sparita a banco cancellato (chiavetta tolta): con 0x94 il CDJ ripartirebbe col firmware di fabbrica. Si ricomincia dal file di riserva, una volta
+ * sola. Anche se la chiavetta torna subito: potrebbe essere un'altra. sp: 1 = da controllare, 2 = controllato, 3 = in uso */
+static cdju_read_fn g_spare;
+static uint32_t g_sparesize, g_rx;
+static uint8_t g_lost, g_sp;
 
 /* ------------------------------------------------------------------ lettura bufferizzata */
 static uint8_t rb[512];
@@ -184,6 +190,7 @@ int cdju_check(void) {
 /* blocco b nell'immagine (firma a 0xFF): buf[4..], restituisce la lunghezza o 0 */
 static uint32_t load_block(uint32_t b) {
     uint32_t bs = b * BLK, be = bs + BLK; rec_t r; int k;
+    if (g_lost) return 0;
     if (be > im_size) be = im_size;
     memset(buf + 4, 0xFF, BLK);
     if (idx_off[b] != 0xFFFFFFFFu) {
@@ -222,10 +229,19 @@ static int send_block(uint32_t now) {
     while (cur_blk < nblocks && !(blk_used[cur_blk / 8] >> (cur_blk % 8) & 1)) cur_blk++;
     if (cur_blk >= nblocks) return 0;
     n = load_block(cur_blk);
-    if (!n) { fail("lettura del file fallita", now); return -1; }
+    if (!n) {
+        if (!g_sp && g_spare && g_rd != g_spare) { g_sp = 1; g_deadline = now; }
+        else fail("lettura del file fallita", now);
+        return -1;
+    }
     g_send(0x92, buf, (uint16_t)(4 + n));
     g_deadline = now + T_DATA;
     return 1;
+}
+static void spare(uint32_t now) {
+    if (g_sp == 1) { cdju_file(g_spare, g_sparesize); g_sp = 2; g_deadline = now; if (cdju_check()) fail(g_err, now); return; }   /* fino a ~1 s: l'ora si rilegge al giro dopo */
+    if (now - g_rx > T_SPARE) { fail("chiavetta tolta", now); return; }
+    g_sp = 3; g_send(0x91, 0, 0); go(CDJU_ERASE, now, T_ERASE);
 }
 static void send_commit(uint32_t now) {
     uint8_t p[8]; le32(p, im_size); le32(p + 4, im_crc);
@@ -233,7 +249,13 @@ static void send_commit(uint32_t now) {
 }
 
 void cdju_init(cdju_send_fn send) { g_send = send; g_state = CDJU_IDLE; g_err = ""; g_armed_seen = 0; }
-void cdju_file(cdju_read_fn rd, uint32_t size) { g_rd = rd; g_fsize = rd ? size : 0; g_checked = 0; }
+void cdju_file(cdju_read_fn rd, uint32_t size) { g_rd = rd; g_fsize = rd ? size : 0; g_checked = 0; g_lost = 0; }
+void cdju_spare(cdju_read_fn rd, uint32_t size) { g_spare = rd; g_sparesize = size; }
+int cdju_lost(void) {
+    if (g_lost || g_rd == g_spare || g_state > CDJU_DATA) return 0;     /* dal commit in poi il file non serve piu' */
+    g_lost = 1;
+    return 1;
+}
 int cdju_active(void) { return g_state >= CDJU_CONFIRM && g_state <= CDJU_REBOOT; }
 int cdju_state(void) { return g_state; }
 const char *cdju_error(void) { return g_err; }
@@ -253,6 +275,7 @@ void cdju_hello(uint8_t mode, uint32_t now) {
     g_armed_seen = 1;
     if (!g_rd || !g_fsize) { g_err = "file assente"; msg("NO FILE", now); return; }
     if (cdju_check()) { msg("FILE ERROR", now); return; }
+    g_sp = 0;
     text(im_usb ? "PLAY=START" : "PLAY=ORIG");
     go(CDJU_CONFIRM, now, T_CONFIRM);
     if (g_auto) {                                        /* armato dall'RP (console 'U'): niente PLAY */
@@ -278,6 +301,8 @@ void cdju_stat(const uint8_t *p, uint16_t len, uint32_t now) {
     static const char *E[] = {"ok", "?", "argomenti", "flash sconosciuta", "cancellazione", "scrittura", "rilettura",
                               "CRC dell'immagine", "intestazione", "somma di sezione", "non cancellato", "non armato", "comando sconosciuto"};
     const char *es = st < sizeof E / sizeof *E ? E[st] : "?";
+    g_rx = now;
+    if (g_sp == 1 || g_sp == 2) return;                  /* risposta a un invio prima della riserva */
     switch (g_state) {
     case CDJU_ENTER:
         if (cmd != 0x90) return;
@@ -324,7 +349,8 @@ void cdju_tick(uint32_t now) {
         else { g_err = "il CDJ non risponde"; go(CDJU_FAILED, now, 0); }
         break;
     case CDJU_DATA:
-        if (g_retry++ < 5) send_block(now);
+        if (g_sp == 1 || g_sp == 2) spare(now);
+        else if (g_retry++ < 5) send_block(now);
         else fail("blocco non confermato", now);
         break;
     case CDJU_ERASE: fail("cancellazione senza risposta", now); break;

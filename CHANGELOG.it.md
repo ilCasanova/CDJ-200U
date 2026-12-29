@@ -4,13 +4,58 @@
 
 Ogni release ha due parti che vanno insieme: il firmware della scheda RP2350 e quello del lettore.
 
-## v1.01, in lavorazione
+## v1.01, 29 dicembre 2026
 
-Non ancora uscita. I dettagli sono nella [roadmap](docs/it/roadmap.md).
+Scheda 2.66t135, modifica del lettore 244. Sempre basata sul firmware Pioneer 1.40.
 
-- Correzioni per il caricamento con AUTO CUE, per CUE premuto molte volte di seguito e per il blocco dopo un SEARCH lungo
-- Caratteri cirillici sul display
-- VINYL all'indietro dentro i loop, posizioni esatte per gli MP3 a bit rate variabile, un modo MIDI riservato al computer, una schermata delle versioni
+> [!WARNING]
+> **Questa versione non è mai stata su un lettore vero.** Tutto quello che segue è stato controllato solo in simulazione. La v1.00 si può ancora scaricare, e si sceglie nella tendina del Patcher. Quello che resta da confermare è nella [roadmap](docs/it/roadmap.md#da-confermare-su-un-lettore-vero).
+
+**Novità**
+
+- Lettere cirilliche in titoli, artisti, cartelle e playlist
+- VINYL: riproduzione al contrario e frenata graduale anche dentro i loop. Le luci della jog girano al contrario quando lo fa la musica
+- Modo MIDI riservato al computer: solo in modo CD, con `MIDI MODE` fisso sul display. Finché è acceso il lettore non risponde più ai suoi tasti. Le note mandate dal computer non premono più i tasti
+- Una schermata con le versioni del lettore e della scheda: tieni RELOOP/EXIT per circa 10 secondi
+- PLAY premuto mentre un brano si carica con AUTO CUE acceso viene ricordato: il brano parte appena è pronto
+- MP3 a bit rate variabile: gli hot cue partono dal punto esatto, e la durata viene corretta quando il file è stato esaminato
+- Si aprono anche le playlist rekordbox con percorsi dei file molto lunghi
+
+**Correzioni**
+
+- Caricamento con AUTO CUE acceso: niente più brani bloccati o sbagliati. *Il difetto è stato visto su un lettore vero con una versione di prova*
+- Hot cue lanciato molte volte di seguito con CUE: niente più lunghi silenzi, e il ritorno al brano è esatto. *Il difetto è stato visto su un lettore vero*
+- Blocco dopo un SEARCH lungo. *Il difetto è stato visto su un lettore vero con una versione di prova*
+- CUE tenuto su un hot cue: nessun breve silenzio dopo mezzo secondo. *Il difetto è stato visto su un lettore vero*. Ritorno giusto fino a circa 24 secondi
+- Pressioni di CUE molto brevi, e passaggi veloci da un hot cue all'altro: il brano riprende dal punto giusto
+- PLAY subito dopo CUE a lettore fermo, e PLAY/PAUSE vicino a un hot cue o in un loop molto corto, non vengono più ignorati
+- Il loop vecchio di un hot cue non torna più dopo una pausa. TRACK SEARCH funziona mentre tieni CUE. Un tasto ancora premuto quando la pagina dei cue si chiude da sola non mette più in pausa e non sposta più il brano
+- Un disturbo di circa 3 millesimi di secondo, che si sentiva solo ripassando all'indietro sul punto in cui un hot cue era stato rilasciato
+- La scheda non smette più di rispondere se la chiavetta viene tolta mentre la sta leggendo. *Il difetto è stato visto su un lettore vero con una versione di prova*
+- Dopo un aggiornamento il lettore si riavvia da solo, anche se prima ha suonato. *Il difetto è stato visto su un lettore vero*
+- Se la chiavetta viene tolta durante un aggiornamento che legge da lì, l'aggiornamento ricomincia dalla copia dentro la scheda
+- `READ ERROR` tra FLAC fatti con encoder diversi, livello sbagliato subito dopo un salto e piccolo taglio tra brani con frequenze diverse
+- Passi di SEARCH più corti sui FLAC, collegamento tra scheda e lettore un po' più veloce, e riserva che comincia a crescere prima
+
+**Limiti rimasti**
+
+- Un tocco di TRACK SEARCH entro circa 0,4 secondi da quando tieni CUE su un hot cue va perso
+- Con CUE tenuto per più di circa 24 secondi su un hot cue, il ritorno esatto al brano non è garantito
+- Se sulla linea si perdono molti pezzi di audio di seguito mentre la riserva è quasi vuota, la musica si ferma per circa 0,1 secondi
+- Con la riserva quasi vuota, CUE premuto molte volte può ancora fermare il brano per 0,1-0,4 secondi al rilascio
+- VINYL: suono all'indietro nei loop fino a circa 10 secondi. In pausa dentro un loop la jog è ancora muta
+- Negli MP3 a bit rate variabile lunghi e appena caricati, un hot cue aspetta che il file sia stato esaminato
+
+**Patcher**
+
+- Una sola pagina per tutte le versioni, `CDJ-200U_Patcher.html`: con la connessione trova da sola quelle nuove, e funziona ancora senza internet
+
+**Emulatore**
+
+- Circa cinque volte più veloce su Windows, e le prove lunghe non cadono più
+- Più fedele: leggere da fuori lo stato del processore non disturba più il firmware. Consigli per scrivere le prove nel suo [README](emulator/README.it.md)
+
+**Da leggere prima dell'uso**: suona da una copia della chiavetta. Tutti i limiti, e i difetti della v1.00, sono nei [problemi noti](docs/it/known-issues.md).
 
 ## v1.00, 24-28 dicembre 2026
 

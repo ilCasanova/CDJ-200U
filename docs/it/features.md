@@ -1,12 +1,15 @@
-# Le funzioni della v1.00
+# Le funzioni della v1.01
 
 *[English](../en/features.md)*
 
 Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona dentro. Le tabelle complete dei tasti sono nella [guida all'uso](user-guide.md), i dettagli tecnici in [come funziona](how-it-works.md), i limiti nei [problemi noti](known-issues.md).
 
+> [!NOTE]
+> La v1.01 è stata provata solo in simulazione. In questa pagina "confermato sul lettore" riguarda la v1.00 e le versioni precedenti. Quello che è segnato **Novità della v1.01** non è mai stato su un lettore vero.
+
 - [Il disco virtuale](#il-disco-virtuale) · [CD e USB](#cd-e-usb-senza-spegnere) · [Ricerca dei brani](#ricerca-dei-brani) · [Playlist rekordbox](#playlist-rekordbox) · [Pagine di testo](#pagine-di-testo) · [Beat grid](#beat-grid)
 - [Hot cue](#hot-cue-e-memory-cue) · [Cue e loop](#cue-loop-e-auto-cue) · [SEARCH](#search-con-frammenti-udibili) · [Tempo](#tempo-e-master-tempo) · [Effetti](#jet-zip-e-wah) · [VINYL](#vinyl)
-- [Safe buffer](#safe-buffer) · [Espulsione](#espulsione-sicura) · [Luci](#luci) · [Formati](#formati-audio) · [File system](#file-system) · [Cronologia](#cronologia) · [MIDI](#midi) · [Aggiornamenti](#aggiornamenti-da-usb) · [Collegamento](#collegamento-compresso-senza-perdita)
+- [Safe buffer](#safe-buffer) · [Espulsione](#espulsione-sicura) · [Luci](#luci) · [Formati](#formati-audio) · [File system](#file-system) · [Cronologia](#cronologia) · [MIDI](#midi) · [Aggiornamenti](#aggiornamenti-da-usb) · [Collegamento](#collegamento-compresso-senza-perdita) · [Versioni](#schermata-delle-versioni)
 
 ## Il disco virtuale
 
@@ -28,6 +31,7 @@ Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona 
 - **Come si usa.** Si apre con HOLD/RESET o FOLDER SEARCH. FOLDER SEARCH cambia cartella, la jog o TRACK SEARCH il brano, CUE carica.
 - **L'idea.** Usare i tasti che ci sono già, con un significato vicino a quello stampato. Mentre un brano suona bisogna tenere premuto CUE per caricare, perché una pressione sbagliata non deve fermare la musica.
 - **Come funziona.** Ogni cartella con musica diventa un disco con al massimo 99 tracce. La scheda legge titoli e artisti in sottofondo e manda il testo al display.
+- **Novità della v1.01.** Se premi PLAY mentre il brano si carica con AUTO CUE acceso, parte appena è pronto.
 
 ## Playlist rekordbox
 
@@ -41,7 +45,8 @@ Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona 
 - **Cosa fa.** Mostra titolo, artista, tonalità e BPM del brano che suona.
 - **Come si usa.** Premi TEXT MODE per passare da una pagina all'altra.
 - **L'idea.** Il CDJ-200 ha già una riga di testo, fatta per CD-TEXT e MP3. Le serviva solo qualcosa da mostrare.
-- **Come funziona.** La scheda prepara il testo, toglie gli accenti e fa scorrere i titoli lunghi. Nella v1.00 gli alfabeti diversi dal latino appaiono come `?`.
+- **Come funziona.** La scheda prepara il testo, toglie gli accenti e fa scorrere i titoli lunghi.
+- **Novità della v1.01.** Le lettere cirilliche. Tra i caratteri del lettore c'erano dei posti vuoti, e la patch ci mette le 21 lettere che non somigliano a una latina. La scheda riconosce anche i vecchi tag russi che non dicono quale alfabeto usano. Gli altri alfabeti appaiono come `?`.
 
 ## Beat grid
 
@@ -56,8 +61,9 @@ Per ogni funzione: cosa fa, come si usa, perché è fatta così e come funziona 
 - **Come si usa.** TIME MODE apre le pagine, SEARCH o la jog sceglie. CUE suona dal punto finché lo tieni, poi il brano riprende da dov'era. PLAY/PAUSE salta lì e ci resta.
 - **L'idea.** Il CDJ-200 non ha tasti per gli hot cue. Una pagina con una selezione era il modo per averli senza aggiungere hardware. CUE si comporta come il cue temporaneo che conosci già.
 - **Come funziona.** I primi 0,56 secondi di sei cue restano in una parte della memoria del lettore che in modo USB non serve. Al lancio il suono parte da lì, mentre la scheda prepara il seguito. Al rilascio il brano riprende dal punto in cui l'avevi lasciato.
+- **Novità della v1.01.** Mentre tieni CUE, la scheda continua a mandare il brano a cui tornerai, finché può. Così la riserva non finisce quando premi CUE molte volte di seguito.
 
-Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma non hanno una conferma a parte.
+Gli hot cue sono confermati sul lettore con la v1.00, a parte i tanti lanci di seguito. Le modifiche della v1.01 sono ancora da confermare. I memory cue usano lo stesso codice, ma non hanno una conferma a parte.
 
 ## Cue, loop e Auto Cue
 
@@ -71,7 +77,7 @@ Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma
 - **Cosa fa.** Si muove nel brano facendone sentire dei pezzetti.
 - **Come si usa.** Tieni premuto SEARCH. Dopo 4 secondi i salti diventano tre volte più lunghi.
 - **L'idea.** Con un CD senti dove stai andando. Senza suono sarebbe stato un passo indietro.
-- **Come funziona.** A ogni passo la scheda salta nel file e manda un frammento. Se arrivano più richieste insieme vale solo l'ultima, così la ricerca non resta indietro. Al rilascio la musica riprende subito.
+- **Come funziona.** A ogni passo la scheda salta nel file e manda un frammento. Se arrivano più richieste insieme vale solo l'ultima, così la ricerca non resta indietro. Al rilascio la musica riprende subito. La v1.01 corregge un blocco che poteva arrivare dopo una ricerca lunga, per ora solo in simulazione.
 
 ## Tempo e Master Tempo
 
@@ -92,14 +98,15 @@ Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma
 - **Come si usa.** Tieni premuto MASTER TEMPO per 1,5 secondi. PLAY/PAUSE frena e riparte, la jog è il piatto.
 - **L'idea.** Il CDJ-200 non ha mai avuto questo modo. La rampa di frenata è nata studiando un lettore superiore della stessa famiglia.
 - **Come funziona.** Una rampa lineare di 0,37 secondi cambia la velocità di lettura, fino a zero o fino a quella normale. La jog sposta il punto di lettura avanti o indietro, fino a quattro volte la velocità normale. Questa jog non ha un sensore di tocco, quindi conta il movimento.
-- **Limiti della v1.00.** All'indietro dentro un loop è muto, e le luci della jog non girano al contrario.
+- **Novità della v1.01.** La riproduzione al contrario funziona anche dentro i loop, passando dall'inizio alla fine del loop. Le luci della jog girano al contrario quando lo fa la musica.
+- **Limiti.** All'indietro dentro i loop c'è suono fino a circa 10 secondi di loop. In pausa dentro un loop la jog è muta.
 
 ## Safe buffer
 
 - **Cosa fa.** Se la chiavetta viene tolta la musica continua, e il display conta i secondi rimasti. Rimettila e continua da solo.
 - **Come si usa.** `BUFFER` e un numero compaiono da soli.
 - **L'idea.** Prima o poi qualcuno urta la chiavetta. La musica non deve fermarsi per questo.
-- **Come funziona.** La memoria del lettore contiene fino a 32 secondi di audio attorno al punto in cui sei. Sul lettore ho visto una riserva in avanti di circa 16-17 secondi dopo un ascolto lungo. È molto più corta subito dopo un salto o un caricamento. La scheda riconosce la stessa chiavetta e riprende da dov'era.
+- **Come funziona.** La memoria del lettore contiene fino a 32 secondi di audio attorno al punto in cui sei. Sul lettore ho visto una riserva in avanti di circa 16-17 secondi dopo un ascolto lungo. È molto più corta subito dopo un salto, un caricamento o un CUE su un hot cue. Con AUTO CUE acceso si riempie anche mentre il brano aspetta sul cue: su una versione di prova ho visto il conto partire da 13. La scheda riconosce la stessa chiavetta e riprende da dov'era.
 
 ## Espulsione sicura
 
@@ -117,6 +124,7 @@ Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma
 - **Cosa fa.** Suona FLAC, WAV, AIFF e MP3.
 - **L'idea.** Un file che è già in qualità CD deve arrivare al lettore esattamente com'è.
 - **Come funziona.** I file a 44,1 kHz/16 bit passano senza modifiche. Gli altri vengono convertiti in quel formato, con un filtro di alta qualità. I limiti sono nella [guida all'uso](user-guide.md#formati-audio).
+- **Novità della v1.01.** Con un MP3 a bit rate variabile la scheda esamina il file mentre suona. Un hot cue aspetta il punto esatto invece di partire da una stima, e la durata viene corretta alla fine dell'esame.
 
 ## File system
 
@@ -133,8 +141,10 @@ Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma
 ## MIDI
 
 - **Cosa fa.** Manda i tasti e la jog a un computer, dalla USB-C della scheda.
-- **Come si usa.** Tieni premuto TIME MODE per 1 secondo.
-- **Stato.** **Sperimentale, non ancora provato sull'hardware.** Nella v1.00 il lettore continua a rispondere ai suoi tasti.
+- **Come si usa.** In modo CD tieni premuto TIME MODE per 1 secondo. Sul display resta `MIDI MODE`. Tienilo di nuovo per uscire.
+- **L'idea.** Quando il lettore comanda un programma sul computer, non deve anche reagire per conto suo.
+- **Come funziona.** La patch nasconde tasti, jog e slider al firmware del lettore. Se la scheda smette di parlare, dopo circa 1,5 secondi i comandi tornano al lettore. Un CD che sta suonando continua.
+- **Stato.** **Sperimentale, non ancora provato sull'hardware.** Il modo riservato al computer è una novità della v1.01: nella v1.00 il lettore continua a rispondere ai suoi tasti.
 
 ## Aggiornamenti da USB
 
@@ -142,9 +152,17 @@ Gli hot cue sono confermati sul lettore. I memory cue usano lo stesso codice, ma
 - **Come si usa.** TEXT MODE + JET all'accensione, poi PLAY/PAUSE: [installazione](install.md#aggiornamenti-successivi-da-usb).
 - **L'idea.** Un solo file per la scheda, col firmware del lettore già dentro, così le due parti vanno sempre d'accordo. Servono due tasti e una conferma, quindi non può partire per sbaglio.
 - **Come funziona.** La scheda manda il nuovo firmware sulla porta seriale. Viene scritta solo una metà della memoria: il firmware di fabbrica resta nell'altra. La versione nuova viene segnata come valida solo alla fine.
+- **Novità della v1.01.** Se l'aggiornamento viene letto dalla chiavetta e tu la togli, la scheda ricomincia dalla propria copia. Inoltre il lettore si riavvia da solo anche se prima ha suonato, cosa che non sempre faceva.
 
 ## Collegamento compresso senza perdita
 
 - **Cosa fa.** Porta l'audio dalla scheda al lettore su una piccola porta seriale.
 - **L'idea.** L'audio non compresso passava con circa il 4 % di margine: troppo poco per recuperare un ritardo, e niente per suonare più veloce a +16 %.
-- **Come funziona.** Ogni blocco viene compresso senza perdere nulla. In media occupa circa tre quarti dello spazio. Quello che arriva è identico a quello che è partito.
+- **Come funziona.** Ogni blocco viene compresso senza perdere nulla. In media occupa circa tre quarti dello spazio. Quello che arriva è identico a quello che è partito. Nella v1.01 la scheda prepara un blocco mentre quello prima sta ancora uscendo, così passa un po' più di audio.
+
+## Schermata delle versioni
+
+- **Cosa fa.** Mostra quale patch del lettore e quale firmware della scheda sono installati.
+- **Come si usa.** Con lo slider del tempo vicino a zero, tieni premuto RELOOP/EXIT per circa 10 secondi. HOLD/RESET passa dalla patch alla scheda, RELOOP/EXIT chiude.
+- **L'idea.** Il lettore ha già una schermata così per l'assistenza, coi numeri di Pioneer. Era il posto naturale per i nostri.
+- **Stato.** Novità della v1.01, mai aperta su un lettore vero.

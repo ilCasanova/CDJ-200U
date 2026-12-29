@@ -13,11 +13,15 @@ La scheda ha due core con compiti separati.
 - **Core 1** parla con la chiavetta: host USB, file system, libreria rekordbox, decodifica di FLAC, MP3, WAV e AIFF.
 - **Core 0** parla con il lettore. Costruisce un *disco virtuale* con il suo indice e settori da 1/75 di secondo, proprio come un CD audio, poi comprime ogni settore e lo manda.
 
+Dalla v1.01 il core 0 tiene anche d'occhio il core 1. Se la chiavetta viene tolta in un brutto momento e il core 1 si ferma, il core 0 lo fa ripartire.
+
 ## Il collegamento
 
 Le due parti si parlano su CN106, una porta seriale che nel lettore c'era già. In modo USB va a 1,8432 Mbaud, con il DMA da entrambi i lati.
 
 Basta appena. Senza compressione la linea porta circa 78 settori al secondo. A velocità normale ne servono 75, ma a +16% ne servono 87. Per questo la scheda comprime l'audio **senza perdita** e il lettore lo ricostruisce. Il lettore dà anche un *credito*, cioè dice alla scheda quanto può ricevere, così niente viene mai sovrascritto.
+
+Dalla v1.01 la scheda prepara un settore mentre quello prima sta ancora uscendo, così la linea ha meno pause. E mentre tieni CUE su un hot cue continua a mandare il brano a cui tornerai, e cerca il seguito del cue il più tardi possibile.
 
 ## Il lato lettore
 
@@ -26,11 +30,11 @@ La modifica aggiunge codice al firmware originale e ci si aggancia in pochi punt
 - **Lettore virtuale.** Alle richieste destinate al laser e ai motori arrivano le risposte che darebbe un disco vero.
 - **Audio.** I settori in arrivo finiscono nella stessa memoria ad anello che riempie il CD. Contiene molti secondi di musica, ed è questo che rende possibile il safe buffer.
 - **Tasti, jog e display.** La scheda vede cosa premi e può scrivere sul display originale.
-- **Funzioni in più** che il lettore non ha mai avuto: hot cue, vinyl mode, beat grid, aggiornamento da USB.
+- **Funzioni in più** che il lettore non ha mai avuto: hot cue, vinyl mode, beat grid, lettere cirilliche, aggiornamento da USB.
 
 Dall'anello in poi il percorso è quello originale: il DSP di Pioneer fa tempo, Master Tempo ed effetti, poi l'audio va al convertitore e alle uscite originali.
 
-In modo CD gli agganci si fanno da parte e gira il codice originale.
+In modo CD gli agganci si fanno da parte e gira il codice originale. L'eccezione è il modo MIDI: lì la patch nasconde tasti, jog e slider al codice originale, finché la scheda continua a chiederlo.
 
 ## Cosa viene toccato e cosa no
 
@@ -41,6 +45,7 @@ In modo CD gli agganci si fanno da parte e gira il codice originale.
 | Impostazioni del lettore | Non toccate |
 | Firmware principale (banco degli aggiornamenti) | 1.40 originale con la modifica aggiunta |
 | Programma del DSP | Originale, con una piccola aggiunta per le velocità molto basse in vinyl mode |
+| Caratteri del display | Originali, con 21 lettere cirilliche in posti che erano vuoti (dalla v1.01) |
 | Firmware del microcontrollore del display | Non toccato |
 | CN106 | Il protocollo di servizio di fabbrica è sostituito dal nostro |
 
@@ -65,7 +70,7 @@ Cosa cambia, ed è da risolvere:
 
 ## Aggiornamenti
 
-Il file UF2 della scheda contiene anche la modifica del lettore corrispondente. Prima di iniziare la scheda controlla modello, marcatore, somme e CRC del file. A scrittura finita il lettore ricontrolla CRC e somme, e solo allora scrive la firma che rende valida la nuova versione. Quindi un aggiornamento interrotto dovrebbe lasciare il lettore avviabile col firmware di fabbrica. In pratica, durante lo sviluppo un aggiornamento non riuscito ha richiesto una volta il ripristino da CD: non togliere mai corrente durante la scrittura.
+Il file UF2 della scheda contiene anche la modifica del lettore corrispondente. Prima di iniziare la scheda controlla modello, marcatore, somme e CRC del file. A scrittura finita il lettore ricontrolla CRC e somme, e solo allora scrive la firma che rende valida la nuova versione. Dalla v1.01, se l'aggiornamento viene letto dalla chiavetta e la chiavetta sparisce, la scheda ricomincia dalla copia che ha dentro. Quindi un aggiornamento interrotto dovrebbe lasciare il lettore avviabile col firmware di fabbrica. In pratica, durante lo sviluppo un aggiornamento non riuscito ha richiesto una volta il ripristino da CD: non togliere mai corrente durante la scrittura.
 
 ## Com'è composto
 

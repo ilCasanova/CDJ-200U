@@ -7,7 +7,9 @@
 > [!WARNING]
 > **I ACCEPT NO RESPONSIBILITY WHATSOEVER for damage caused to the CDJ, to people or to property by the use of these tools.** Experimental project: you open a mains-powered device and replace its firmware, entirely at your own risk. Read the [disclaimer](DISCLAIMER.md) before you start.
 >
-> **Play from a copy of your USB stick.** v1.00 is the version I used on my player, plus one fix for writing to the stick that has been checked only in simulation. These exact files, the board's and the install disc, have not been on a real player yet. See [known issues](docs/en/known-issues.md).
+> **v1.01 has never been on a real player: it has been tried only in simulation.** v1.00 can still be downloaded, and you can choose it in the menu of the Patcher. It is the version I used on my player, plus one fix for writing to the stick that has been checked only in simulation. The exact files of v1.00 have not been on a real player yet either. See [known issues](docs/en/known-issues.md).
+>
+> **Play from a copy of your USB stick.**
 
 ## Why
 
@@ -30,6 +32,7 @@ The whole story is [here](docs/en/story.md).
 - Reads your **rekordbox** stick: playlists, hot cues, memory cues, loops, beat grid, key and BPM on the original display
 - Keeps **Tempo, Master Tempo, JET, ZIP and WAH**, still processed by the player's own DSP (its sound processor)
 - **Vinyl mode**: scratch, brake and reverse with the jog wheel
+- **Cyrillic titles**, not only Latin ones: new in v1.01, never seen on a real display yet
 - **Safe buffer**: pull the stick out by mistake and the music keeps going while you put it back
 - Updates the player **from USB**: you need a CD only the first time
 
@@ -44,13 +47,13 @@ The player thinks it is still reading a CD. An RP2350 board, a small microcontro
 ## Get started
 
 1. **Get the parts**: a Waveshare RP2350-USB-A, a 4-pin JST PH cable, a 5 V USB supply and a blank CD-R. You also need a CD burner, and a soldering iron for three wires on the board. [Hardware](docs/en/hardware.md)
-2. **Download the [latest release](https://github.com/ilCasanova/CDJ-200U/releases) and build your files**: open the Patcher in your browser, drop the original firmware on it, save the ISO for the CD and the UF2 for the board.
+2. **Download the [latest release](https://github.com/ilCasanova/CDJ-200U/releases) and build your files**: open the Patcher in your browser, choose the version, drop the original firmware on it, save the ISO for the CD and the UF2 for the board.
 3. **Connect and flash**: [step-by-step guide](docs/en/install.md)
 4. **Play**: [user guide](docs/en/user-guide.md), also as a [PDF](docs/CDJ-200U_User_Guide_EN.pdf)
 
 | Release file | What it is for |
 |---|---|
-| `CDJ-200U_v1.00_Patcher.html` | The tool: a page that works offline. It joins the patch with the original firmware and creates the files to install |
+| `CDJ-200U_Patcher.html` | The tool: one page for all versions, which also works offline. It joins the patch with the original firmware and creates the files to install. It holds v1.01 and v1.00, and finds later versions by itself when there is a connection |
 | `CDJ-200_original_1.40_restore.iso` | Pioneer's original firmware, unmodified: give it to the Patcher, and use it to go back |
 
 ## Build it yourself

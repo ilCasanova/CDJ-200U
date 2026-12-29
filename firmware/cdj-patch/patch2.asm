@@ -296,7 +296,7 @@ d_alive:    moveq #1,d0
             move.l RXLEN,d1
             beq da1
             move.b RXBUF,d0
-da1:        and.l #1,d0
+da1:        jsr zb_al                   ; build 238: and.l #1,d0, e i bit 1-2 (numeri stimati)
             move.l d0,USBPRES
             moveq #1,d1
             move.l d1,ALIVEOK
@@ -1105,8 +1105,9 @@ ru_play:    cmp.l #7,d1                 ; build 175: in play e loop il giro segu
             move.l RINGLP,d1
             move.l d0,RINGLP
             sub.l d1,d0
-            bpl ru_d1
-            add.l #2400,d0
+            jmp ru_rev                  ; build 236: scratch all'indietro (in coda); 4 byte di riempimento, il codice dopo non si sposta
+            nop
+            nop
 ru_d1:      cmp.l #300,d0               ; salto (seek, anello ripartito): nessun passo
             bls ru_d2
             moveq #0,d0
@@ -1492,7 +1493,7 @@ ph_send:    moveq #2,d3
             moveq #6,d4
             move.l a1,a2
             bsr send_frame
-ph_mod:     move.l MASK,d3
+ph_mod:     jsr ph_all                  ; build 237: d3 = MASK; in modo MIDI tutto nascosto (in coda, stessa lunghezza)
             cmp.l #4,d2
             beq ph_jog
             tst.l d2
@@ -1502,7 +1503,7 @@ ph_mod:     move.l MASK,d3
             move.l d1,RAWK
             move.b 2(a1),d1             ; B2 (BEAT LOOP)
             move.l d1,RAWK2
-            move.l CHIDE,d1             ; tasti: bit da nascondere (multicue)
+            jsr ph_ch                   ; tasti: bit da nascondere (multicue, modo MIDI)
             btst #0,d3
             beq pm1
             or.l #$30,d1                ; TRACK -/+
@@ -1534,7 +1535,7 @@ pm3c:       btst #5,d3
 pm5:        btst #7,d3                  ; PLAY/PAUSE (modo VINYL: lo avvia e lo ferma l'RP con INJECT_KEY)
             beq pm4
             or.l #$02,d1
-pm4:        move.l INJ,d4
+pm4:        jsr zb_q                    ; build 238: move.l INJ,d4, e PLAY tenuto da parte mentre il CUE si prepara
             move.l d1,d0
             or.l d4,d0
             beq ph_end
@@ -1801,7 +1802,7 @@ cue_tick:   moveq #0,d7
             beq ct_act
             moveq #0,d0
             move.b $3005d83f,d0
-            cmp.l CUETRK,d0
+            jsr zb_c3                   ; build 238, 241 e 243: cmp.l CUETRK,d0, ma col CUE tenuto la pagina non si chiude
             bne ct_act
             moveq #0,d0
             move.b PLST,d0
@@ -1852,7 +1853,7 @@ cue_s1:     tst.l ZSP                   ; build 224: passaggio al cue in corso
             beq cue_s2
             moveq #2,d1
             or.l d1,d0
-cue_s2:     move.l d0,CUEST
+cue_s2:     jmp lp_bit                  ; build 236: bit 5 e CUEST
             rts
 ; build 233: memoria del CUE del firmware (0x30038724, al posto di cmp.l d0,d4 / ble / cmp.l d5,d3 / blt). Vuole 30 settori prima del cue:
 ; dopo un passaggio non ci sono, aspettava ~6 s con TRACK fermo e poi rinunciava (CUE in attesa muto). In USB si copia dal cue in poi, come il
@@ -1956,8 +1957,8 @@ ct_op0:     moveq #0,d6
             move.l CUEOP,d0
             cmp.l #1,d0
             bne co_2
-            moveq #0,d0
-            move.b $3005d83f,d0
+            move.l CUETRK,d0            ; build 241: moveq #0,d0 / move.b $3005d83f,d0 (zb_tc)
+            nop
             move.l d0,CUEOTRK
             bsr tocabs
             move.l CUESEL,d1
@@ -2211,7 +2212,7 @@ co_6y:      cmp.l #8,d0
 bm_p:       cmp.l #BMLEAD+8,d0
             bgt co_ret
             bra co_end0
-co_7:       cmp.l #3000,d4
+co_7:       jsr zb_t7                   ; build 238: cmp.l #3000,d4, ma col CUE tenuto in play si aspetta il cue senza scadenza
             bgt co_end
             cmp.l #6,d6
             bne co_ret
@@ -2245,7 +2246,7 @@ co_end1:
             move.l (a0),d0
             beq co_ret
             add.l CUET,d0
-            move.l d0,LPOUT
+            jsr zb_l1                   ; build 244: move.l d0,LPOUT, e il punto CUE per cui vale
             moveq #0,d0
             move.b $3005d83f,d0
             move.l d0,LPTRK
@@ -2342,9 +2343,9 @@ cx_a1:      tst.l CUEACT
             moveq #1,d0
             move.l d0,CUEOP
 ; -- OUT automatico del loop salvato --
-cx_lp:      tst.l LPON
+cx_lp:      jsr zb_lq                   ; build 244: tst.l LPON, spento se il punto CUE cambia o si preme EXIT, LOOP IN, LOOP OUT
             beq cx_bl
-            cmp.l LPTRK,d5
+            jsr zb_lt                   ; build 241: cmp.l LPTRK,d5, ma col CUE tenuto vale anche in un'altra traccia
             bne cx_lpx
             cmp.l #3,d6
             bne cx_bl
@@ -3218,11 +3219,15 @@ u_reboot:   moveq #$94,d5
             moveq #0,d6
             moveq #0,d7
             bsr pstat
-u_boot:     moveq #0,d0
-            move.b USR,d0
-            btst #3,d0                  ; TxEMP: ultimo byte uscito
-            beq u_boot
-            jmp $1c
+u_boot:     jmp upd_qt                  ; riavvio a periferiche ferme (in coda); riempimento: il codice dopo non si sposta
+            nop
+            nop
+            nop
+            nop
+            nop
+            nop
+            nop
+            nop
 
 ; ---- ERASE: settori del banco 1 (gia' vuoti: saltati) ----
 u_erase:    move.l IDST,d6
@@ -4006,8 +4011,8 @@ dt_t:       move.l (a2)+,d0
             move.b d0,$3005d836
             move.b d0,$3005da3b
             move.b d0,$3005d7dd
-            clr.l VL
-            clr.l VWSEQ
+            jsr zb_to                   ; build 238: clr.l VL, salvo T_TOC di sole tabelle (byte $5A in fondo)
+            jsr zb_rs                   ; build 238: clr.l VWSEQ, e la numerazione torna quella dell'RP
             clr.l VRSEQ
             clr.l VPEND
             moveq #-1,d0
@@ -4026,7 +4031,7 @@ vt_lb:      moveq #-1,d0
             clr.l VDUE
             clr.l VPH
             clr.l VPD
-            clr.l VSEEKL
+            move.l d0,VSEEKL            ; build 241: -1 = nessun salto chiesto. Con 0 la ricerca dell'inizio del disco nuovo pareva ripetuta
             move.l RINGWR,d0
             move.l d0,VLWR
             clr.l VPN
@@ -4054,9 +4059,9 @@ d_pcm:      tst.l VDON
             move.b (a0),d1              ; seq
             lea RXBUF+2,a0
             bsr le32                    ; d0 = lba
-            tst.l VWAIT
+            jsr zb_in                   ; build 238: al posto di tst.l VWAIT. Non torna qui: va a dpc_a o dpc_b, o scarta
             beq dpc_a
-            move.l d0,d2                ; dopo un seek: il blocco giusto (+-2) chiude l'attesa
+dpc_b:      move.l d0,d2                ; dopo un seek: il blocco giusto (+-2) chiude l'attesa
             sub.l VWLBA,d2
             addq.l #2,d2
             cmp.l #5,d2
@@ -4141,7 +4146,7 @@ d_trim:     tst.l VDON
             moveq #0,d1
             move.b RXBUF+1,d1
             lsl.l #8,d1
-            move.b RXBUF,d1
+            jsr zb_tr                   ; build 238: move.b RXBUF,d1, nella nostra numerazione
             move.w sr,d6
             move.w #$2700,sr
             move.l d1,d2
@@ -4174,8 +4179,7 @@ vsend_drv:  lea -44(sp),sp
             lsr.l #8,d1
             move.b d1,4(a2)
             moveq #4,d3
-            moveq #5,d4
-            bsr send_frame
+            jsr zb_dr                   ; build 238: moveq #5,d4 / bsr send_frame, coi byte 5 e 6
             movem.l (sp),d0-d7/a0-a2
             lea 44(sp),sp
             rts
@@ -4258,7 +4262,7 @@ vt_d:       move.b d0,(a2)
             move.b d0,2(a2)
             lsr.l #8,d0
             move.b d0,3(a2)
-            move.l VRSEQ,d0
+            jsr zb_vs                   ; build 238: move.l VRSEQ,d0, nella numerazione dell'RP
             sub.l d3,d0
             move.b d0,4(a2)
             lsr.l #8,d0
@@ -4482,7 +4486,7 @@ vcm_q1:     movem.l (sp),d1-d4
             lea 16(sp),sp
             move.l d1,d0
             addq.l #3,d0
-            move.l d0,VL
+            jsr zb_v2                   ; build 241: move.l d0,VL, e la voce ancora precedente
             moveq #7,d0
             move.b d0,$3005d7d8
             move.l d1,$3005d808
@@ -4496,14 +4500,14 @@ vcm_q1:     movem.l (sp),d1-d4
             moveq #0,d2
 vcm_p:      move.w sr,d3                ; il blocco cercato e' ancora nella FIFO (ritorno breve, fine finestra DMA): si riparte da li'
             move.w #$2700,sr
-            bsr vfifo_find
+            bsr zb_sk                   ; build 238: al ritorno dal CUE i blocchi del brano tenuti; poi vfifo_find
             tst.l d0
             bmi vcm_f
             move.l d0,VRSEQ
             clr.l VWAIT
             clr.l VSKIP
             move.w d3,sr
-            addq.l #1,VCHIT
+            jsr zb_hit                  ; build 238: VCHIT++, e al ritorno dal CUE l'avviso all'RP
             moveq #1,d0
             bsr vrec_out
             bra vcm_x
@@ -4538,8 +4542,8 @@ vcm_f:      move.w d3,sr
             move.l d0,VWAIT
             move.w d3,sr
             bra vcm_x
-vcm_fr:     move.l VSEEKL,d0
-            cmp.l d2,d0
+vcm_fr:     jsr zb_ig                   ; build 241: move.l VSEEKL,d0 / cmp.l d2,d0, e il salto di prima deve aspettare ancora
+            nop
             bne vcm_s
             move.l MS,d0                ; stesso punto entro 1,5 s (ritentativi del firmware): non si rimanda
             sub.l VSEEKT,d0
@@ -4565,7 +4569,7 @@ vcm_s:      addq.l #1,VCRP
             jsr zt_sd                   ; build 188: d1 = bersaglio - 24 (storia), nei salti del SEARCH senza storia
             bge vcm_s1
             moveq #0,d1
-vcm_s1:     bsr vsend_drv
+vcm_s1:     bsr zb_dv                   ; build 238: vsend_drv, col segno ritorno/seguito
 vcm_x:      moveq #1,d0
             move.l d0,VPEND
             move.l (sp)+,d3
@@ -4684,9 +4688,7 @@ vp_f:       jsr PZLP                    ; build 220: fino a 8 frame per giro (pz
             nop                         ; d5, che vm_q riscrive: usciva sempre 1 frame per giro (~85/s), la riserva cresceva
             nop                         ; piano e i ~76 settori prima di una traccia nuova duravano ~0,9 s
             bsr vqf                     ; build 235: tempi delle voci (al posto di due nop: nessun simbolo spostato)
-            nop
-            nop
-            nop
+            jsr zb_t                    ; build 238 (al posto di tre nop)
             nop
 vp_nf:      tst.l d6
             bne vp_out
@@ -4753,7 +4755,7 @@ vf_sk:      tst.l VSKIP                 ; blocchi in ritardo dopo un salto: scar
             move.l d0,VSKIP
             bra vf_sk
 vf_ns:      move.l VWSEQ,d0             ; blocco accodato = audio
-            cmp.l VRSEQ,d0
+            jsr zb_vf                   ; build 238: cmp.l VRSEQ,d0, e il blocco deve essere quello della posizione
             bne vf_has
             tst.l VWAIT                 ; FIFO vuota: si aspetta l'RP (niente settori di silenzio = niente buchi), salvo
             bne vf_r                    ; l'attesa dopo un seek e la pausa del servo, che hanno le loro regole
@@ -4956,7 +4958,7 @@ vr_g1:      move.l VPD,d1
             move.l d0,a1
 vr_g2:      tst.l d4
             beq vr_z
-            move.l VRSEQ,d0
+            jsr zb_vl                   ; build 238: move.l VRSEQ,d0, o il settore preso dall'anello (esce a vr_lc)
             and.l #255,d0
             move.l d0,d3
             bsr mul2352
@@ -4966,7 +4968,7 @@ vr_g2:      tst.l d4
             addq.l #1,d0
             and.l #$ffff,d0
             move.l d0,VRSEQ
-            move.l #588,d2
+vr_lc:      move.l #588,d2
 vr_l:       move.l (a0)+,d0
             move.l d0,(a1)+
             subq.l #1,d2
@@ -4999,7 +5001,7 @@ vr_f:       and.l #$ffffff,d1
 
 vr_nw:      tst.l d4                    ; nessuna scrittura: il blocco audio di questo settore va perso (come col disco)
             beq vr_nx
-            move.l VRSEQ,d0
+            jsr zb_vn                   ; build 238: move.l VRSEQ,d0
             addq.l #1,d0
             and.l #$ffff,d0
             move.l d0,VRSEQ
@@ -5222,5 +5224,3860 @@ vqf_b:      lsl.l #4,d0
             move.l d0,-(sp)
             jsr $30043d0c
             addq.l #4,sp
+            rts
+; ---------------------------------------------------------------------
+; build 236: scratch dentro un loop (stato 4). Il firmware alla fine di OUT salta all'inizio di IN dentro l'anello (0x30043830) e la tabella
+; degli slot non lo dice: qui il ricampionatore (rs_*) trova da se' lo slot dopo OUT e quello prima di IN.
+; ---------------------------------------------------------------------
+; d0 = 0: loop armato, in lettura e fino a 15 s (0x30031250: fin li' il firmware tiene IN..OUT nell'anello). Usa solo d0
+lp_q:       moveq #0,d0
+            move.b PLST,d0
+            subq.l #4,d0
+            bne lq_r
+            move.b $305fde8f,d0         ; 3 = legge; $13, attesa dopo la pausa, resta al firmware
+            subq.l #3,d0
+            bne lq_r
+            tst.b $3005d9d9
+            beq lq_n
+            jsr $30031250
+            subq.l #1,d0
+lq_r:       rts
+lq_n:       moveq #1,d0
+            rts
+; rv_dir: d0 = 0 in play o in un loop adatto. Usa solo d0
+lp_st:      moveq #0,d0
+            move.b PLST,d0
+            subq.l #3,d0
+            beq lq_r
+            bsr lp_q
+            bne lq_r
+            move.l LPRV,d0
+            and.l #5,d0                 ; nel loop niente ripartenza dal campione della pausa
+            move.l d0,LPRV
+            moveq #0,d0
+            rts
+; CUEST (stato al RP), bit 5 = nel loop vale T_SCRATCH
+lp_bit:     move.l d0,-(sp)
+            bsr lp_q
+            bne lb_no
+            move.l (sp)+,d0
+            or.l #$20,d0
+            bra lb_st
+lb_no:      move.l (sp)+,d0
+lb_st:      move.l d0,CUEST
+            rts
+; frame dello slot d0 -> d0. Conserva a0
+lp_fr:      move.l a0,-(sp)
+            move.l d0,-(sp)
+            jsr $3002eb20
+            addq.l #4,sp
+            move.l (sp)+,a0
+            rts
+; d1 = frame di OUT
+lp_out:     move.l $305fdfbc,d1
+            tst.b $3005d9ff
+            beq lo_r
+            move.l $305fe0f8,d1
+lo_r:       rts
+; Z = 1: IN e' ancora nell'anello, stessa prova del firmware quando passa OUT. Conserva a0
+lp_ok:      moveq #0,d0
+            move.b $3005d9cf,d0
+            subq.l #2,d0
+            beq lo_r                    ; come il firmware (0x30043812): con 2 salta sempre a IN
+            moveq #1,d0
+            tst.b $3005da18
+            bne lo_r
+            move.l a0,-(sp)
+            jsr $30030240
+            move.l (sp)+,a0
+            and.l #$ff,d0
+            subq.l #1,d0
+            rts
+; rs_fw, fine dello slot d7: nel loop dopo OUT viene IN. Altrimenti d1 = scorta - 3 e flag, come bsr rs_ava / subq.l #3,d1
+lp_fw:      moveq #0,d0
+            move.b PLST,d0
+            subq.l #4,d0
+            bne lf_n
+            move.l d7,d0
+            bsr lp_fr
+            bsr lp_out
+            cmp.l d1,d0
+            bne lf_n
+            bsr lp_ok
+            bne lf_n
+            addq.l #4,sp
+            move.l $305fe0f4,d3
+            moveq #0,d1
+            jmp LPW2
+lf_n:       move.l RINGWR,d1
+            sub.l d7,d1
+            bge lf_1
+            add.l #RINGLEN,d1
+lf_1:       subq.l #3,d1
+            rts
+; rs_bk, inizio dello slot d7: nel loop prima di IN c'e' OUT (ZRP). Z = 1: storia finita, come cmp.l $3005da7c,d7
+lp_bk:      cmp.l $305fe0f4,d7
+            bne lb_n
+            moveq #0,d0
+            move.b PLST,d0
+            subq.l #4,d0
+            bne lb_n
+            bsr lp_ok
+            bne lb_n
+            bsr lp_out
+            move.l d1,d3
+            sub.l $305fe0dc,d3
+            add.l d7,d3
+            moveq #16,d0                ; fra due finestre la numerazione degli slot avanza di qualche posto
+lb_1:       move.l d0,-(sp)
+            cmp.l #RINGLEN,d3
+            blt lb_2
+            sub.l #RINGLEN,d3
+lb_2:       move.l d1,-(sp)
+            move.l d3,d0
+            bsr lp_fr
+            move.l (sp)+,d1
+            cmp.l d1,d0
+            beq lb_3
+            addq.l #1,d3
+            move.l (sp)+,d0
+            subq.l #1,d0
+            bne lb_1
+            rts                         ; OUT non trovato: muto, fermo a IN
+lb_3:       addq.l #4,sp
+            move.l d3,LPRP
+            moveq #-1,d0
+            move.l d0,LPRX              ; vale per questo blocco: fuori dal loop rv_prv ricalcola
+            rts
+lb_n:       cmp.l $3005da7c,d7
+            rts
+; build 236: LED della jog in VINYL. d0 = slot letti dall'ultima volta (con segno, senza il giro dell'anello). Se il ricampionatore va
+; all'indietro il giro va al contrario: 750 per slot = un giro ogni 100 settori, cioe' un giro di jog (45 giri). Salti e giunture
+; dei loop (oltre 16 slot) non contano. Altrimenti tutto come prima.
+ru_rev:     tst.l JLRV
+            beq ru_ra
+            tst.l JLSV
+            bpl ru_ra
+            tst.l d0
+            ble ru_rb
+            sub.l #2400,d0              ; dallo slot 0 al 2399
+            bra ru_rc
+ru_rb:      cmp.l #-2384,d0
+            bgt ru_rc
+            add.l #2400,d0
+ru_rc:      move.l d0,d1
+            add.l #16,d1
+            cmp.l #32,d1
+            bls ru_rd
+            moveq #0,d0
+ru_rd:      move.l #750,d1
+            dc.w $4c01,$0800            ; muls.l d1,d0
+            add.l RINGPHA,d0
+            bpl ru_re
+            add.l #RTURN,d0
+ru_re:      jmp ru_w
+ru_ra:      tst.l d0
+            bpl ru_rz
+            add.l #2400,d0
+ru_rz:      jmp ru_d1
+
+; build 237: modo MIDI dell'RP (solo modo CD): MASK diverso da 0 con MODE 0 = tasti, jog e slider vanno solo all'RP, il lettore non vede
+; niente (tasti rilasciati; jog e slider con la checksum rovinata, il firmware tiene l'ultimo valore). L'RP ripete MASK ogni 400 ms:
+; se tace per MIDITO ms i comandi tornano al lettore.
+ph_mid:     tst.l MODE                  ; d0 = 1 modo MIDI. Usa solo d0
+            bne pm_no
+            tst.l MASK
+            beq pm_no
+            move.l MS,d0
+            sub.l RXLAST,d0
+            cmp.l #MIDITO,d0
+            bge pm_no
+            moveq #1,d0
+            rts
+pm_no:      moveq #0,d0
+            rts
+ph_all:     move.l MASK,d3              ; d3 = MASK in modo USB; in modo CD conta solo il modo MIDI. Usa d0
+            tst.l MODE
+            bne pa_r
+            bsr ph_mid
+            moveq #0,d3
+            tst.l d0
+            beq pa_r
+            moveq #4,d3                 ; jog: la nasconde ph_jog; tasti: ph_ch
+            cmp.l #8,d2                 ; slider
+            bne pa_r
+            move.b 4(a1),d0
+            eor.l #$5a,d0
+            move.b d0,4(a1)
+pa_r:       rts
+ph_ch:      bsr ph_mid                  ; d1 = tasti da nascondere. Usa d0
+            jsr zb_kh                   ; build 244: move.l CHIDE,d1, e un tasto premuto a pagina aperta resta nascosto finche' si lascia
+            tst.l d0
+            beq pc_r
+            move.l #$ffffff,d1
+pc_r:       rts
+
+; ---------------------------------------------------------------------
+; build 238: il brano continua ad arrivare mentre il CUE e' tenuto (zb_*).
+; - al lancio (zb_g) si sa quale settore viene dopo la riserva (ZBL) e quali blocchi del brano sono gia' in FIFO: da ZBR (seq di ZBL) fino a ZBE
+;   escluso, primo settore che manca. Tra la riserva e la copia del cue restano ZBGAP slot;
+; - in arrivo (zb_in) i blocchi che continuano il brano si tengono nella FIFO anche se la VM aspetta il seguito del cue. La numerazione e' la nostra
+;   (ZBO = scarto da quella dell'RP), cosi' la FIFO resta contigua qualunque giro faccia l'RP;
+; - tenuto il CUE, un settore per giro del servo passa dalla FIFO alla fine della riserva (zb_1): ZHW avanza;
+; - al ritorno il firmware chiede il brano qualche settore prima di ZHW (zb_sk): e' ancora nella FIFO. All'RP va comunque il DRV_SEEK, col primo
+;   settore che manca (ZBE); da li' si accetta solo il blocco ZBE (ZBG), finche' ZBNOK di fila dicono che l'RP e' sul brano;
+; - nell'anello entra solo il settore della posizione (zb_vf), sempre: un blocco estraneo in coda alla FIFO aspetta o si butta.
+; ---------------------------------------------------------------------
+ZBA:        dc.l 0                      ; 1 = ZBL, ZBR, ZBE validi
+ZBL:        dc.l 0                      ; lba del settore che va nello slot ZHW
+ZBE:        dc.l 0                      ; primo lba del brano non ancora arrivato
+ZBR:        dc.l 0                      ; seq (nostro) di ZBL
+ZBO:        dc.l 0                      ; seq dell'RP - seq nostro
+ZBJ:        dc.l 0                      ; 1 = il prossimo seek e' il ritorno dal CUE, 2 = chiesto, giunzione non ancora fatta dal firmware
+ZBG:        dc.l 0                      ; 1 = si accetta solo ZBE, 2 = al ritorno il brano non era in FIFO
+ZBT:        dc.l 0                      ; ora dell'ultimo DRV_SEEK di ritorno
+ZBN:        dc.l 0                      ; blocchi buoni di fila
+ZBW:        dc.l 0                      ; 1 = da richiedere: dopo ZBTM ms arrivano ancora blocchi inutili
+ZBP:        dc.l 0                      ; 1 = DRV_SEEK di ritorno da mandare
+ZBX:        dc.l 0                      ; $80 = ZBE e' gia' arrivato (o passato) e si e' buttato: il ritorno parte col bit 7, l'RP non puo' "continuare"
+ZBF:        dc.l -1                     ; slot del primo blocco estraneo lasciato entrare (riserva finita aspettando il cue), -1 = nessuno
+ZBFL:       dc.l 0                      ; lba che ci andava
+ZBH:        dc.l 0                      ; da quando un blocco estraneo ferma la VM, 0 = no
+ZBM:        dc.l 0                      ; diagnostica: blocchi estranei fermati, lanci senza brano in arrivo, settori aggiunti
+ZBMF:       dc.l 0
+ZBK:        dc.l 0                      ; richieste ripetute a linea muta
+ZBMC:       dc.l 0
+
+; d_pcm: d0 = lba, d1 = seq dell'RP. Al posto di tst.l VWAIT / beq dpc_a
+zb_in:      addq.l #4,sp
+            move.l d1,d3
+            sub.l ZBO,d1
+            and.l #$ffff,d1
+            tst.l ZEX
+            bne zb_ix
+zbi_9:      move.l ZHMA,d2              ; CUE tenuto, passaggio fatto
+            subq.l #1,d2
+            bne zbi_0
+            move.l ZSP,d2
+            subq.l #1,d2
+            bne zbi_c
+zbi_0:      tst.l ZBA
+            beq zbi_f
+            move.l ZBE,d2
+            cmp.l ZBL,d2
+            bgt zbi_1
+            cmp.l d0,d2
+            beq zbi_2
+            move.l ZBG,d2               ; niente di utile in FIFO: il brano puo' ripartire fino a 45 settori prima
+            subq.l #1,d2
+            beq zbi_f
+            move.l ZBL,d2
+            sub.l d0,d2
+            cmp.l #45,d2
+            bhi zbi_f
+            move.l d0,ZBE
+            add.l VWSEQ,d2
+            and.l #$ffff,d2
+            move.l d2,ZBR
+            bra zbi_e
+zbi_2:      cmp.l ZBL,d0
+            bne zbi_e
+            tst.l VWAIT                 ; in attesa del seguito VWSEQ sta fermo: la fila prosegue da ZBR
+            bne zbi_e
+            move.l VWSEQ,d2
+            move.l d2,ZBR
+            bra zbi_e
+zbi_1:      cmp.l d0,d2
+            bne zbi_f
+zbi_e:      move.l ZBR,d1               ; il blocco che manca: seq nostro
+            add.l ZBE,d1
+            sub.l ZBL,d1
+            and.l #$ffff,d1
+            sub.l d1,d3
+            and.l #$ffff,d3
+            move.l d3,ZBO
+            lea -8(sp),sp
+            movem.l d0-d1,(sp)
+            bsr zbi_n
+            movem.l (sp),d0-d1
+            lea 8(sp),sp
+            tst.l VWAIT
+            bne zbi_w
+            move.l VWSEQ,d2             ; entrato per la via normale?
+            sub.l d1,d2
+            and.l #$ffff,d2
+            subq.l #1,d2
+            beq zbi_ok
+            rts
+; CUE tenuto. Col seguito (o il brano) in corso entra solo il blocco dopo l'ultimo: il brano puo' passare proprio sul seguito e i doppioni non devono
+; entrare. Fino a 8 mancanti = persi sulla linea: si va avanti (zb_vf). In attesa del seguito, i due settori dopo il bersaglio non la chiudono
+zbi_c:      tst.l VWAIT
+            bne zbi_c3
+            lea -8(sp),sp
+            movem.l d0-d1,(sp)
+            move.l VWSEQ,d0
+            subq.l #1,d0
+            bsr zb_lb
+            move.l d0,d2
+            movem.l (sp),d0-d1
+            lea 8(sp),sp
+            addq.l #1,d2
+            sub.l d0,d2                 ; 0 = di seguito
+            bgt zbi_r
+            jsr zb_yc                   ; build 244: cmp.l #-8,d2, e oltre 8 mancanti il seguito si richiede
+            blt zbi_r
+            move.l VWSEQ,d1
+            sub.l d2,d1
+            and.l #$ffff,d1
+            cmp.l ZBE,d0                ; continua anche il brano, nella stessa fila
+            bne zbi_c2
+            tst.l ZEX                   ; brano stimato: stesso numero, altro punto
+            bne zbi_c2
+            tst.l ZBA
+            beq zbi_c2
+            move.l ZBR,d2
+            add.l ZBE,d2
+            sub.l ZBL,d2
+            and.l #$ffff,d2
+            cmp.l d1,d2
+            beq zbi_e
+zbi_c2:     sub.l d1,d3
+            and.l #$ffff,d3
+            move.l d3,ZBO
+            bra zb_da
+zbi_c3:     move.l d0,d2
+            sub.l VWLBA,d2
+            subq.l #1,d2
+            cmp.l #2,d2
+            bhs zbi_0
+            tst.l ZBA
+            beq zbi_r
+            cmp.l ZBE,d0
+            blt zbi_r
+            bgt zbi_x
+            move.l ZBR,d1
+            add.l ZBE,d1
+            sub.l ZBL,d1
+            and.l #$ffff,d1
+            sub.l d1,d3
+            and.l #$ffff,d3
+            move.l d3,ZBO
+zbi_w:      move.l d1,d2
+            and.l #255,d2
+            lsl.l #2,d2
+            add.l #VLBAT,d2
+            move.l d2,a1
+            cmp.l (a1),d0
+            beq zbi_ok
+            move.l ZBE,d2               ; al massimo ZBMAX blocchi in FIFO oltre ZHW, il resto si perde (l'RP riparte da ZBE)
+            sub.l ZBL,d2
+            cmp.l #ZBMAX,d2
+            bge zbi_x
+            move.l d0,(a1)
+            move.l d1,d0
+            and.l #255,d0
+            bsr mul2352
+            add.l #STG,d0
+            move.l d0,a1
+            jsr zt_hook                 ; come in dpc_a: compresso = decodificato e copia saltata (16 byte)
+            move.l #1176,d2
+zbi_l:      move.w (a0)+,d0
+            move.w d0,(a1)+
+            subq.l #1,d2
+            bne zbi_l
+zbi_ok:     addq.l #1,ZBE
+            addq.l #1,ZBN
+            clr.l ZBX
+zbi_r:      rts
+zbi_x:      move.l #$80,d2
+            move.l d2,ZBX
+            rts
+zbi_f:      move.l ZBG,d2               ; blocco che non continua il brano
+            beq zbi_n
+            bsr zb_lc
+            beq zbi_f1
+            bra zb_da
+zbi_f1:     move.l ZBG,d2
+            clr.l ZBN
+            lea -8(sp),sp
+            movem.l d4-d5,(sp)
+            move.l ZBE,d4               ; punto chiesto all'RP
+            subq.l #1,d2
+            beq zbi_g
+            tst.l VWAIT
+            beq zbi_h
+            move.l VWLBA,d4
+            addq.l #3,d4
+zbi_g:      move.l d4,d5                ; quelli subito prima sono la storia che l'RP manda sempre
+            sub.l d0,d5
+            subq.l #1,d5
+            cmp.l #45,d5
+            bls zbi_h
+            move.l #ZBTM,d5
+            tst.l d2                    ; ZBG = 2 e il brano prosegue oltre il punto chiesto: l'RP non e' tornato indietro, si insiste prima
+            beq zbi_t
+            sub.l d0,d4
+            add.l #300,d4
+            bmi zbi_t
+            cmp.l #300,d4
+            bge zbi_t
+            moveq #100,d5
+zbi_t:      move.l d5,d4
+            move.l MS,d5
+            sub.l ZBT,d5
+            cmp.l d4,d5
+            blt zbi_h
+            moveq #1,d4
+            move.l d4,ZBW
+zbi_h:      movem.l (sp),d4-d5
+            lea 8(sp),sp
+            tst.l d2
+            beq zbi_r                    ; ZBG = 1: scartato
+zbi_n:      tst.l ZEX
+            bne zb_iy
+zbi_n1:     tst.l VWAIT
+            bne dpc_b
+; blocco d1 dopo un vuoto: le voci saltate non valgono niente (-1), prima che VWSEQ le renda visibili. Usa d2-d3/a1
+zb_da:      move.l d1,d2
+            sub.l VWSEQ,d2
+            and.l #$ffff,d2
+            beq dpc_a
+            cmp.l #256,d2
+            bhs dpc_a
+zbda_1:     move.l d1,d3
+            sub.l d2,d3
+            and.l #255,d3
+            lsl.l #2,d3
+            add.l #VLBAT,d3
+            move.l d3,a1
+            moveq #-1,d3
+            move.l d3,(a1)
+            subq.l #1,d2
+            bne zbda_1
+            bra dpc_a
+
+; seek della VM a d2 (sr alzato): seq da cui ripartire o -1
+zb_sk:      clr.l ZLE
+            clr.l ZDT
+            lea -20(sp),sp
+            movem.l d1/d3-d5/a0,(sp)
+            move.l ZBJ,d0
+            beq zbk_o
+            subq.l #1,d0
+            beq zbk_1
+            tst.l ZDL                   ; lancio con PLAY a ritorno gia' chiesto ma non ancora arrivato: il seek e' il seguito del cue, non il ritorno
+            beq zbk_2
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbk_o
+            bra zbk_2
+zbk_1:      clr.l ZDL                   ; tocco lasciato prima che il firmware chiedesse il seguito: non lo chiede piu'
+zbk_2:      move.l ZBJ,d0
+            clr.l ZEW
+            tst.l ZBA
+            beq zbk_v
+            move.l ZBL,d1
+            sub.l d2,d1
+            cmp.l #40,d1
+            bhi zbk_x
+            move.l ZBR,d4
+            sub.l d1,d4
+            and.l #$ffff,d4             ; d4 = seq di d2
+            move.l ZBE,d5
+            sub.l d2,d5                 ; d5 = blocchi da d2 a ZBE
+            ble zbk_m
+            cmp.l #256,d5
+            bgt zbk_m
+            move.l d2,d3
+            move.l d4,d1
+zbk_l:      move.l d1,d0
+            and.l #255,d0
+            lsl.l #2,d0
+            add.l #VLBAT,d0
+            move.l d0,a0
+            cmp.l (a0),d3
+            bne zbk_m
+            addq.l #1,d3
+            addq.l #1,d1
+            subq.l #1,d5
+            bne zbk_l
+            and.l #$ffff,d1
+            move.l d1,VWSEQ
+            move.l ZBJ,d0
+            subq.l #1,d0
+            bne zbk_h2                   ; il firmware ripete il seek: l'RP e' gia' avvisato
+            bsr zb_ret
+            moveq #1,d0
+            move.l d0,ZBG
+            add.l ZBX,d0
+            move.l d0,ZBP
+zbk_h2:     move.l d4,d0
+            bra zbk_r
+zbk_m:      move.l ZBL,d0               ; non c'e' tutto: lo rimanda l'RP da d2
+            move.l d0,ZBE
+zbk_m1:     move.l ZBJ,d0
+            subq.l #1,d0
+            bne zbk_m2
+            bsr zb_ret
+            moveq #2,d0
+            move.l d0,ZBG
+            tst.l d5                    ; > 0: d2 era gia' arrivato e non c'e' piu', l'RP deve tornare indietro (segno $81)
+            ble zbk_m3
+            clr.l ZDR
+zbk_m3:     move.l d2,VNEAR             ; la richiesta parte sempre: niente attesa "vicina"
+zbk_m2:     moveq #-1,d0
+zbk_r:      movem.l (sp),d1/d3-d5/a0
+            lea 20(sp),sp
+            tst.l d0
+            rts
+zbk_v:      subq.l #1,d0                ; ritorno senza ZBL sicuro: quel che c'e' in FIFO, ma l'RP si avvisa lo stesso
+            bne zbk_x
+            moveq #1,d5
+            bsr vfifo_find
+            move.l d0,d4
+            bmi zbk_m1
+            move.l VWSEQ,d1
+            move.l d1,ZBR
+            sub.l d4,d1
+            and.l #$ffff,d1
+            add.l d2,d1
+            move.l d1,ZBL
+            move.l d1,ZBE
+            moveq #1,d0
+            move.l d0,ZBA
+            bsr zb_ret
+            moveq #1,d0
+            move.l d0,ZBG
+            move.l #$81,d0              ; i blocchi dopo sono arrivati e si sono buttati
+            move.l d0,ZBP
+            clr.l ZBJ                   ; ZBL non e' il settore di ZHW: alla ripressione si ricalcola
+            bra zbk_h2
+zbk_o:      move.l ZDL,d0               ; il primo seek dopo un lancio e' il seguito
+            move.l d0,ZDT
+            clr.l ZDL
+            bsr zb_ew
+            move.l ZHMA,d0              ; col CUE tenuto e' il seguito: il brano continua ad arrivare
+            subq.l #1,d0
+            beq zbk_s
+zbk_x:      clr.l ZBA
+            clr.l ZBJ
+            clr.l ZBG
+zbk_n:      bsr zb_ff
+            tst.l d0
+            bpl zbk_r
+            tst.l ZDT                   ; seguito di un cue che diventa il brano
+            beq zbk_r
+            move.l d2,VNEAR
+            bra zbk_r
+zbk_s:      bsr zb_ff                   ; seguito: i settori doppi si prendono dall'anello, all'RP si chiede quello dopo (d2 avanza)
+            tst.l d0
+            bpl zbk_r
+            bsr zb_lo
+            tst.l ZDT
+            bne zbk_s1
+            bsr zb_ff                   ; seguito gia' cominciato (fine finestra): dopo quelli dell'anello si riprende dalla FIFO
+            tst.l d0
+            bpl zbk_r
+zbk_s1:     move.l d2,VNEAR             ; si chiede sempre: il blocco puo' arrivare di suo, ma se mancano piu' di ~20 settori arriva tardi e l'uscita si spegne
+            bra zbk_m2
+zb_ret:     moveq #2,d0
+            move.l d0,ZBJ
+            move.l d0,ZDR
+            clr.l ZBW
+            clr.l ZBN
+            moveq #-1,d0                ; il prossimo seek parte anche se e' allo stesso punto entro 1,5 s (seguito dello stesso cue)
+            move.l d0,VSEEKL
+            clr.l ZBK
+            move.l MS,d0
+            move.l d0,ZBT
+            rts
+
+; al posto di addq.l #1,VCHIT
+zb_hit:     addq.l #1,VCHIT
+            move.l ZBP,d0               ; 1 o $81
+            beq zbi_r
+            clr.l ZBP
+            move.l ZBE,d1
+; DRV_SEEK di ritorno: d0 = 1, o $81 se ripetuto, d1 = P, primo settore che manca. Con i 24 di storia di sempre, meno a inizio disco
+zb_drv:     clr.l ZDR
+            lsl.l #8,d0
+            addq.l #3,d0
+            sub.l #24,d1
+            bge zbd_1
+            add.l #24,d1
+            lsl.l #8,d1
+            lsl.l #8,d1
+            add.l d1,d0
+            moveq #0,d1
+            bra vsend_drv
+zbd_1:      add.l #$180000,d0
+            bra vsend_drv
+
+; ogni giro della VM
+; Cue non pronto in lancio (ZSP = 1) col ritorno di prima ancora da chiudere (ZBG): i suoi blocchi entrano in coda alla FIFO, dove zsv_n li
+; cerca, anche se il brano sta aspettando il suo primo blocco. Il primo rifa' la numerazione. Z = 1: il blocco non e' del cue. Usa d2
+zb_lc:      move.l ZSP,d2
+            subq.l #1,d2
+            bne zblc_n
+            tst.l ZEX                   ; brano stimato: vale solo coi numeri esatti, che l'RP annuncia prima dei blocchi del cue
+            beq zblc_0
+            tst.l ZEM
+            beq zblc_n
+zblc_0:     move.l d0,d2
+            add.l #150,d2
+            sub.l ZSPF,d2
+            beq zblc_1
+            cmp.l #59,d2
+            bhs zblc_n
+            moveq #1,d2
+            rts
+zblc_1:     move.l VWSEQ,d1
+            sub.l d1,d3
+            and.l #$ffff,d3
+            move.l d3,ZBO
+            moveq #1,d2
+            rts
+zblc_n:     moveq #0,d2
+            rts
+zb_t:       bsr zb_ys
+            move.l ZSP,d0               ; cue in lancio: nessuna richiesta del brano, l'RP lascerebbe il cue
+            subq.l #1,d0
+            beq zbi_r
+            move.l ZBG,d0
+            beq zbi_r
+            subq.l #1,d0
+            beq zbt_1
+            tst.l VWAIT                 ; brano arrivato: da qui solo blocchi di seguito
+            bne zbt_1
+            moveq #1,d1
+            tst.l ZBA
+            bne zbt_0
+            moveq #0,d1
+zbt_0:      move.l d1,ZBG
+            clr.l ZBW
+            rts
+zbt_1:      tst.l ZBW
+            beq zbt_2
+            clr.l ZBW
+            move.l MS,d1
+            move.l d1,ZBT
+            tst.l d0
+            beq zbt_4
+            move.l #$81,d0
+            move.l VWLBA,d1
+            bra zb_drv
+zbt_4:      move.l #$81,d0
+            move.l ZBE,d1
+            bra zb_drv
+zbt_2:      move.l ZBN,d0
+            cmp.l #ZBNOK,d0
+            blt zbt_3
+            move.l MS,d0
+            sub.l ZBT,d0
+            cmp.l #600,d0
+            blt zbi_r
+            clr.l ZBG
+            rts
+zbt_3:      move.l VRSEQ,d0             ; FIFO vuota e linea muta da 2 s: richiesta persa, si ripete (al massimo tre volte: a fine disco non c'e' altro)
+            cmp.l VWSEQ,d0
+            bne zbi_r
+            move.l MS,d0
+            sub.l ZBT,d0
+            cmp.l #2000,d0
+            blt zbi_r
+            move.l ZBK,d0
+            subq.l #3,d0
+            bge zbi_r
+            addq.l #1,ZBK
+            moveq #1,d0
+            move.l d0,ZBW
+            rts
+
+; FIFO della VM: Z = 1 vuota. d0 = VWSEQ, d7 = VL. Un blocco che non e' quello della posizione non entra nell'anello
+zb_vf:      clr.l ZLO
+            bsr zb_gu
+            beq zbi_r
+            tst.l ZLE
+            bne zb_lf
+zb_vf0:     cmp.l VRSEQ,d0
+            beq zbi_r
+            lea -20(sp),sp
+            movem.l d1-d2/d4-d5/a0,(sp)
+            move.l VRSEQ,d0
+            bsr zb_lb
+            sub.l d7,d0
+            add.l #150,d0               ; 0..2: il primo blocco dopo un seek puo' essere fino a 2 dopo il bersaglio
+            cmp.l #2,d0
+            bhi zbv_1
+zbv_y:      clr.l ZBH
+            moveq #1,d0
+            bra zbv_r
+zbv_1:      addq.l #1,ZBM
+            move.l VRSEQ,d1             ; piu' avanti nella FIFO c'e'? quelli prima sono doppioni
+            move.l VWSEQ,d2
+            move.l d7,d4
+            sub.l #150,d4               ; d4 = settore che serve
+            moveq #0,d5
+zbv_5:      addq.l #1,d5
+            addq.l #1,d1
+            and.l #$ffff,d1
+            cmp.l d1,d2
+            beq zbv_6
+            move.l d1,d0
+            bsr zb_lb
+            sub.l d4,d0
+            bne zbv_7
+            move.l d1,VRSEQ
+            bra zbv_y
+zbv_7:      cmp.l d5,d0                 ; il blocco dopo e' al suo posto: quello che serve e' andato perso sulla linea, un settore di silenzio
+            bne zbv_5
+            cmp.l #8,d5
+            bgt zbv_5
+            move.l VRSEQ,d0
+            bsr zb_lb
+            move.l d4,(a0)
+            move.l VRSEQ,d0
+            and.l #255,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #STG,d0
+            move.l d0,a0
+            move.l #588,d0
+zbv_8:      clr.l (a0)+
+            subq.l #1,d0
+            bne zbv_8
+            bra zbv_y
+zbv_6:      move.l ZSP,d0
+            subq.l #1,d0
+            bne zbv_2
+            move.l RINGWR,d0            ; si aspetta il cue (blocchi dell'RP al posto del brano). Il passaggio vuole una lettura viva: con la
+            sub.l RINGRD,d0             ; riserva alla fine si suona il cue che c'e'. Al massimo 3 s (zsv_old)
+            bsr zbp_2
+            cmp.l #12,d0
+            bge zbv_n
+            tst.l ZBF
+            bpl zbv_z
+            bsr zb_p
+            move.l d0,ZBF
+            move.l d4,ZBFL
+zbv_z:      clr.l ZBH                   ; un blocco estraneo entra: la posizione resta quella, il ritorno riparte da ZBF
+            moveq #1,d0
+            bra zbv_r
+zbv_2:      tst.l VPAUSE                ; estraneo in testa: a tempo il settore si richiede all'RP, in qualunque stato
+            bne zbv_0
+            tst.l VWAIT
+            bne zbv_0
+            move.l ZBH,d0
+            bne zbv_4
+            move.l MS,d0
+            moveq #1,d1
+            or.l d1,d0
+            move.l d0,ZBH
+            bra zbv_n
+zbv_4:      move.l MS,d1
+            sub.l d0,d1
+            move.l #4000,d2             ; tasto del cue in corso (via lunga): i blocchi del cue servono al firmware
+            tst.l CUEOP
+            bne zbv_9
+            jsr zb_vd                   ; build 244: move.l #1000,d2, ma dopo un buco del brano non si aspetta
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbv_9
+            move.l #150,d2              ; CUE tenuto: davanti ci sono al massimo i settori del cue
+zbv_9:      cmp.l d2,d1
+            blt zbv_n
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbv_a
+            move.l VRSEQ,d0             ; il brano tenuto da parte non si tocca
+            move.l d0,VWSEQ
+            move.l d4,VWLBA             ; di nuovo in attesa di quel settore, come alla prima richiesta: puo' essere il primo del seguito
+            move.l d4,VSEEKL
+            move.l MS,d0
+            move.l d0,VWT0
+            moveq #1,d0
+            move.l d0,VWAIT
+            move.l d4,d1
+            bsr zb_dq
+            bra zbv_0
+zbv_a:      bsr zb_cut
+            bsr zb_ret
+            clr.l ZBJ
+            move.l #$81,d0
+            move.l ZBE,d1
+            bsr zb_drv
+zbv_0:      clr.l ZBH
+zbv_n:      moveq #0,d0
+zbv_r:      movem.l (sp),d1-d2/d4-d5/a0
+            lea 20(sp),sp
+            tst.l d0
+            rts
+zb_lb:      and.l #255,d0               ; seq -> lba del blocco. Usa a0
+            lsl.l #2,d0
+            add.l #VLBAT,d0
+            move.l d0,a0
+            move.l (a0),d0
+            rts
+zb_p:       move.l VPS,d0               ; slot dove la VM scrive il prossimo settore
+            add.l VPH,d0
+zbp_1:      cmp.l #RINGLEN,d0
+            blt zbp_r
+            sub.l #RINGLEN,d0
+            bra zbp_1
+zbp_r:      rts
+zbp_2:      tst.l d0                    ; d0 = differenza tra due slot, sul giro dell'anello
+            bge zbp_r
+            add.l #RINGLEN,d0
+            rts
+
+; FIFO fino all'ultimo blocco che continua il brano; il resto si butta e si aspetta ZBE. Usa d0-d2/a0
+zb_cut:     lea -4(sp),sp
+            move.l d4,(sp)
+            move.w sr,d4
+            move.w #$2700,sr
+            move.l VRSEQ,d1
+            move.l VL,d2
+            sub.l #150,d2
+            sub.l VSKIP,d2              ; con dei ritardatari in testa (VSKIP) la FIFO comincia prima
+zbc_1:      cmp.l VWSEQ,d1
+            beq zbc_2
+            move.l d1,d0
+            bsr zb_lb
+            cmp.l d0,d2
+            bne zbc_2
+            addq.l #1,d2
+            addq.l #1,d1
+            and.l #$ffff,d1
+            bra zbc_1
+zbc_2:      move.l d1,VWSEQ
+            move.l d1,ZBR
+            move.l d2,ZBL
+            move.l d2,ZBE
+            moveq #1,d0
+            move.l d0,ZBA
+            move.l d0,ZBG
+            clr.l ZBJ
+            move.w d4,sr
+            move.l (sp)+,d4
+            rts
+
+; rilascio (zh_1a): d0 = ZSP. In fase 1 il passaggio non c'e' stato: l'RP va avvisato che si resta sul brano, e i blocchi del cue in coda al
+; brano si buttano
+zb_z1:      move.l ZSP,d0
+            subq.l #1,d0
+            bne zbz_r
+            lea -60(sp),sp
+            movem.l d0-d7/a0-a6,(sp)
+            tst.l ZBF
+            bpl zbz_f
+            tst.l VWAIT
+            bne zbz_w
+            bsr zb_cut
+            bsr zb_ret
+            clr.l ZBJ
+            move.l ZBE,d1
+            bra zbz_d
+zbz_w:      bsr zb_ret                  ; il brano stesso si stava aspettando
+            clr.l ZBJ
+            clr.l ZBA
+            moveq #2,d0
+            move.l d0,ZBG
+            move.l VWLBA,d1
+zbz_d:      moveq #1,d0
+            add.l ZBX,d0
+            bsr zb_drv
+            bra zbz_x
+zbz_f:      jsr zb_an                   ; blocchi del cue gia' nell'anello: la scrittura torna alla fine del brano, come dopo un CUE
+            moveq #$20,d0
+            move.b d0,$3005db50
+            moveq #1,d0
+            move.l d0,VPAUSE
+            move.l d0,ZBA
+            move.l d0,ZBJ
+            move.l ZBF,d0
+            move.l d0,RINGWR
+            move.l d0,ZHW
+            move.l ZBFL,d0
+            move.l d0,ZBL
+            move.l d0,ZBE
+            move.l VWSEQ,d0
+            move.l d0,ZBR
+            moveq #-1,d0
+            move.l d0,ZBF
+            moveq #0,d4
+            bsr zb_vc
+zbz_x:      movem.l (sp),d0-d7/a0-a6
+            lea 60(sp),sp
+zbz_r:      move.l ZSP,d0
+            rts
+
+; lancio (zh_g1), scrittura ferma: d0 = settori nell'anello, d5 = slot in lettura. Ritorna d5 = primo slot del cue; ZHW = fine della riserva
+zb_g:       lea -56(sp),sp
+            movem.l d0-d4/d6-d7/a0-a6,(sp)
+            clr.l ZBG
+            clr.l ZBW
+            clr.l ZBP
+            clr.l ZBX
+            clr.l ZLP
+            move.l ZBF,d3
+            moveq #-1,d1
+            move.l d1,ZBF
+            tst.l ZHP
+            beq zbg_o
+            tst.l d3
+            bmi zbg_a
+            move.l ZBFL,d6              ; blocchi del cue nell'anello: la riserva finisce prima
+            move.l d6,ZBE
+            move.l VWSEQ,d1
+            move.l d1,ZBR
+            moveq #1,d4
+            move.l d4,ZLP
+            moveq #0,d4
+            moveq #-1,d2
+            bra zbg_k
+zbg_a:      tst.l ZBJ                   ; ritorno di prima ancora in corso (il firmware non ha collegato gli slot): la riserva finisce dov'era
+            beq zbg_b1                  ; 0: ZHW e ZBL non vanno insieme (primo lancio, o ritorno da zbk_v)
+            move.l ZHW,d3
+            move.l d3,d1
+            sub.l d5,d1
+            bge zbg_1
+            add.l #RINGLEN,d1
+zbg_1:      cmp.l d0,d1
+            bgt zbg_b
+            move.l d3,d0                ; il firmware collega da 0x3005DA78: ZHW - 2, o - 3 se un settore e' entrato insieme al rilascio
+            sub.l $3005da78,d0
+            bsr zbp_2
+            cmp.l #4,d0
+            bhi zbg_2                   ; ancora quello della finestra del cue: ritorno non arrivato, niente di collegato
+            move.l $3005da78,d0
+            bsr zb_vo
+            move.l 12(a0),d1
+            bpl zbg_2                    ; 0: non collegato
+            addq.l #1,d1
+            bmi zbg_b                    ; bit 31: collegato
+zbg_2:      tst.l ZBA                   ; ZBL vale solo con ZBA = 1. Senza, la riserva finisce lo stesso a ZHW, ma il settore dopo lo dice il ritorno
+            beq zbg_n1
+zbg_21:     move.l ZBL,d6
+            moveq #2,d4
+            moveq #-1,d2                ; niente taglio
+            bra zbg_k
+; ZBKM = 300 slot (4 s a pitch 0, 3,4 a +16%): molto piu' di un ritorno dell'RP, e nei 2400 dell'anello ci sta tutto: 300 di riserva, ZBGAP + 2 di posto,
+; fino a 59 di copia, e ne restano oltre 1900 (25 s) al seguito prima di tornare sulla riserva (zh_lost). La storia dietro la lettura si riscrive solo
+; con le tenute lunghe, come prima
+; Ripremuto appena rientrati: ogni ritorno costa ~8 slot (il firmware riscrive gli ultimi settori in una finestra nuova e salta i vecchi col
+; collegamento), quindi tenere quel che la VM ha appena versato farebbe crescere la riserva a ogni tocco. Con la riserva gia' piena si torna alla
+; fine di prima: ZHW, ZBL, ZBR e ZBE sono ancora quelli del ritorno
+zbg_b:      tst.l ZBA
+            beq zbg_b1
+            move.l ZHW,d3
+            cmp.l VPS,d3
+            bne zbg_b1
+            move.l d3,d1
+            sub.l d5,d1
+            bge zbg_b2
+            add.l #RINGLEN,d1
+zbg_b2:     cmp.l (sp),d1
+            bgt zbg_b1
+            cmp.l #ZBKM-ZBCUT,d1
+            bge zbg_21
+zbg_b1:     tst.l VSKIP                 ; a regime: il prossimo slot della VM e' quello del settore VL - 150
+            bne zbg_n
+            bsr zb_p
+            move.l d0,d3
+            sub.l RINGWR,d0
+            cmp.l #-RINGLEN+40,d0
+            bgt zbg_3
+            add.l #RINGLEN,d0
+zbg_3:      cmp.l #RINGLEN-40,d0
+            blt zbg_31
+            sub.l #RINGLEN,d0
+zbg_31:     move.l d0,d4                ; settori scritti e non ancora contati; negativo (-1): il firmware conta gia' lo slot in scrittura, che
+            cmp.l #40,d4                ; dentro ha ancora un giro vecchio
+            bgt zbg_n
+            cmp.l #-4,d4
+            blt zbg_n
+            cmp.l VPH,d4
+            bgt zbg_n
+            move.l VL,d6
+            sub.l #150,d6
+            bsr zb_gj
+            cmp.l #1,d1
+            beq zbg_32                  ; finestra nuova non ancora collegata alla precedente: la riserva finisce con quella
+            bgt zbg_n
+            tst.l VWAIT
+            bne zbg_n
+zbg_32:     move.w sr,d2
+            move.w #$2700,sr
+            move.l VL,d0
+            sub.l #150,d0
+            move.l VRSEQ,d1
+            move.l d6,d7
+            sub.l d0,d7
+            add.l d1,d7
+            and.l #$ffff,d7
+            move.l d7,ZBR
+            move.l d0,d7
+zbg_6:      cmp.l VWSEQ,d1
+            beq zbg_7
+            move.l d1,d0
+            bsr zb_lb
+            cmp.l d0,d7
+            bne zbg_7
+            addq.l #1,d7
+            addq.l #1,d1
+            and.l #$ffff,d1
+            bra zbg_6
+zbg_7:      move.l d7,ZBE
+            move.l d6,ZBL
+            moveq #1,d0
+            move.l d0,ZBA
+            move.w d2,sr
+            moveq #0,d2
+            cmp.l #2,d4                 ; giunzione: gia' verificato
+            bne zbg_40
+            cmp.l VPS,d3
+            beq zbg_k
+zbg_40:     move.l ZBR,d0               ; verifica: l'ultimo slot contiene davvero il blocco prima
+            subq.l #1,d0
+            and.l #255,d0
+            move.l d0,d1
+            dc.w $c2fc,2352             ; mulu.w #2352,d1
+            add.l #STG,d1
+            move.l d1,a1
+            bsr zb_lb
+            addq.l #1,d0
+            cmp.l d0,d6
+            bne zbg_n
+            move.l d3,d0
+            subq.l #1,d0
+            bsr zbp_2
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #$30065a28,d0
+            move.l d0,a0
+            moveq #32,d1
+zbg_5:      move.l (a0)+,d0
+            cmp.l (a1)+,d0
+            bne zbg_n
+            subq.l #1,d1
+            bne zbg_5
+; d3 = slot dopo la riserva, d6 = settore che ci va, d4 = settori prima di d3 di cui rimettere il collegamento
+zbg_k:      move.l d3,ZHW
+            move.l d6,ZBL
+            moveq #1,d0
+            move.l d0,ZBA
+            bsr zb_vc
+            move.l d3,d0
+            sub.l d5,d0
+            bsr zbp_2
+            tst.l d2
+            bmi zbg_9
+            bsr zb_tg
+zbg_9:      move.l ZHW,d5
+            add.l #ZBGAP+2,d5
+            bra zbg_z
+zbg_n:      move.l (sp),d0              ; settore dopo la riserva non sicuro: fino a ZBKM la riserva e' tutta quella scritta, e il settore dopo lo dice il ritorno
+            clr.l ZBA
+            move.l d0,d4
+            add.l d5,d0
+            bsr zbp_1
+            move.l d0,ZHW
+            move.l d4,d0
+            bsr zb_tg                   ; se e' troppa si taglia su un punto sicuro
+            tst.l ZBA
+            bne zbg_9
+zbg_n1:     addq.l #1,ZBMF
+            clr.l ZBA
+            moveq #-1,d0
+            move.l d0,ZBL
+            bra zbg_9
+zbg_o:      clr.l ZBA                   ; da fermo non si torna al brano: posto come prima
+            cmp.l #ZHK,d0
+            ble zbg_o1
+            move.l #ZHK,d0
+zbg_o1:     add.l d5,d0
+            bsr zbp_1
+            move.l d0,ZHW
+            move.l d0,d5
+            addq.l #2,d5
+zbg_z:      clr.l ZBJ
+            move.l d5,d0
+            bsr zbp_1
+            move.l d0,d5
+            movem.l (sp),d0-d4/d6-d7/a0-a6
+            lea 56(sp),sp
+            rts
+; Taglio della riserva a ZBKM slot. d0 = riserva, d5 = slot in lettura. Tra slot e settori non c'e' una differenza fissa: a ogni cambio di finestra e a
+; ogni ritorno il firmware riscrive ~8 settori e salta i vecchi (e zb_pz ne salta fino a 40). Si va quindi avanti dalla lettura per i collegamenti, come
+; il firmware, e si taglia solo su uno slot che si suona davvero: 10 di fila senza salti, tempi uno dopo l'altro e gia' corretti da vqf, contenuto uguale
+; al blocco se e' ancora in FIFO. Il settore dopo lo dice il tempo dell'ultimo. Si cerca da ZBKM a ZBKM + 80; se la riserva passa ZBKM + 80 e li' non c'e'
+; un punto buono, da 200 e da 100; se non c'e' ancora si taglia lo stesso su 10 slot di fila e il settore dopo lo dice il ritorno (0x81): si perde
+; riserva, che l'RP rimanda, mai il posto del seguito. Se i blocchi tagliati sono ancora in FIFO il brano continua da ZBE, altrimenti l'RP riparte dal
+; taglio. Usa tutto tranne d5
+zb_tg:      move.l d0,ZTG
+            moveq #0,d7                 ; 1 = ultima difesa
+            move.l #ZBKM,d2
+zbx_p:      move.l d5,d6                ; d6 = slot, d4 = distanza dalla lettura, d3 = slot di fila senza salti
+            moveq #0,d4
+            moveq #0,d3
+zbx_1:      moveq #ZBCUT,d0
+            add.l d4,d0
+            cmp.l ZTG,d0
+            bge zbx_e
+            tst.l d7
+            bne zbx_2
+            move.l d2,d0
+            add.l #80,d0
+            cmp.l d0,d4
+            bgt zbx_e
+zbx_2:      move.l d6,d0
+            bsr zb_vo
+            move.l 12(a0),d1
+            bpl zbx_3                   ; arrivo di un salto
+            addq.l #1,d1
+            beq zbx_4
+            subq.l #1,d1                ; salto avanti
+            and.l #$fff,d1
+            cmp.l #RINGLEN,d1
+            bge zbx_e
+            move.l d1,d0
+            sub.l d6,d0
+            beq zbx_e                   ; a se' stesso: non si va avanti. Ogni altro salto allunga d4, quindi si finisce sempre
+            bsr zbp_2
+            add.l d0,d4
+            move.l d1,d6
+            moveq #0,d3
+            bra zbx_1
+zbx_3:      moveq #0,d3
+zbx_4:      cmp.l $3005da78,d6          ; salto della finestra in corso non ancora scritto: piu' avanti non si sa
+            bne zbx_5
+            tst.l VPH
+            bne zbx_e
+zbx_5:      addq.l #1,d3
+            addq.l #1,d4
+            move.l d6,d0
+            addq.l #1,d0
+            bsr zbp_1
+            move.l d0,d6
+            cmp.l d2,d4
+            blt zbx_1
+            tst.l d7
+            beq zbx_a
+            cmp.l #ZBKM,d4              ; ultima difesa: comunque non oltre ZBKM
+            bge zbx_u
+zbx_a:      moveq #10,d0
+            cmp.l d0,d3
+            blt zbx_1
+            tst.l d7
+            bne zbx_u
+            move.l d6,d0
+            sub.l VPS,d0
+            bsr zbp_2
+            cmp.l VPH,d0
+            bge zbx_6
+            move.l VPS,d1               ; nella finestra in corso: fin dove vqf ha corretto
+            cmp.l FXP,d1
+            bne zbx_1
+            cmp.l FXN,d0
+            bgt zbx_1
+zbx_6:      moveq #10,d1
+            bsr zbx_t
+            move.l d0,-(sp)
+            moveq #1,d1
+            bsr zbx_t
+            move.l d0,a3
+            sub.l (sp)+,d0
+            moveq #9,d1
+            cmp.l d1,d0
+            bne zbx_3n
+            bsr zbx_c
+            beq zbx_k
+zbx_3n:     moveq #0,d3
+            bra zbx_1
+zbx_e:      move.l ZTG,d0
+            cmp.l #ZBKM+80,d0
+            ble zbx_r
+            tst.l d7
+            bne zbx_u
+            sub.l #100,d2
+            bgt zbx_p
+            moveq #1,d7
+            moveq #100,d2
+            bra zbx_p
+zbx_u:      move.l d6,ZHW
+            addq.l #4,sp                ; il settore dopo non e' sicuro
+            bra zbg_n1
+zbx_r:      rts
+; Z = 1 se lo slot d6 - 1 ha il contenuto del suo blocco, o se il blocco non e' piu' in FIFO; a3 = tempo dello slot
+zbx_c:      tst.l ZBA
+            beq zbx_y
+            move.l ZBL,d1
+            add.l #151,d1
+            sub.l a3,d1                 ; blocchi prima di ZBR
+            ble zbx_y
+            cmp.l #200,d1
+            bgt zbx_y
+            move.l ZBR,d0
+            sub.l d1,d0
+            and.l #255,d0
+            move.l d0,d1
+            dc.w $c2fc,2352             ; mulu.w #2352,d1
+            add.l #STG,d1
+            move.l d1,a1
+            bsr zb_lb
+            add.l #151,d0
+            cmp.l a3,d0
+            bne zbx_y
+            move.l d6,d0
+            subq.l #1,d0
+            bsr zbp_2
+            bsr zb_ba
+            move.l d0,a0
+            moveq #32,d1
+zbx_7:      move.l (a0)+,d0
+            cmp.l (a1)+,d0
+            bne zbx_z
+            subq.l #1,d1
+            bne zbx_7
+zbx_z:      rts
+zbx_y:      moveq #0,d0
+            rts
+zbx_t:      move.l d6,d0                ; tempo dello slot d6 - d1, in frame
+            sub.l d1,d0
+            bsr zbp_2
+            move.l d0,-(sp)
+            jsr $3002eb20
+            addq.l #4,sp
+            rts
+zbx_k:      move.l a3,d7
+            sub.l #150,d7               ; a regime tempo = settore + 151
+            move.w sr,d2
+            tst.l ZBA
+            beq zbx_8
+            move.l ZBL,d1
+            sub.l d7,d1
+            ble zbx_8
+            bsr zb_cb
+            cmp.l d1,d3
+            bne zbx_8
+            move.w #$2700,sr
+            move.l ZBR,d0
+            cmp.l d0,d4                 ; cambiato intanto (blocco arrivato a FIFO vuota)
+            bne zbx_8
+            sub.l d1,d0
+            and.l #$ffff,d0
+            bra zbx_9
+zbx_8:      move.w #$2700,sr
+            move.l d7,ZBE
+            move.l #$80,d0
+            move.l d0,ZBX
+            moveq #1,d0
+            move.l d0,ZBA
+            move.l VWSEQ,d0
+zbx_9:      move.l d0,ZBR
+            move.l d7,ZBL
+            move.l d6,ZHW
+            move.w d2,sr
+            moveq #0,d4                 ; anche le voci prima del nuovo ZHW
+            bra zb_vc
+; d3 = quanti blocchi prima di ZBL (al massimo d1 e 200) sono ancora nella FIFO, uno di seguito all'altro; d4 = ZBR usato. Il seguito di una tenuta lunga
+; riscrive i piu' vecchi. A interrupt aperti: quelle voci non cambiano. Usa a0
+zb_cb:      lea -20(sp),sp
+            movem.l d0-d2/d5-d6,(sp)
+            moveq #0,d3
+            move.l ZBR,d4
+            move.l d4,d2
+            move.l ZBL,d6
+            cmp.l #200,d1
+            ble zbcb_1
+            move.l #200,d1
+zbcb_1:     cmp.l d1,d3
+            bge zbcb_x
+            subq.l #1,d2
+            subq.l #1,d6
+            move.l d2,d0
+            bsr zb_lb
+            cmp.l d0,d6
+            bne zbcb_x
+            addq.l #1,d3
+            bra zbcb_1
+zbcb_x:     movem.l (sp),d0-d2/d5-d6
+            lea 20(sp),sp
+            rts
+zb_vo:      tst.l d0                    ; slot (anche negativo) -> a0 = voce. Usa d0
+            bsr zbp_2
+            lsl.l #4,d0
+            add.l #$305fe114,d0
+            move.l d0,a0
+            rts
+; tempi (e, per gli ultimi d4, collegamento) dei tre slot prima di ZHW: gli ultimi li lascia indietro il firmware, e da li' calcola giunzione e seek
+zb_vc:      lea -28(sp),sp
+            movem.l d1-d6/a0,(sp)
+            moveq #3,d5
+            cmp.l d5,d4
+            ble zbu_1
+            move.l d4,d5
+zbu_1:      move.l VPS,d0               ; vqf si e' fermata prima, col firmware in ritardo a contare: si parte dalla prima voce non corretta (FXP + FXN)
+            cmp.l FXP,d0
+            bne zbu_4
+            add.l FXN,d0
+            sub.l ZHW,d0
+            bgt zbu_5
+            add.l #RINGLEN,d0
+zbu_5:      move.l #RINGLEN,d1          ; d1 = voci da ZHW indietro
+            sub.l d0,d1
+            cmp.l d5,d1
+            ble zbu_4
+            cmp.l VPH,d1
+            bgt zbu_4
+            cmp.l #40,d1
+            bgt zbu_4
+            move.l d1,d5
+; Il firmware collega da ZHW - 2 e solo se li' e 7 slot prima il byte 10 e il bit 2 del byte 11 sono 0 (0x30035360: altrimenti torna indietro fino a 20 slot e il
+; ritorno salta la fine della riserva). 0x300443B4 lo accende negli slot versati a raffica, col tempo stimato; quel tempo vqf l'ha gia' corretto
+zbu_4:      move.l ZHW,d0
+            bsr zb_cf
+            move.l d4,d6
+zbu_2:      move.l ZHW,d0
+            sub.l d5,d0
+            bsr zb_vo
+            cmp.l d6,d5
+            bgt zbu_3
+            moveq #-1,d0
+            move.l d0,12(a0)
+zbu_3:      move.l ZBL,d0
+            sub.l d5,d0
+            bsr zb_tm
+            subq.l #1,d5
+            bne zbu_2
+            movem.l (sp),d1-d6/a0
+            lea 28(sp),sp
+            rts
+zb_cf:      lea -8(sp),sp               ; contrassegni spenti nei 10 slot prima di d0. Usa d0/a0
+            movem.l d1/d6,(sp)
+            move.l d0,d1
+            moveq #10,d6
+zbcf_1:     move.l d1,d0
+            sub.l d6,d0
+            bsr zb_vo
+            clr.b 10(a0)
+            move.b 11(a0),d0
+            and.l #$fb,d0
+            move.b d0,11(a0)
+            subq.l #1,d6
+            bne zbcf_1
+            movem.l (sp),d1/d6
+            lea 8(sp),sp
+            rts
+zb_tm:      lea -16(sp),sp              ; tempo del settore d0 nella voce a0, come a regime (Q della VM + 1). Usa d0
+            movem.l d1-d4,(sp)
+            add.l #151,d0
+            bsr frm2bcd
+            move.b d0,9(a0)
+            lsr.l #8,d0
+            move.b d0,8(a0)
+            lsr.l #8,d0
+            move.b d0,7(a0)
+            movem.l (sp),d1-d4
+            lea 16(sp),sp
+            rts
+
+; ritorno (zh_rit, sr alzato), al posto di clr.l LPON
+zb_rit:     clr.l LPON
+            lea -28(sp),sp
+            movem.l d1-d5/a0-a1,(sp)
+            move.l ZHW,d5
+            move.l d5,d0
+            sub.l ZHS,d0
+            bsr zbp_2
+            moveq #7,d1
+            cmp.l d1,d0
+            blt zbri_x                  ; troppo vicino alla lettura (riserva finita)
+            bsr zb_pz
+            beq zbri_x
+            move.w d6,sr                ; fuori dalla zona protetta: suona ancora il cue
+            move.l ZHV,d0
+            bra zbri_2                  ; build 242: beq. Gli originali stanno in ZHBK, non nell'anello: niente da spostare
+            move.l d0,a0
+            move.l d1,d0
+            addq.l #1,d0
+            bsr zb_ba
+            move.l d0,ZHV
+            move.l d0,a1
+            move.l d1,d2
+            bsr zb_c5
+            move.l d2,d1
+zbri_2:     bsr zb_pu
+            move.l d5,ZHW
+            move.w #$2700,sr
+zbri_x:     movem.l (sp),d1-d5/a0-a1
+            lea 28(sp),sp
+            moveq #1,d0
+            move.l d0,ZBJ
+            clr.l ZBW
+            rts
+
+; giro del servo col CUE (zh_1): un settore del brano dalla FIFO allo slot ZHW. Ritorna d0 = ZHM
+zb_1:       bsr zb_sp
+            bne zb_1r
+            tst.l ZBA
+            beq zb_1r
+            tst.l ZBJ
+            bne zb_1r
+            tst.l ZSKC                  ; un settore per giro in tutto
+            bne zb_1r
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zb_1r
+            move.l ZSP,d0               ; premuto di nuovo, passaggio non ancora fatto
+            subq.l #1,d0
+            beq zb_1r
+            move.l ZBL,d6
+            cmp.l ZBE,d6
+            bge zb_1r
+            move.l ZSPS,d0
+            sub.l ZHW,d0
+            bsr zbp_2
+            cmp.l #3,d0                 ; ZHW + 1 serve al ritorno
+            blt zb_1r
+            move.l ZHW,d0               ; riserva piena: il resto aspetta in FIFO
+            sub.l ZHS,d0
+            bsr zbp_2
+            cmp.l #ZBKM,d0
+            bge zb_1r
+            move.l ZBR,d0
+            bsr zb_lb
+            cmp.l d0,d6
+            bne zb_1r
+            move.l ZBR,d0
+            and.l #255,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #STG,d0
+            move.l d0,a0
+            move.l ZHW,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #$30065a28,d0
+            move.l d0,a1
+            move.l #147,d2
+zb_12:      move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            subq.l #1,d2
+            bne zb_12
+            move.l ZBR,d0
+            bsr zb_lb
+            cmp.l d0,d6
+            bne zb_1r
+            move.l d6,d0
+            add.l #150,d0
+            bsr vm_q
+            move.l ZHW,d0
+            bsr zb_vo
+            lea VQ,a1
+            moveq #11,d0
+zb_13:      move.b (a1)+,d1
+            move.b d1,(a0)+
+            subq.l #1,d0
+            bne zb_13
+            clr.b (a0)+
+            moveq #-1,d0
+            move.l d0,(a0)
+            lea -12(a0),a0
+            move.l ZBL,d0
+            bsr zb_tm
+            move.l ZHW,d0
+            addq.l #1,d0
+            bsr zbp_1
+            move.l d0,ZHW
+            move.w sr,d1
+            move.w #$2700,sr
+            addq.l #1,ZBL
+            move.l ZBR,d0
+            addq.l #1,d0
+            and.l #$ffff,d0
+            move.l d0,ZBR
+            move.w d1,sr
+            addq.l #1,ZBMC
+zb_1r:      move.l ZHMA,d0
+            rts
+
+; rilascio (zh_a), al posto di cmp.l ZHTRK,d0: Z = 1 si torna al brano. Traccia diversa = TRACK premuto, ma anche il cue che suona oltre la fine
+; della sua traccia: lo dice ZTK
+zb_tk:      cmp.l ZHTRK,d0
+            beq zbk_t
+            tst.l ZHP
+            beq zbk_t1
+            tst.l ZTK
+zbk_t:      rts
+zbk_t1:     moveq #1,d0
+            rts
+
+; giunzione tra le finestre di scrittura: il firmware riparte qualche settore indietro e solo dopo l'atterraggio collega lo slot VPS - 2 al suo
+; seguito. Fermandosi prima, il DSP risentirebbe quei settori. d5 = slot in lettura; se manca: d1 = 1, d3 = VPS, d6 = settore che ci va, d4 = 2
+zb_gj:      lea -8(sp),sp
+            movem.l d2/d7,(sp)
+            move.l VPH,d0
+            cmp.l #60,d0
+            bgt zbj_n
+            move.l $3005da78,d7         ; slot da cui il firmware collega: W - 2 dell'ultima finestra
+            addq.l #2,d7
+            move.l d7,d0
+            bsr zbp_1
+            move.l d0,d7
+            move.l d7,d1
+            sub.l d5,d1
+            bge zbj_1
+            add.l #RINGLEN,d1
+zbj_1:      moveq #3,d0
+            cmp.l d0,d1
+            blt zbj_n
+            move.l RINGWR,d0
+            sub.l d5,d0
+            bsr zbp_2
+            addq.l #1,d0
+            cmp.l d0,d1
+            bgt zbj_n
+            move.l d7,d0
+            subq.l #2,d0
+            bsr zb_vo
+            move.l 12(a0),d0
+            bpl zbj_3
+            addq.l #1,d0
+            bmi zbj_n                   ; collegato
+zbj_3:      move.l d7,-(sp)
+            move.l d7,d0
+            subq.l #3,d0
+            bsr zbp_2
+            move.l d0,-(sp)
+            jsr $3002eb20
+            addq.l #4,sp
+            move.l (sp),d7
+            sub.l #149,d0               ; la voce e' il settore + 151, a regime: lo slot VPS - 1 e' 2 dopo
+            move.l d0,a4
+            move.l d7,d0                ; il settore vero si riconosce dal contenuto, tra i blocchi della FIFO (anche gia' letti)
+            subq.l #1,d0
+            bsr zbp_2
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #$30065a28,d0
+            move.l d0,a5
+            move.l VL,d6
+            sub.l #151,d6
+            sub.l VPH,d6                ; d6 = settore prima del primo della finestra nuova
+            moveq #-1,d3
+            moveq #0,d2
+            lea VLBAT,a3
+zbj_6:      move.l (a3)+,d0
+            move.l d0,d7
+            sub.l d6,d0
+            cmp.l #41,d0
+            bhi zbj_8
+            move.l d2,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #STG,d0
+            move.l d0,a1
+            move.l a5,a0
+            moveq #32,d1
+zbj_7:      move.l (a0)+,d0
+            cmp.l (a1)+,d0
+            bne zbj_8
+            subq.l #1,d1
+            bne zbj_7
+            move.l d7,d3
+            move.l a4,d0
+            cmp.l d0,d7                 ; uguale anche il tempo: e' lui (nel silenzio i blocchi sono tutti uguali)
+            beq zbj_9
+zbj_8:      addq.l #1,d2
+            cmp.l #256,d2
+            blt zbj_6
+            moveq #2,d1                 ; non trovato: non sicuro
+            tst.l d3
+            bpl zbj_9
+            addq.l #4,sp
+            bra zbj_r
+zbj_9:      move.l d3,d6
+            addq.l #1,d6
+            move.l (sp)+,d3
+            moveq #2,d4
+            moveq #1,d1
+            bra zbj_r
+zbj_n:      moveq #0,d1
+zbj_r:      movem.l (sp),d2/d7
+            lea 8(sp),sp
+            rts
+
+; numerazione: disco nuovo (d_toc, al posto di clr.l VWSEQ), T_TRIM (move.b RXBUF,d1) e stato della FIFO per l'RP (move.l VRSEQ,d0)
+zb_rs:      clr.l VWSEQ
+            clr.l ZLE
+            clr.l ZXN
+            moveq #-1,d0
+            move.l d0,ZXL
+            clr.l ZBO
+            clr.l ZBA
+            clr.l ZBJ
+            clr.l ZBG
+            clr.l ZBW
+            clr.l ZBP
+            clr.l ZBH
+            rts
+zb_tr:      move.b RXBUF,d1
+            sub.l ZBO,d1
+            and.l #$ffff,d1
+            rts
+zb_vs:      move.l VRSEQ,d0
+            add.l ZBO,d0
+            rts
+
+; Ripresa della scrittura vicino a un cambio di meta' anello (0x300354A8, 0x3002F72E). Negli slot 1-9 e 1201-1209 il firmware fa partire la finestra dallo
+; slot 0 o 1200 e riscrive, spostati, gli ultimi settori della riserva (o del cue copiato) ancora da suonare. Negli ultimi 40 prima di 2390 o 1190 apre una
+; finestra corta: riscrive ~8 settori e il collegamento che li salta lo mette solo quando lo scrittore passa inizio + 10 (0x30039C36). Se la finestra
+; finisce prima il collegamento si perde e quei settori si risentono. Da 2390 e da 1190 a 1200 comincia invece subito l'altra meta', con la finestra intera.
+; Si sposta avanti il punto: gli ultimi 3-4 settori si copiano prima dello slot nuovo e li' si collega la lettura, come fa il firmware tra due finestre.
+; d5 = slot dopo l'ultimo -> d1 = slot nuovo, Z = 1 se non serve
+zb_pz:      moveq #10,d1
+            cmp.l d1,d5
+            blt zbpz_1
+            cmp.l #1150,d5
+            blt zbpz_n
+            move.l #1190,d1
+            cmp.l d1,d5
+            blt zbpz_2
+            cmp.l #1200,d5
+            ble zbpz_n
+            move.l #1210,d1
+            cmp.l d1,d5
+            blt zbpz_2
+            cmp.l #2350,d5
+            blt zbpz_n
+            move.l #2390,d1
+            cmp.l d1,d5
+            blt zbpz_2
+zbpz_n:     moveq #0,d1
+            rts
+zbpz_1:     tst.l d5
+            rts
+zbpz_2:     tst.l d1
+            rts
+; al posto di move.l d5,RINGWR (zsv_c): fine della copia del cue
+zb_pw:      lea -8(sp),sp
+            movem.l d0-d1,(sp)
+            bsr zb_xo
+            beq zbpw_2
+            bsr zb_pz
+            beq zbpw_1
+            bsr zb_pu
+zbpw_1:     move.l d4,d0                ; d4 = settore (assoluto) dopo l'ultimo copiato
+            sub.l #150,d0
+            move.l d0,ZLL
+            move.l d5,ZLW
+            moveq #-1,d0
+            move.l d0,ZDS
+            move.l d0,ZDL
+            move.l ZHMA,d0              ; lancio con PLAY: un ritorno di prima non vale piu', il prossimo seek e' il seguito (col CUE lo azzera gia' zb_g)
+            subq.l #1,d0
+            beq zbpw_3
+            clr.l ZBJ
+zbpw_3:     clr.l ZLS
+            clr.l ZTK
+            clr.l ZIN
+            movem.l (sp),d0-d1
+            lea 8(sp),sp
+            move.l d5,RINGWR
+            rts
+zbpw_2:     moveq #1,d0                 ; il resto del cue subito dopo, nella stessa chiamata del servo (zb_xc)
+            move.l d0,ZXW
+            bra zbpw_1
+zb_pu:      lea -48(sp),sp
+            movem.l d0-d4/d6-d7/a0-a4,(sp)
+            move.l d1,d7                ; d7 = slot nuovo, d6 = destinazione, d4 = sorgente
+            move.l d1,d6
+            move.l d5,d4
+            subq.l #1,d4
+            bge zbpu_1
+            add.l #RINGLEN,d4
+zbpu_1:     moveq #0,d5
+zbpu_2:     bsr zb_pp                   ; d3 = slot che si suona prima di d4
+            subq.l #1,d6
+            move.l d4,d0
+            bsr zb_ba
+            move.l d0,a0
+            move.l d6,d0
+            bsr zb_ba
+            move.l d0,a1
+            move.l #147,d2
+zbpu_3:     move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            subq.l #1,d2
+            bne zbpu_3
+            move.l d4,d0
+            bsr zb_vo
+            move.l a0,a1
+            move.l d6,d0
+            bsr zb_vo
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            moveq #-1,d0
+            move.l d0,(a0)
+            move.l d3,d4
+            addq.l #1,d5
+            moveq #3,d0
+            cmp.l d0,d5
+            blt zbpu_2
+            bgt zbpu_4
+            move.l d4,d0                ; quello prima ha gia' il collegamento all'indietro: se ne copia un altro
+            bsr zb_vo
+            move.l 12(a0),d0
+            and.l #$fff00000,d0
+            cmp.l #$01f00000,d0
+            beq zbpu_2
+zbpu_4:     move.l d6,d0
+            bsr zb_vo
+            move.l d4,d0
+            or.l #$01f80000,d0
+            move.l d0,12(a0)
+            move.l d4,d0
+            bsr zb_vo
+            move.l d6,d0
+            or.l #$80000000,d0
+            move.l d0,12(a0)
+            move.l d7,d0                ; gli slot saltati prima del punto nuovo possono avere ancora il bit 2 acceso: il firmware guarda anche 7 slot prima, e dopo
+            bsr zb_cf                   ; 20 rifiuti collega dall'inizio della finestra di prima (0x300353F2), saltando la fine della riserva
+            move.l d7,d5
+            movem.l (sp),d0-d4/d6-d7/a0-a4
+            lea 48(sp),sp
+            rts
+zb_pp:      move.l d4,d0
+            bsr zb_vo
+            move.l 12(a0),d3
+            move.l d3,d0
+            and.l #$fff00000,d0
+            cmp.l #$01f00000,d0
+            bne zbpp_1
+            and.l #$fff,d3
+            rts
+zbpp_1:     move.l d4,d3
+            subq.l #1,d3
+            bge zbpp_2
+            add.l #RINGLEN,d3
+zbpp_2:     rts
+zb_ba:      dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #$30065a28,d0
+            rts
+zb_c5:      moveq #64,d1
+            add.l d1,d1
+zbc5_1:      move.l (a0)+,d0
+            move.l d0,(a1)+
+            subq.l #1,d1
+            bne zbc5_1
+            rts
+
+; tick, cue_tick, al posto di cmp.l CUETRK,d0: col CUE tenuto un cue puo' passare la fine della sua traccia, la pagina resta aperta
+zb_ct:      cmp.l CUETRK,d0
+            beq zbct_r
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbct_1
+            tst.l ZHP
+            beq zbct_1
+            move.l MS,d0
+            move.l d0,ZBCT
+zbct_1:     move.l MS,d0                ; al ritorno il firmware rimette la traccia qualche ms dopo
+            sub.l ZBCT,d0
+            cmp.l #300,d0
+            bcs zbct_0
+            moveq #1,d0
+            rts
+zbct_0:     cmp.l d0,d0
+zbct_r:     rts
+            nop
+ZBCT:       dc.l -1000
+
+; ---------------------------------------------------------------------
+; Aggiunta: settori 42-58 di un cue (il scelto), per dare all'RP il tempo di cercare il seguito. Stesso messaggio dei posti (posto 0-5, indice 42-58),
+; ammessi solo a posto completo e in ordine; vale per il cue (lba), non per il posto; chiederla per un altro cue la riassegna. Memoria: i 4 settori
+; liberi in fondo ai posti e 10 dopo (tabella dei file MP3 del firmware fino a 0x305FC6CA, zcd_q la azzera uscendo) e 3 dopo ZSPB (buffer del
+; decoder MP3, come PFBUF, fino a 0x3078C9C8)
+; ---------------------------------------------------------------------
+ZXL:        dc.l -1                     ; lba del cue, -1 = libera
+ZXN:        dc.l 0                      ; settori arrivati
+ZXW:        dc.l 0                      ; 1 = da copiare nell'anello dopo i primi 42
+; al posto di cmp.l #PFN,d4 (pz_lnp): d3 = lba del cue, d4 = indice, a3 = voce del posto
+zb_xi:      cmp.l #PFN,d4
+            blt zbxi_r
+            cmp.l #PFN+ZXK,d4
+            blt zbxi_1
+            cmp.l #255,d4               ; posto svuotato
+            bne zbxi_e
+            move.l (a3),d0
+            cmp.l ZXL,d0
+            bne zbxi_e
+            moveq #-1,d0
+            move.l d0,ZXL
+zbxi_e:     cmp.l #PFN,d4
+zbxi_r:     rts
+zbxi_1:     cmp.l (a3),d3
+            bne zbxi_x
+            move.l 4(a3),d0
+            cmp.l #PFN,d0
+            bne zbxi_x
+            cmp.l ZXL,d3
+            beq zbxi_2
+            cmp.l #PFN,d4
+            bne zbxi_x
+            clr.l ZXN
+            move.l d3,ZXL
+zbxi_2:     move.l ZXN,d0
+            add.l #PFN,d0
+            cmp.l d0,d4
+            bne zbxi_x
+            move.l ZXN,d0
+            bsr zb_xa
+            move.l d0,a1
+            lea RXBUF+6,a0
+            move.l RXTYPE,d0
+            cmp.l #$a2,d0
+            bne zbxi_3
+            move.l RXLEN,d0
+            subq.l #6,d0
+            jsr PZDEC
+            bra zbxi_5
+zbxi_3:     move.l #1176,d2
+zbxi_4:     move.w (a0)+,d0
+            move.w d0,(a1)+
+            subq.l #1,d2
+            bne zbxi_4
+zbxi_5:     addq.l #1,ZXN
+zbxi_x:     addq.l #4,sp
+            movem.l (sp),d0-d7/a0-a6
+            lea 60(sp),sp
+            moveq #0,d0
+            rts
+zb_xa:      cmp.l #14,d0                ; settore 0-16 dell'aggiunta -> indirizzo
+            bge zbxa_1
+            add.l #60,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #PFB3,d0
+            rts
+zbxa_1:     sub.l #14,d0
+            dc.w $c0fc,2352             ; mulu.w #2352,d0
+            add.l #ZXB,d0
+            rts
+; Z = 1: copiati i 42 settori di un posto e l'aggiunta di quel cue e' completa. Usa d0-d1
+zb_xo:      move.l ZSPN,d0
+            sub.l #PFN,d0
+            bne zbxo_r
+            move.l ZSPI,d0              ; dalla FIFO (zsv_n): niente aggiunta
+            bmi zbxo_r
+            move.l ZSPF,d0
+            sub.l #150,d0
+            sub.l ZXL,d0
+            bne zbxo_r
+            move.l ZXN,d0
+            sub.l #ZXK,d0
+zbxo_r:     rts
+; giro del servo (zsk_0, al posto di tst.l ZSKC), subito dopo zsv_1: la lettura e' gia' sul cue, il ciclo principale non e' ancora ripassato
+zb_xc:      tst.l ZXW
+            beq zbxc_x
+            clr.l ZXW
+            lea -60(sp),sp
+            movem.l d0-d7/a0-a6,(sp)
+            move.l ZSPS,d3
+            add.l #PFN,d3
+            move.l ZSPF,d6
+            sub.l #150-PFN,d6
+            moveq #0,d7
+zbxc_1:     move.l d3,d0
+            bsr zbp_1
+            move.l d0,d3
+            move.l d7,d0
+            bsr zb_xa
+            move.l d0,a0
+            bsr zb_cs
+            addq.l #1,d3
+            addq.l #1,d6
+            addq.l #1,d7
+            cmp.l #ZXK,d7
+            blt zbxc_1
+            bsr zb_xo                   ; cambiata intanto: restano i 42
+            bne zbxc_4
+            move.l d6,ZLL
+            bra zbxc_2
+zbxc_4:     move.l ZSPS,d3
+            add.l #PFN,d3
+zbxc_2:     move.l d3,d0
+            bsr zbp_1
+            move.l d0,d5
+            bsr zb_pz
+            beq zbxc_3
+            bsr zb_pu
+zbxc_3:     move.l d5,RINGWR
+            move.l d5,ZLW
+            movem.l (sp),d0-d7/a0-a6
+            lea 60(sp),sp
+zbxc_x:     tst.l ZSKC
+            rts
+; settore d6 da a0 allo slot d3, con la sua voce. Usa d0-d2/a0-a2
+zb_cs:      move.l d3,d0
+            bsr zb_ba
+            move.l d0,a1
+            move.l #147,d2
+zbcs_1:     move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            subq.l #1,d2
+            bne zbcs_1
+            lea -20(sp),sp
+            movem.l d3-d7,(sp)
+            move.l d6,d0
+            add.l #150,d0
+            bsr vm_q
+            movem.l (sp),d3-d7
+            lea 20(sp),sp
+            move.l d3,d0
+            bsr zb_vo
+            lea VQ,a1
+            moveq #11,d0
+zbcs_2:     move.b (a1)+,d1
+            move.b d1,(a0)+
+            subq.l #1,d0
+            bne zbcs_2
+            clr.b (a0)+
+            moveq #-1,d0
+            move.l d0,(a0)
+            rts
+
+; ---------------------------------------------------------------------
+; CUE tenuto, passaggio fatto: zb_in scarta tutto cio' che non continua il seguito, quindi con l'RP fuori posto (o muto) la FIFO resta vuota e la
+; scadenza di zb_vf non scatta. FIFO vuota e nessun blocco entrato da ZBYT ms = il settore atteso si richiede, al massimo tre volte di fila. Usa d0-d2/a0
+; ---------------------------------------------------------------------
+ZBYS:       dc.l 0                      ; VWSEQ all'ultimo blocco entrato
+ZBY:        dc.l 0                      ; sua ora
+ZYF:        dc.l 0                      ; 1 = l'ultimo salto chiesto e' il seguito di un cue tenuto
+ZBYK:       dc.l 0                      ; richieste senza risposta
+zb_ys:      jsr zb_yg                   ; build 244: move.l ZHMA,d0, e la richiesta subito dopo un buco
+            subq.l #1,d0
+            beq zbys_2
+            tst.l ZYF                   ; PLAY a CUE tenuto: il cue e' diventato il brano, e il seguito gia' chiesto non e' ancora arrivato
+            beq zbys_0
+            tst.l ZHMA
+            bne zbys_0
+            tst.l VWAIT
+            beq zbys_3
+            tst.l ALIVEOK               ; chiavetta espulsa
+            beq zbys_0
+zbys_2:     move.l ZSP,d0
+            subq.l #1,d0
+            beq zbys_0
+            tst.l VPAUSE
+            bne zbys_0
+            tst.l SAFEST                ; RP muto o senza chiavetta: niente da chiedere
+            bne zbys_0
+            move.l VWSEQ,d0
+            cmp.l VRSEQ,d0
+            bne zbys_0
+            cmp.l ZBYS,d0
+            bne zbys_0
+            move.l MS,d1
+            sub.l ZBY,d1
+            cmp.l #ZBYT,d1
+            blt zbys_x
+            move.l ZBYK,d1
+            subq.l #3,d1
+            bge zbys_x
+            move.l VWLBA,d1
+            tst.l VWAIT
+            bne zbys_1
+            subq.l #1,d0
+            bsr zb_lb
+            move.l d0,d1
+            addq.l #1,d1
+zbys_1:     move.l d1,d0                ; seguito oltre l'ultimo settore del disco: non c'e' altro
+            add.l #150,d0
+            cmp.l VLEAD,d0
+            bge zbys_0
+            addq.l #1,ZBYK
+            move.l MS,d0
+            move.l d0,ZBY
+            bra zb_dq
+zbys_3:     clr.l ZYF
+zbys_0:     clr.l ZBYK
+            move.l VWSEQ,d0
+            move.l d0,ZBYS
+            move.l MS,d0
+            move.l d0,ZBY
+zbys_x:     rts
+
+; attesa del cue (zsv_1, al posto di cmp.l #3000,d6, poi bgt zsv_old). CUE tenuto in play: il brano prosegue finche' il cue e' pronto o il tasto si
+; lascia (zb_z1, ritorno esatto); prima, dopo 3 s, la via lunga portava via dal brano senza ritorno. Il conto riparte finche' il tasto e' giu', cosi' un
+; PLAY da' altri 3 s. In modo sicuro nessuno segue piu' il tasto (zh_1): dopo 3 s si annulla e i tasti tornano al firmware. Usa d0
+zb_tt:      tst.l ZHP
+            beq zbtt_1
+            tst.l SAFEST
+            bne zbtt_2
+            tst.l ZHM                   ; 0 = PLAY premuto nell'attesa (zh_on)
+            beq zbtt_1
+            move.l RAWK,d0
+            btst #0,d0
+            beq zbtt_2
+            move.l MS,d0
+            move.l d0,CUETM
+zbtt_0:     moveq #0,d0
+            rts
+zbtt_2:     cmp.l #3000,d6
+            ble zbtt_0
+zbtt_6:     clr.l ZLS
+            clr.l CPLAYGO
+            clr.l CPLAYQ
+            clr.l CUEOP
+            clr.l ZSP
+            addq.l #4,sp
+            rts
+zbtt_1:     tst.l ZLS
+            bne zbtt_3
+            cmp.l #3000,d6
+            rts
+; Ritorno al brano chiesto all'RP come un cue (zh_lost) e non arrivato: si richiede, il cue intanto prosegue. L'RP riparte solo se vede CPLAYGO a 0 in uno
+; STATO, quindi lo si spegne per 200 tick (ne partono molti: uno perso non conta). ZLS = attesa: 3000 tick, 6000, poi 12000: una ricerca lenta finisce
+; sempre. Modo sicuro o lettore non piu' in play: si smette
+zbtt_3:     tst.l SAFEST
+            bne zbtt_6
+            moveq #0,d0
+            move.b PLST,d0
+            subq.l #3,d0
+            beq zbtt_4
+            subq.l #1,d0
+            bne zbtt_6
+zbtt_4:     move.l ZLS,d0
+            tst.l CPLAYGO
+            bne zbtt_5
+            move.l #200,d0
+zbtt_5:     cmp.l d0,d6
+            ble zbtt_0
+            move.l MS,d0
+            move.l d0,CUETM
+            addq.l #4,sp
+            tst.l CPLAYGO
+            beq zbtt_7
+            clr.l CPLAYGO
+            rts
+zbtt_7:     jmp ZHLS
+; zh_lost, al posto di moveq #4,d0 / move.l d0,ZHM
+zb_ls:      move.l ZLS,d0
+            bne zbls_1
+            move.l #1500,d0
+zbls_1:     cmp.l #12000,d0
+            bge zbls_2
+            add.l d0,d0
+zbls_2:     move.l d0,ZLS
+            moveq #4,d0
+            move.l d0,ZHMA
+            rts
+; zb_q: ritorno chiesto (ZLS). TRACK, SEARCH e FOLDER lo chiudono; dal secondo tentativo anche CUE e PLAY. PLAY prima: ricordato, pausa a ritorno fatto
+zb_qr:      move.l d5,-(sp)
+            move.l (a1),d0              ; tasti veri: il PLAY nascosto manca in d5
+            move.l ZPV,d5
+            move.l d0,ZPV
+            eor.l d0,d5
+            and.l d0,d5                 ; d5 = appena premuti
+            tst.l ZLS
+            beq zbqr_2
+            move.l d5,d0
+            and.l #$fc,d0
+            bne zbqr_1
+            move.l ZLS,d0
+            cmp.l #3000,d0
+            bgt zbqr_3
+            moveq #2,d0
+            and.l d5,d0
+            beq zbqr_r
+            move.l d0,ZPR
+            bra zbqr_r
+zbqr_3:     move.l d5,d0
+            and.l #$ff,d0
+            beq zbqr_r
+zbqr_1:     clr.l CPLAYGO
+            clr.l CPLAYQ
+            clr.l CUEOP
+            clr.l ZSP
+            clr.l ZLS
+            and.l #2,d5                 ; PLAY: ricordato, pausa al pacchetto dopo
+            move.l d5,ZPR
+            bra zbqr_r
+zbqr_2:     tst.l ZPR
+            beq zbqr_r
+            tst.l CUEOP
+            bne zbqr_r
+            clr.l ZPR
+            tst.l VDON
+            beq zbqr_r
+            moveq #2,d0
+            move.l d0,INJ
+            moveq #INJHOLD,d0
+            move.l d0,INJMS
+zbqr_r:     move.l (sp)+,d5
+            rts
+ZPV:        dc.l 0
+ZPR:        dc.l 0
+ZLS:        dc.l 0
+; lo stesso in ct_op (co_7, al posto di cmp.l #3000,d4, poi bgt co_end: passava un PLAY e il lettore andava in pausa). Usa d0
+zb_t7:      move.l CUEOP,d0
+            cmp.l #9,d0
+            bne zbt7_1
+            move.l ZSP,d0
+            subq.l #1,d0
+            bne zbt7_1
+            move.l ZHP,d0
+            or.l ZLS,d0
+            beq zbt7_1
+            moveq #0,d0
+            rts
+zbt7_1:     jmp zb_t9                   ; stessa lunghezza di cmp.l #3000,d4 / rts
+            nop
+
+; ---------------------------------------------------------------------
+; Seguito del cue: il firmware riparte 9 settori prima della fine della copia e su quelli fa la cucitura (0x30039C66). Sono gia' nell'anello, subito
+; prima di dove si scrive: la VM li rilegge da li', un settore a frame come dalla FIFO, e all'RP si chiede subito (stesso DRV_SEEK) il primo che manca,
+; cue + settori copiati. Nove blocchi di linea in meno a ogni CUE. VWAIT resta 1 sul settore chiesto: il brano intanto continua ad arrivare come prima.
+; Se la scrittura non e' piu' dove finisce la copia, o il seguito passa la fine del disco: come prima, tutto dalla linea.
+; ---------------------------------------------------------------------
+ZLL:        dc.l 0                      ; lba dopo l'ultimo settore copiato al lancio
+ZTG:        dc.l 0                      ; riserva da tagliare
+ZLW:        dc.l -1                     ; slot dopo l'ultimo copiato
+ZLA:        dc.l 0                      ; settori presi dall'anello: da ZLA a ZLE escluso, ZLE = 0 nessuno. Ogni seek della VM li annulla
+ZLE:        dc.l 0
+ZLO:        dc.l 0                      ; 1 = il settore di questo frame e' uno di quelli
+ZLT:        dc.l 0,0,0,0,0,0,0,0,0,0,0,0 ; i loro slot, nell'ordine di lettura
+; zb_sk: d2 = settore chiesto dal firmware; se si puo' passa al primo che manca. Usa d0-d1/d3-d5/a0
+zb_lo:      move.l ZLW,d4
+            move.l RINGWR,d0
+            cmp.l d4,d0
+            beq zblo_0
+            tst.l d0                    ; finestra finita: il firmware riparte da 0 o da 1200 (0x300354A8), ~9 settori indietro. La copia e i 9 doppi gia'
+                                        ; scritti danno fino a 17 slot; i settori sono al loro posto
+            bne zblo_2
+            move.l #RINGLEN,d0
+            bra zblo_3
+zblo_2:     cmp.l #1200,d0
+            bne zblo_r
+zblo_3:     sub.l d4,d0
+            ble zblo_r
+            moveq #20,d1
+            cmp.l d1,d0
+            bgt zblo_r
+zblo_0:     lea -12(sp),sp              ; la voce del penultimo settore copiato e' ancora la sua: nessuno ha riscritto li' (l'ultima la cambia vcm)
+            movem.l d2/d4-d5,(sp)
+            move.l ZLL,d0
+            add.l #148,d0
+            bsr frm2bcd
+            move.l d0,d5
+            move.l 4(sp),d0
+            subq.l #2,d0
+            bsr zb_vo
+            move.l 4(a0),d1             ; minuti nel byte 7, secondi e frame nell'8 e nel 9
+            and.l #$ff,d1
+            lsl.l #8,d1
+            lsl.l #8,d1
+            move.l 8(a0),d0
+            lsr.l #8,d0
+            lsr.l #8,d0
+            or.l d1,d0
+            and.l #$ffffff,d5
+            sub.l d5,d0
+            movem.l (sp),d2/d4-d5
+            lea 12(sp),sp
+            tst.l d0
+            bne zblo_r
+            move.l ZLL,d1
+            move.l d1,d0
+            add.l #150,d0
+            cmp.l VLEAD,d0
+            bge zblo_r
+            sub.l d2,d1                 ; d1 = quanti
+            ble zblo_r
+            moveq #12,d0
+            cmp.l d0,d1
+            bgt zblo_r
+            move.l d2,ZLA
+            add.l d1,d2
+            subq.l #1,d1
+            lsl.l #2,d1
+            subq.l #1,d4
+            bge zblo_1
+            add.l #RINGLEN,d4
+zblo_1:     lea ZLT,a0
+            move.l d4,0(a0,d1)
+            bsr zb_pp                   ; d3 = slot che si suona prima di d4
+            move.l d3,d4
+            subq.l #4,d1
+            bge zblo_1
+            move.l d2,ZLE
+zblo_r:     rts
+; zb_vf con ZLE: d7 = VL. Il settore della posizione e' nell'anello: si va avanti come con un blocco in FIFO, anche in attesa dell'RP
+zb_lf:      move.l d0,-(sp)
+            move.l d7,d0
+            sub.l #150,d0
+            cmp.l ZLA,d0
+            blt zblf_n
+            cmp.l ZLE,d0
+            bge zblf_w
+            addq.l #8,sp
+            clr.l ZBH
+            moveq #1,d4
+            move.l d4,ZLO
+            move.l VDUE,d0
+            subq.l #1,d0
+            move.l d0,VDUE
+            bra vf_h0
+zblf_w:     tst.l VWAIT                 ; finiti, e il primo dell'RP non e' arrivato: posizione e scrittura ferme, come a FIFO vuota
+            beq zblf_n
+            addq.l #8,sp
+            addq.l #1,VCWAIT
+            bra vf_no
+zblf_n:     move.l (sp)+,d0
+            bra zb_vf0
+; vm_rel, al posto di move.l VRSEQ,d0: sorgente del settore da scrivere. VL = posizione + 1
+zb_vl:      tst.l ZLO
+            beq zbvl_f
+            move.l VL,d0
+            sub.l #151,d0
+            sub.l ZLA,d0
+            lsl.l #2,d0
+            lea ZLT,a0
+            move.l 0(a0,d0),d0
+            bsr zb_ba
+            move.l d0,a0
+            addq.l #4,sp
+            bra vr_lc
+zbvl_f:     move.l VRSEQ,d0
+            rts
+; vm_rel senza scrittura (vr_nw): il blocco della FIFO si perde come col disco, quello dell'anello no
+zb_vn:      tst.l ZLO
+            beq zbvl_f
+            addq.l #4,sp
+            rts
+
+; ---------------------------------------------------------------------
+; T_DRV da 7 byte (prima 5; gli RP vecchi leggono i primi 5). Byte 5: 0 = salto del firmware o altro, 1 = ritorno al brano dopo il CUE, 2 = seguito di un
+; cue tenuto, che poi torna al brano, 3 = seguito di un cue che diventa il brano (PLAY); bit 7 = richiesta ripetuta. Byte 6: ritorno = primo settore
+; che manca - argomento (la storia: 24, meno a inizio disco, 0 = richiesta esatta), seguito = argomento - inizio del cue (255 = non entra), altrimenti
+; 0. L'RP non deve piu' indovinarlo da tasti e STATO, che possono arrivare dopo il DRV_SEEK. I due byte viaggiano nei bit 8-23 di d0 fino a
+; vsend_drv (gli altri T_DRV li hanno a 0): nessuna variabile da cui un altro messaggio possa ereditarli.
+; ---------------------------------------------------------------------
+ZDR:        dc.l 0                      ; diverso da 0 = ritorno nuovo, non ancora chiesto (zb_ret)
+ZDS:        dc.l -1                     ; ultimo seguito chiesto per questo lancio
+ZDL:        dc.l 0                      ; diverso da 0 = lancio fatto, seguito non ancora cercato
+ZDT:        dc.l 0                      ; diverso da 0 = l'ultimo seek della VM era il primo dopo un lancio
+; seguito del cue da ripetere, d1 = settore atteso: esatto, senza storia
+zb_dq:      move.l #$8203,d0
+; d0 = tipo * 256 + 3, d1 = settore: aggiunge settore - inizio del cue
+zb_dc:      bsr zb_dd
+            bra vsend_drv
+zb_dd:      move.l d0,-(sp)
+            move.l d1,d0
+            add.l #150,d0
+            sub.l ZSPF,d0
+            cmp.l #255,d0
+            bls zbdc_1
+            move.l #255,d0
+zbdc_1:     lsl.l #8,d0
+            lsl.l #8,d0
+            add.l (sp)+,d0
+            rts
+; vcm_s1 e pz_vab, al posto di vsend_drv: d1 = argomento del DRV_SEEK, VWLBA = settore atteso. Lo stato e' quello lasciato da zb_sk
+zb_dv:      moveq #-1,d0                ; ZVRA = -1: il ritorno e il seguito hanno la loro ripetizione
+            move.l d0,ZVRA
+            clr.l ZYF
+            tst.l ZBJ                   ; ancora diverso da 0 dopo zb_sk: il seek e' il ritorno
+            beq zbdv_1
+            move.l VWLBA,d0
+            sub.l d1,d0                 ; storia
+            lsl.l #8,d0
+            tst.l ZDR
+            bne zbdv_r
+            add.l #$80,d0
+zbdv_r:     clr.l ZDR
+            addq.l #1,d0
+            lsl.l #8,d0
+            addq.l #3,d0
+            bra vsend_drv
+zbdv_1:     move.l d1,d0                ; seguito: dal cue in poi
+            add.l #150,d0
+            cmp.l ZSPF,d0
+            blt zbdv_0
+            jsr zb_tv                   ; build 244: move.l ZHMA,d0 (CUE tenuto, passaggio fatto), ma la traccia nuova di un TRACK non e' il seguito
+            subq.l #1,d0
+            bne zbdv_3
+            move.l ZSP,d0
+            subq.l #1,d0
+            beq zbdv_0
+            moveq #1,d0
+            move.l d0,ZYF
+            move.l ZDS,d0
+            move.l d1,ZDS
+            sub.l d1,d0
+            beq zb_dq
+            move.l #$203,d0
+            bra zb_dc
+zbdv_3:     tst.l ZDT                   ; tasto lasciato al firmware (PLAY): il cue diventa il brano
+            beq zbdv_0
+            move.l #$303,d0
+            bsr zb_dd
+            bra zb_vk
+zbdv_0:     move.l d1,ZVRA               ; salto normale (TRACK, SEARCH, PLAY): argomento da ripetere, da ora
+            move.l MS,d0
+            move.l d0,ZVRT
+            clr.l ZVRN
+            moveq #3,d0
+            move.l d0,ZVRK
+            bra vsend_drv
+; seguito di un cue che diventa il brano: si ripete anche lui (nessun altro lo richiede). d0 = messaggio
+zb_vk:      move.l d1,ZVRA
+            move.l d0,ZVRK
+            move.l MS,d0
+            move.l d0,ZVRT
+            clr.l ZVRN
+            move.l ZVRK,d0
+            bra vsend_drv
+; vsend_drv, al posto di moveq #5,d4 / bsr send_frame: d0 e d1 della chiamata in 4(sp) e 8(sp). Il messaggio si compone sullo stack: VPAY e' anche di
+; vm_tick (T_RING, interrupt da 1 ms). Niente sr qui: send_frame accoda a interrupt chiusi e trasmette a interrupt aperti, com'erano alla chiamata
+zb_dr:      lea -8(sp),sp
+            lea 0(sp),a2
+            move.l 12(sp),d1
+            move.b d1,0(a2)
+            lsr.l #8,d1
+            move.b d1,5(a2)
+            lsr.l #8,d1
+            move.b d1,6(a2)
+            move.l 16(sp),d1
+            move.b d1,1(a2)
+            lsr.l #8,d1
+            move.b d1,2(a2)
+            lsr.l #8,d1
+            move.b d1,3(a2)
+            lsr.l #8,d1
+            move.b d1,4(a2)
+            moveq #7,d4
+            bsr send_frame
+            lea 8(sp),sp
+            rts
+
+; ---------------------------------------------------------------------
+; DRV_SEEK normale perso sulla linea: l'RP non sa del salto e la VM aspetta per sempre un blocco che nessuno manda. pz_vab lo richiedeva solo per le
+; attese "vicine", mai chieste. Qui, dopo 1,5 s senza il primo blocco (una ricerca dell'RP ne prende al massimo 0,5), lo stesso messaggio, stesso
+; argomento e tipo 0, al massimo 3 volte: per l'RP che sta ancora cercando e' lo stesso salto. Poi si aspetta e basta, fino a 120 s dal salto (un MP3
+; variabile lungo non ancora letto puo chiederne 20-60), con ferme la posizione (VWT0, 3 s in vm_frame) e la scadenza del firmware; dopo valgono le loro
+; regole di sempre. Mai in modo sicuro (RP muto o senza chiavetta), ne' per settori oltre la fine del disco.
+; pz_vab, al posto di cmp.l VSEEKL,d1: d1 = settore atteso; Z = niente da chiedere. Usa d0-d2/d4/a2 come vsend_drv
+; ---------------------------------------------------------------------
+ZVRA:        dc.l -1                     ; argomento dell'ultimo DRV_SEEK, -1 = non e' un salto normale
+ZVRT:        dc.l 0                      ; quando e' partito
+ZVRN:        dc.l 0                      ; ripetizioni fatte
+zb_vr:      cmp.l VSEEKL,d1
+            bne zbvr_r
+            move.l ZVRA,d0
+            bmi zbvr_x
+            jsr zb_vp                   ; build 244: move.l MS,d0 / sub.l ZVRT,d0, ma dall'ultimo blocco entrato
+            nop
+            nop
+            nop
+            cmp.l #ZVRM,d0
+            blt zbvr_x
+            tst.l SAFEST
+            bne zbvr_x
+            tst.l ALIVEOK               ; 0 dall'espulsione (USBZ) al primo ALIVE del disco nuovo
+            beq zbvr_x
+            move.l d1,d0
+            add.l #150,d0
+            cmp.l VLEAD,d0
+            bge zbvr_x
+            move.l ZVRN,d0
+            sub.l #ZVRX,d0
+            bge zbvr_x
+            addq.l #1,ZVRN
+            move.l MS,d0
+            move.l d0,ZVRT
+            move.l d0,VWT0
+            move.w $3005da52,d0         ; scadenza dell'atterraggio del firmware (0x300453C8): 8 s, poi rifa' la ricerca 50 settori piu' avanti e dopo altri 8 va in errore
+            and.l #$ffff,d0
+            beq zbvr_1
+            move.w #8000,d0
+            move.w d0,$3005da52
+zbvr_1:     move.l ZVRN,d0
+            subq.l #3,d0
+            bgt zbvr_x
+            move.l ZVRA,d1
+            move.l ZVRK,d0
+            jsr vsend_drv
+zbvr_x:     moveq #0,d0
+zbvr_r:     rts
+
+; ---------------------------------------------------------------------
+; T_TOC con un byte $5A in fondo (lunghezza 6 + 3n): solo le durate sono cambiate (MP3 a bitrate variabile, durata vera trovata durante l'ascolto).
+; Le tabelle sono gia' riscritte, a interrupt chiusi; posizione, numerazione e attese restano com'erano. Riceverlo piu' volte non cambia niente.
+; d_toc, al posto di clr.l VL: d3 = tracce, d6 = sr da rimettere. Usa d0/a0
+; ---------------------------------------------------------------------
+zb_to:      tst.l VDON
+            beq zbto_n
+            move.l VNT,d3               ; frm2bcd usa d1-d4
+            move.l d3,d0
+            add.l d0,d0
+            add.l d3,d0
+            addq.l #6,d0
+            cmp.l RXLEN,d0
+            bne zbto_n
+            lea RXBUF,a0
+            add.l d0,a0
+            subq.l #1,a0
+            moveq #0,d0
+            move.b (a0),d0
+            cmp.l #$5a,d0
+            bne zbto_n
+            addq.l #4,sp
+            bra dt_on
+zbto_n:     clr.l VL
+            clr.l ZES
+            clr.l ZEX
+            clr.l ZEW
+            rts
+
+; ---------------------------------------------------------------------
+; Hot cue scelto da fermo coi settori non ancora arrivati: si aspettavano ZHGMAX ms, poi 3 s in play muto e si tornava in pausa al punto di prima. Un MP3
+; variabile lungo non ancora letto puo chiedere 20-60 s: finche' non e' arrivato neanche un settore e l'RP e' vivo l'attesa resta quella in pausa, fino a
+; 120 s; col primo settore ripartono le scadenze di sempre. zh_gi, al posto di sub.l ZHG,d0: d0 = MS, d2/a0 lasciati da zh_pr (d2 = 0: posto non
+; trovato, altrimenti a0 = settori pronti). Risultato d0 = ms di attesa. Usa d2
+; ---------------------------------------------------------------------
+ZPT0:       dc.l 0                      ; inizio dell'attesa
+ZPTL:       dc.l 0                      ; ultimo ZHG scritto qui
+zb_zg:      tst.l SAFEST
+            bne zbzg_n
+            tst.l ALIVEOK
+            beq zbzg_n
+            tst.l d2
+            beq zbzg_1
+            tst.l (a0)
+            bne zbzg_n
+zbzg_1:     move.l ZHG,d2
+            cmp.l ZPTL,d2
+            beq zbzg_2
+            move.l d2,ZPT0
+zbzg_2:     move.l d0,d2
+            sub.l ZPT0,d2
+            cmp.l #120000,d2
+            bge zbzg_n
+            move.l d0,CUETM             ; ct_op e zsv_1 contano da qui
+            moveq #1,d2
+            or.l d2,d0
+            move.l d0,ZHG
+            move.l d0,ZPTL
+            moveq #0,d0
+            rts
+zbzg_n:     sub.l ZHG,d0
+            rts
+
+; ---------------------------------------------------------------------
+; PLAY nel loop di un hot cue, a pagina chiusa. Il gestore dello stato 4 (0x3001DD92) mette in pausa solo con almeno 24 settori di storia (0x3005DA34) e
+; senza la memoria del CUE in corso (0x3005D9CF). In CD la storia c'e' sempre: la ricerca parte 52 settori prima. Dopo il passaggio al cue comincia dal
+; cue: in un loop corto la pausa non partiva mai. Quando verrebbe rifiutata si scrive la storia nei ZPLN slot prima del cue: i tempi sono quelli prima
+; del cue, l'audio e' la coda del loop, cosi' la ripresa, che torna indietro fino a 13 settori, suona come il loop che continua. Il lancio dei cue non
+; cambia. Al posto di tst.b $3005d9cf: Z = pausa permessa
+; ---------------------------------------------------------------------
+zb_pl:      tst.l VDON
+            beq zbpl_n
+            move.l $3005da7c,d0
+            cmp.l ZSPS,d0
+            bne zbpl_n
+            moveq #0,d0
+            move.w $3005da34,d0
+            cmp.l #24,d0
+            blt zbpl_0
+            tst.b $3005d9cf
+            beq zbpl_n
+zbpl_0:     bsr zb_ph
+zbpl_n:     tst.b $3005d9cf
+            rts
+; stessa cosa in play (stato 3): cue senza loop, o loop non ancora arrivato in fondo. Al posto di move.w $3005da34,d0, con d0 = 0
+zb_p3:      move.w $3005da34,d0
+            tst.l VDON
+            beq zbp3_r
+            cmp.l #24,d0
+            bge zbp3_r
+            move.l $3005da7c,d0
+            cmp.l ZSPS,d0
+            bne zbp3_1
+            bsr zb_ph
+zbp3_1:     moveq #0,d0
+            move.w $3005da34,d0
+zbp3_r:     rts
+zb_ph:      lea -60(sp),sp
+            movem.l d0-d7/a0-a6,(sp)
+            move.l ZSPS,d0
+            move.l d0,-(sp)
+            jsr $3002eb20               ; lo slot e' ancora quello del cue
+            addq.l #4,sp
+            cmp.l ZSPF,d0
+            bne zbpl_x
+            move.l ZSPS,d0
+            sub.l RINGWR,d0             ; lo scrittore non deve essere arrivato li' dietro
+            bsr zbp_2
+            cmp.l #ZPLN+14,d0
+            blt zbpl_x
+            moveq #0,d0
+            move.b PLST,d0
+            subq.l #4,d0
+            bne zbpl_a
+            move.l $305fe0f8,d7         ; ultimo frame del loop, compreso
+            sub.l ZSPF,d7
+            addq.l #1,d7                ; lunghezza
+            ble zbpl_x
+            bra zbpl_b
+zbpl_a:     move.l #$7fffff,d7          ; nessun loop: silenzio
+            tst.l LPON
+            beq zbpl_b
+            move.l LPOUT,d0
+            sub.l ZSPF,d0
+            ble zbpl_b
+            move.l d0,d7
+zbpl_b:
+            moveq #ZPLN,d4
+zbpl_1:     cmp.l d7,d4
+            ble zbpl_2
+            sub.l d7,d4
+            bra zbpl_1
+zbpl_2:     move.l d7,d5
+            sub.l d4,d5                 ; d5 = settore del loop da cui si comincia
+            move.l d5,d4
+            move.l ZSPS,d3
+            tst.l d4
+            beq zbpl_4
+            cmp.l #RINGLEN-100,d4       ; coda oltre l'anello: silenzio
+            bge zbpl_4
+zbpl_3:     bsr zb_nx
+            subq.l #1,d4
+            bne zbpl_3
+zbpl_4:     move.l d3,a4                ; slot da copiare
+            moveq #ZPLN,d4              ; settori prima del cue
+zbpl_5:     move.l ZSPS,d0
+            sub.l d4,d0
+            bsr zbp_2
+            move.l d0,d3
+            move.l a4,d0
+            cmp.l #RINGLEN,d0
+            bge zbpl_7
+            move.l d0,-(sp)
+            jsr $3002eb20               ; frame dello slot
+            addq.l #4,sp
+            sub.l ZSPF,d0
+            cmp.l d0,d5
+            bne zbpl_7
+            move.l a4,d0
+            bsr zb_ba
+            bra zbpl_9
+zbpl_7:     move.l d3,d0                ; settore non ancora arrivato (loop lungo appena lanciato): silenzio
+            bsr zb_ba
+            move.l d0,a0
+            move.l #588,d1
+            moveq #0,d2
+zbpl_8:     move.l d2,(a0)+
+            subq.l #1,d1
+            bne zbpl_8
+zbpl_9:     move.l d0,a0
+            move.l ZSPF,d6
+            sub.l #150,d6
+            sub.l d4,d6
+            lea VQ,a3                   ; VQ e' della VM, che gira in un altro task
+            move.w sr,d2
+            move.w #$2700,sr
+            move.l d2,-(sp)
+            move.l 8(a3),-(sp)
+            move.l 4(a3),-(sp)
+            move.l (a3),-(sp)
+            bsr zb_cs
+            move.l (sp)+,(a3)
+            move.l (sp)+,4(a3)
+            move.l (sp)+,8(a3)
+            move.l (sp)+,d2
+            move.w d2,sr
+            move.l a4,d3
+            bsr zb_nx
+            addq.l #1,d5
+            cmp.l d7,d5
+            blt zbpl_6
+            moveq #0,d5
+            move.l ZSPS,d3
+zbpl_6:     move.l d3,a4
+            subq.l #1,d4
+            bne zbpl_5
+            move.w sr,d2
+            move.w #$2700,sr
+            move.l ZSPS,d0
+            moveq #ZPLN,d1
+            sub.l d1,d0
+            bsr zbp_2
+            move.l d0,$3005da7c
+            moveq #0,d0
+            move.w $3005da34,d0
+            add.l d1,d0
+            move.w d0,$3005da34
+            moveq #0,d0
+            move.b PLST,d0
+            subq.l #4,d0
+            bne zbpl_c
+            clr.b $3005d9cd
+            clr.b $3005d9cf
+zbpl_c:     move.w d2,sr
+zbpl_x:     movem.l (sp),d0-d7/a0-a6
+            lea 60(sp),sp
+            rts
+; slot dopo d3, seguendo il collegamento in avanti. Usa d0-d1/a0
+zb_nx:      move.l d3,d0
+            bsr zb_vo
+            move.l 12(a0),d1
+            bpl zbnx_1
+            addq.l #1,d1
+            beq zbnx_1
+            subq.l #1,d1
+            and.l #$fff,d1
+            move.l d1,d3
+            rts
+zbnx_1:     move.l d3,d0
+            addq.l #1,d0
+            bsr zbp_1
+            move.l d0,d3
+            rts
+
+; ---------------------------------------------------------------------
+; PLAY mentre un hot cue scelto da fermo aspetta il passaggio, muto: zh_on accendeva l'uscita subito e fino al passaggio si sentiva il brano fermo (13-107
+; ms). Il tasto si ricorda, anche se breve, e l'uscita si accende col cue gia' nell'anello. In play (ZHP) tutto come prima.
+; zb_on: zh_1d, al posto di move.l RAWK,d0 (vale il bit 1). zb_hp: zh_c5, al posto di move.l d1,ZHP
+; ---------------------------------------------------------------------
+ZPLL:       dc.l 0
+zb_hp:      move.l d1,ZHP
+            clr.l ZLS
+            clr.l ZPLL
+            rts
+zb_on:      move.l RAWK,d0
+            tst.l ZHP
+            bne zbon_r
+            btst #1,d0
+            beq zbon_1
+            move.l d0,ZPLL              ; mai 0: il bit 1 e' acceso
+zbon_1:     move.l ZSP,d0
+            subq.l #1,d0
+            beq zbon_r                  ; d0 = 0: si aspetta il passaggio
+            move.l ZPLL,d0
+            clr.l ZPLL
+zbon_r:     rts
+
+; ---------------------------------------------------------------------
+; Numeri stimati (MP3 a bitrate variabile non ancora letto tutto): dopo un SEARCH i blocchi del brano portano numeri coerenti tra loro ma spostati rispetto
+; al contenuto. Un hot cue ha numeri esatti: non si prende dalla FIFO, e il seguito si chiede sempre all'RP. T_ALIVE: bit 1 = in FIFO o anello possono
+; esserci blocchi stimati; bit 2 (vale col bit 1) = i blocchi dopo questo messaggio hanno numeri esatti. E' un livello, ripetuto in ogni T_ALIVE: l'RP lo
+; manda prima del primo blocco di ogni flusso che lo cambia. Con un brano stimato i blocchi esatti sono solo del seguito, gli altri solo del brano.
+; Col bit 1 spento resta tutto com'era.
+; ---------------------------------------------------------------------
+ZES:        dc.l 0                      ; bit 1
+ZEM:        dc.l 0                      ; bit 2
+ZEX:        dc.l 0                      ; il brano lasciato col lancio e' stimato
+ZVRK:       dc.l 0                      ; messaggio da ripetere (zb_vr)
+ZEW:        dc.l 0                      ; seguito chiesto con ZES acceso, nessun suo blocco ancora arrivato: niente ricerca in FIFO
+; d_alive, al posto di and.l #1,d0: d0 = byte ricevuto. Usa d1
+zb_al:      move.l d0,d1
+            lsr.l #1,d1
+            and.l #1,d1
+            move.l d1,ZES
+            bne zbal_1
+            clr.l ZEX
+            clr.l ZEW
+zbal_1:     move.l d0,d1
+            lsr.l #2,d1
+            and.l #1,d1
+            move.l d1,ZEM
+            and.l #1,d0
+            rts
+; zb_in con ZEX: d0 = lba, d1 = seq nostro, d3 = seq dell'RP
+zb_ix:      tst.l ZEM
+            beq zbi_9                   ; brano: zbi_n lo tiene fuori dal seguito
+            move.l ZHMA,d2
+            subq.l #1,d2
+            bne zbix_1
+            move.l ZSP,d2
+            subq.l #1,d2
+            beq zbix_1
+            tst.l VWAIT
+            bne zbi_n1
+            bra zbi_c
+zbix_1:     move.l ZHMA,d2              ; ritorno oltre il giro dell'anello (zh_lost)
+            subq.l #4,d2
+            beq zbi_r
+            move.l ZBG,d2               ; ritorno chiesto: resti del seguito ancora in viaggio, si scartano; il cue in lancio no
+            or.l ZBJ,d2
+            beq zbix_2
+            bsr zb_lc
+            bne zb_da
+            rts
+zbix_2:
+            clr.l ZEX                   ; il cue e' diventato il brano: da qui il brano e' esatto
+            bra zbi_n1
+zb_iy:      tst.l ZEM
+            bne zbi_n1
+            move.l ZHMA,d2
+            subq.l #1,d2
+            bne zbiy_1
+            move.l ZSP,d2
+            subq.l #1,d2
+            bne zbi_r
+zbiy_1:     move.l ZHMA,d2
+            subq.l #4,d2
+            beq zbi_n1
+            tst.l ZEW
+            bne zbi_r
+            bra zbi_n1
+; zb_sk, seek che non e' il ritorno: d2 = settore, ZDT gia' aggiornato. Usa d0
+zb_ew:      tst.l ZES
+            beq zbew_0
+            tst.l ZLR                   ; era il ritorno: i numeri sono quelli del brano, il salto e' uno normale
+            beq zbew_4
+            clr.l ZLR
+            clr.l ZDT
+            bra zbew_0
+zbew_4:
+            tst.l ZDT
+            beq zbew_2
+            tst.l ZEM
+            bne zbew_1
+            moveq #1,d0
+            move.l d0,ZEX
+zbew_1:     moveq #1,d0
+            move.l d0,ZEW
+            moveq #-1,d0                ; si chiede anche se e' lo stesso punto di meno di 1,5 s fa
+            move.l d0,VSEEKL
+            rts
+zbew_2:     move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbew_3
+            tst.l VWAIT                 ; CUE tenuto, seguito arrivato: in FIFO c'e' lui
+            bne zbew_r
+            clr.l ZEW
+zbew_r:     rts
+zbew_3:     tst.l ZEW                   ; il firmware ripete il seek del seguito, qualche settore piu' indietro
+            beq zbew_0
+            tst.l VWAIT
+            beq zbew_0
+            move.l VWLBA,d0
+            sub.l d2,d0
+            addq.l #3,d0
+            cmp.l #48,d0
+            bhi zbew_0
+            moveq #1,d0
+            move.l d0,ZDT
+            rts
+zbew_0:     clr.l ZEW
+            clr.l ZEX
+            rts
+zb_ff:      tst.l ZEW
+            beq vfifo_find
+            moveq #-1,d0
+            rts
+; zsv_n e zsk_1, al posto di vfifo_find: niente cue dalla FIFO coi numeri stimati
+; Il ritorno oltre il giro dell'anello (zh_lost, ZHM = 4) passa anche lui di qui, coi blocchi del brano che l'RP rimanda: quelli si prendono
+zb_fe:      clr.l ZLR
+            tst.l ZES
+            beq vfifo_find
+            move.l ZHMA,d0
+            subq.l #4,d0
+            bne zbfe_n
+            tst.l ZEX
+            beq zbfe_1
+            tst.l ZEM
+            bne zbfe_n
+zbfe_1:     moveq #1,d0
+            move.l d0,ZLR
+            bra vfifo_find
+zbfe_n:     moveq #-1,d0
+            rts
+ZLR:        dc.l 0                      ; 1 = l'ultima ricerca in FIFO era per quel ritorno
+
+
+; ---------------------------------------------------------------------
+; Cucitura del seguito (0x30039C2E, al posto di moveq #$a,d0 / add.l $3005dac4,d0). Il firmware collega la fine della copia al seguito solo quando la
+; scrittura ha passato di 10 settori l'inizio della finestra: coi settori doppi presi dall'anello ne mancano due, che arrivano dall'RP. Se l'RP tarda la
+; lettura passa la giunzione, si ferma sui doppi e li risuona (~8 settori). Scritti tutti i doppi non manca piu' niente: si collega subito, e senza
+; blocchi la lettura si ferma dopo il salto, sul primo settore da suonare. Rende d0; conserva d1.
+; ---------------------------------------------------------------------
+zb_cu:      moveq #10,d0
+            tst.l VDON
+            beq zbcu_r
+            tst.l VWAIT                 ; i settori dell'RP non sono arrivati
+            beq zbcu_r
+            tst.l ZLE
+            beq zbcu_r
+            move.l VL,d0
+            sub.l #150,d0
+            cmp.l ZLE,d0                ; doppi non ancora scritti tutti
+            blt zbcu_t
+            move.l ZLE,d0
+            sub.l ZLA,d0
+            subq.l #1,d0                ; il primo doppio serve solo a posizionarsi: scrittura finale = inizio + doppi
+            cmp.l #2,d0                 ; il firmware cerca la giunzione da un settore prima a 11 dopo l'inizio della finestra: e' il terzultimo doppio
+            blt zbcu_t
+            cmp.l #10,d0
+            ble zbcu_r
+zbcu_t:     moveq #10,d0
+zbcu_r:     add.l $3005dac4,d0
+            rts
+
+; TRACK, SEARCH, FOLDER o GOTRK dopo il lancio del cue (zb_q, zb_gt): cambiata anche la traccia, al rilascio non si torna al brano (zb_tk)
+ZTK:        dc.l 0
+
+; Riavvio dopo l'aggiornamento: tutto cio' che l'avvio Pioneer ($1c) da' per spento. Il boot azzera DMA, timer, IMR e uscite, ma NON
+; l'abilitazione degli interrupt dei piedini (0x800000C4): col DSP avviato almeno una volta il bit 10 resta acceso, e la sua richiesta entrava
+; nell'ISR 0x300431D0 appena partito il sistema operativo, prima della copia della zona 2 (rv_isr) -> istruzione 0000, CDJ spento.
+; Attese con limite: il riavvio parte comunque.
+upd_qt:     move.w #$2700,sr
+            move.l #$40000,d1
+uq_tx:      move.b USR,d0
+            btst #3,d0                  ; TxEMP: ultimo byte uscito
+            bne uq_1
+            subq.l #1,d1
+            bne uq_tx
+uq_1:       moveq #0,d0
+            move.b d0,UIMR
+            move.l d0,$800000c4         ; interrupt dei piedini (DSP, SCOR, mandrino) spenti e dimenticati
+            moveq #-1,d0
+            move.l d0,$800000c0
+            move.l #$3fffe,d0           ; interrupt interni: tutti mascherati, come il boot
+            move.l d0,$40000044
+            move.b $800000b7,d0         ; DSP: niente richieste di dati
+            and.l #$bf,d0
+            move.b d0,$800000b7
+            move.l $40000308,d0         ; DMA0 (CD -> anello): niente richiesta esterna
+            and.l #$bfffffff,d0
+            move.l d0,$40000308
+            move.l #$40000,d1           ; nessun canale DMA a meta' trasferimento quando il boot riprogramma SDRAM e bus
+uq_dma:     move.b $40000310,d0
+            move.b $40000350,d2
+            or.l d2,d0
+            move.b $40000390,d2
+            or.l d2,d0
+            move.b $400003d0,d2
+            or.l d2,d0
+            btst #1,d0                  ; BSY
+            beq uq_go
+            subq.l #1,d1
+            bne uq_dma
+uq_go:      jmp $1c
+
+; Fine dello stub di avvio (pcopy), al posto di jmp $30052ac0: dopo un riavvio a caldo gli interrupt dei piedini accesi prima valgono ancora, e quello del
+; DSP entrerebbe prima della copia della zona 2 (rv_isr). Qui restano spenti finche' il firmware non li accende. In coda: lo stub deve restare di 116 byte
+pb_go:      lea -4(sp),sp
+            move.l d0,(sp)
+            moveq #0,d0
+            move.l d0,$800000c4
+            moveq #-1,d0
+            move.l d0,$800000c0
+            move.l (sp),d0
+            lea 4(sp),sp
+            jmp $30052ac0
+
+; ---------------------------------------------------------------------
+; PLAY mentre il punto CUE si prepara (stato 6, 0x3005D81F = $FF): il firmware lo scarta (0x3001E56C). In USB lo si nasconde e lo si passa quando il punto e'
+; pronto, premuto finche' il lettore cambia stato, quindi una volta sola; se il firmware non lo raccoglie, si rilascia e si ripreme (15 pacchetti si', 16 no).
+; Lo annullano CUE, SEARCH, TRACK, FOLDER, EJECT, il modo sicuro e l'uscita dallo stato 6 o dall'USB. I hot cue in caricamento hanno gia' CPLAYQ.
+; Al posto di move.l INJ,d4 (pm4): d1 = tasti da nascondere, a1 = pacchetto; esce con d4 = tasti iniettati. Usa d0/d5/a2
+; ---------------------------------------------------------------------
+ZPP:        dc.l 0                      ; tasti dell'ultimo pacchetto
+ZPQ:        dc.l 0                      ; PLAY da passare: 0 = no, poi conta i pacchetti
+zb_q:       move.l INJ,d4
+            moveq #2,d0                 ; PLAY nascosto (VINYL, multicue, modo MIDI): vale solo quello iniettato
+            and.l d1,d0
+            eor.l #$ffffffff,d0
+            and.l (a1),d0
+            or.l d4,d0
+            lea ZPP,a2
+            move.l (a2),d5
+            move.l d0,(a2)+
+            eor.l d0,d5
+            and.l d0,d5                 ; d5 = tasti appena premuti
+            move.l d5,d0
+            and.l #$fc,d0
+            beq zbq_0
+            move.l d0,ZTK
+zbq_0:      bsr zb_qr
+            tst.l MODE                  ; uscita dall'USB, e il modo MIDI (c'e' solo con MODE = 0)
+            beq zbq_c
+            tst.l VDON
+            beq zbq_c
+            move.l CUEOP,d0
+            or.l SAFEST,d0
+            bne zbq_c
+            jsr zb_q2                   ; build 240: move.b PLST,d0 / subq.l #6,d0, e il PLAY durante il caricamento con AUTO CUE
+            nop
+            bne zbq_c
+            move.l d5,d0
+            and.l #$8000fd,d0
+            bne zbq_c
+            move.b $3005d81f,d0
+            addq.l #1,d0
+            btst #8,d0
+            beq zbq_r
+            moveq #2,d0
+            and.l d0,d5
+            beq zbq_1
+            move.l d0,(a2)
+zbq_1:      tst.l (a2)
+            beq zbq_x
+zbq_h:      moveq #2,d0
+            or.l d0,d1
+            and.l #$fffffffd,d4
+            rts
+zbq_c:      clr.l (a2)
+zbq_x:      rts
+zbq_r:      tst.l (a2)
+            beq zbq_x
+            addq.l #2,(a2)
+            move.l (a2),d0
+            btst #5,d0
+            bne zbq_h
+            moveq #2,d0
+            or.l d0,d4
+            rts
+
+; ---------------------------------------------------------------------
+; CUE da fermo con un legame (cucitura di fine finestra) nei 30 slot prima: il firmware butta la riserva e rilegge (0x30033780), ~2,2 s. In USB, se davanti c'e'
+; abbastanza, si usa la sua copia che segue i legami (0x30033566). Al posto di tst.b d0 / beq.w; -12(a6) = settori davanti
+; ---------------------------------------------------------------------
+zb_lk:      tst.b d0
+            bne zblk_r
+            move.l #$30033780,(sp)
+            tst.l VDON
+            beq zblk_r
+            move.l -12(a6),d0
+            cmp.l #200,d0
+            ble zblk_r
+            move.l #$30033566,(sp)
+zblk_r:     rts
+; legame verso slot lontani: la copia e' di 180 slot in fila e non lo conterrebbe, si rilegge. Al posto di move.l -16(a6),d0 / cmp.l -8(a6),d0 (0x3003358A)
+zb_l2:      move.l -16(a6),d0
+            tst.l VDON
+            beq zbl2_1
+            cmp.l #60,d0
+            bgt zblk_r
+zbl2_1:     cmp.l -8(a6),d0
+            rts
+
+; ---------------------------------------------------------------------
+; CUE tenuto a lungo. La riserva del brano (ZHS..ZHW, al massimo ZBKM + 80) sta ferma nell'anello e lo scrittore del cue, fatto il giro, ci arriva sopra
+; (~23 s a +16%).
+; zb_sp: la riserva, coi 32 slot di storia prima (la pausa appena rientrati ne vuole 23), si copia mezzo anello piu' avanti: 1200 slot, cosi' confini di
+;   finestra e collegamenti restano uguali. Un settore per giro del servo, dietro la lettura, sugli slot del cue gia' suonati; a copia finita cambiano
+;   solo i puntatori. Si ripete a ogni mezzo giro. Fino al cambio vale la riserva di prima: il rilascio puo' arrivare in qualunque momento.
+; zb_gu: lo scrittore si ferma comunque 60 slot prima della riserva: la copia comincia quando gliene mancano ancora ~1100 meno la scorta del cue.
+; ---------------------------------------------------------------------
+ZIN:        dc.l 0                      ; settori gia' copiati
+; d0 = slot + 1200, nell'anello
+zb_mz:      add.l #1200,d0
+            bra zbp_1
+; all'inizio di zb_1. Z = 0: questo giro ha gia' copiato. Usa d0-d2/d6/a0-a1
+zb_sp:      move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbsp_0
+            tst.l ZHP
+            beq zbsp_0
+            move.l ZSP,d0
+            or.l ZBJ,d0
+            bne zbsp_0
+            move.l ZHW,d0
+            sub.l ZHS,d0
+            bsr zbp_2
+            add.l #32,d0                ; d0 = settori da copiare
+            move.l ZIN,d6
+            cmp.l d0,d6
+            bge zbsp_f
+            move.l ZHS,d0
+            add.l d6,d0
+            sub.l #32,d0
+            bsr zbp_2
+            bsr zbp_1
+            move.l d0,d1                ; d1 = slot da copiare
+            bsr zb_mz
+            move.l d0,d6                ; d6 = destinazione: almeno 40 slot dietro la lettura
+            move.l RINGRD,d0
+            sub.l d6,d0
+            bsr zbp_2
+            moveq #40,d2
+            cmp.l d2,d0
+            blt zbsp_0
+            cmp.l #1150,d0              ; oltre: la lettura non ci e' ancora arrivata
+            bgt zbsp_0
+            move.l d6,d0                ; la storia del cue comincia dopo
+            addq.l #8,d0
+            bsr zbp_1
+            move.w sr,d2
+            move.w #$2700,sr
+            move.l d0,$3005da7c
+            move.l d0,$3005da84
+            move.l d0,$3005dab0
+            move.w d2,sr
+            addq.l #1,ZIN
+            move.l d1,d0
+            bsr zb_ba
+            move.l d0,a0
+            move.l d6,d0
+            bsr zb_ba
+            move.l d0,a1
+            move.l #147,d2
+zbsp_4:     move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            move.l (a0)+,d0
+            move.l d0,(a1)+
+            subq.l #1,d2
+            bne zbsp_4
+            move.l d1,d0
+            bsr zb_vo
+            move.l a0,a1
+            move.l d6,d0
+            bsr zb_vo
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            move.l (a1)+,d0
+            move.l d0,(a0)+
+            move.l (a1),d0              ; collegamento: 0 e -1 restano, gli altri hanno lo slot nei 12 bit bassi
+            move.l d0,d2
+            addq.l #1,d2
+            and.l #$fffffffe,d2
+            beq zbsp_5
+            move.l d0,d2
+            and.l #$ffff,d0
+            sub.l d0,d2
+            bsr zb_mz
+            or.l d2,d0
+zbsp_5:     move.l d0,(a0)
+            moveq #1,d0
+            rts
+zbsp_f:     clr.l ZIN                   ; copia finita: stesse posizioni, mezzo anello piu' avanti
+            move.l ZHS,d0
+            sub.l ZH7,d0
+            bsr zbp_2
+            moveq #32,d1
+            cmp.l d1,d0
+            bge zbsp_3
+            move.l d0,d1                ; d1 = storia: 32 slot, o meno se il brano ne aveva meno
+zbsp_3:     move.l ZHS,d0
+            bsr zb_mz
+            sub.l d1,d0
+            bsr zbp_2
+            move.l d0,d2                ; d2 = inizio della storia nella zona nuova
+            move.l d0,-(sp)
+            jsr $3002eb20               ; suo frame assoluto
+            addq.l #4,sp
+            move.w sr,d6
+            move.w #$2700,sr
+            move.l d0,ZH7F
+            move.l d2,ZH7
+            move.l d2,ZH8
+            move.l d2,ZHA
+            move.l #2822400,d1          ; 1200 * 2352
+            move.l ZHS,d0
+            cmp.l #1200,d0
+            blt zbsp_6
+            move.l #-2822400,d1
+zbsp_6:     bsr zb_mz
+            move.l d0,ZHS
+            move.l ZHW,d0
+            bsr zb_mz
+            move.l d0,ZHW
+            move.l ZHB,d0
+            add.l d1,d0
+            move.l d0,ZHB
+            move.w d6,sr
+zbsp_0:     moveq #0,d0
+            rts
+; all'inizio di zb_vf (versamento): Z = 1 lo scrittore del cue e' a ridosso della riserva, i blocchi aspettano in FIFO. d0 resta
+zb_gu:      move.l d0,-(sp)
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbgu_n
+            tst.l ZHP
+            beq zbgu_n
+            move.l ZSP,d0
+            subq.l #1,d0
+            beq zbgu_n
+            move.l ZHS,d0
+            sub.l RINGWR,d0
+            bsr zbp_2
+            cmp.l #60,d0                ; 32 di storia e il margine
+            bgt zbgu_n
+            move.l (sp)+,d0
+            cmp.l d0,d0
+            rts
+zbgu_n:     move.l (sp)+,d0
+            cmp.l #-1,d0
+            rts
+; traccia chiesta dall'RP (GOTRK), al posto di moveq #0,d0 / move.b RXBUF,d0: col CUE tenuto vale come il tasto TRACK
+zb_gt:      moveq #0,d0
+            move.b RXBUF,d0
+            move.l d0,ZTK
+            rts
+
+; Riserva finita aspettando un cue non pronto: i suoi blocchi entrano nell'anello subito dopo il brano (ZBF) e la lettura puo' esserci gia' dentro di
+; qualche settore quando il passaggio e' pronto. ZLP = 1: ZHW e' il primo slot del cue. Lancio (zh_g, al posto di move.l ZSPS,d5 e inizio di quello
+; slot, interruzioni ferme): il punto da cui riprendera' il brano e' la fine della riserva (con la lettura piu' avanti della scrittura l'anello al rilascio
+; sembrava pieno: nessuna richiesta all'RP, lettore muto), e il cue prosegue da dov'era, prima ripartiva da capo.
+; Ritorna d5 = slot, a1 = byte; usa d0-d3/a0
+ZLP:        dc.l 0
+zb_lp:      move.l ZHS,d0
+            sub.l ZHW,d0
+            bsr zbp_2
+            move.l d0,d5                ; settori oltre la fine della riserva; "negativo" = non l'ha passata
+            cmp.l #40,d5
+            bhi zblp_1
+            move.l ZHS,d0
+            bsr zb_ba
+            move.l ZHB,d3
+            sub.l d0,d3
+            move.l ZHW,d0
+            move.l d0,ZHS
+            bsr zb_ba
+            move.l d0,ZHB
+            move.l a2,-(sp)
+            move.l ZHW,d0
+            move.l d0,-(sp)
+            jsr $3002eb20               ; tempo dello slot
+            addq.l #4,sp
+            move.l (sp)+,a2
+            move.l d0,ZHF
+            tst.l ZLP
+            bne zblp_2
+zblp_1:     moveq #0,d5
+            moveq #0,d3
+zblp_2:     move.l ZSPS,d0
+            add.l d5,d0
+            bsr zbp_1
+            move.l d0,d5
+            bsr zb_ba
+            add.l d3,d0
+            move.l d0,a1
+            rts
+; Hot cue da fermo mentre il firmware sta ancora preparando il punto CUE (0x3005D81F = $FF, PLAY scartato): con la rilettura puo' durare piu' dei 3 s dopo
+; cui co_7 passava comunque PLAY; zsv_1 annullava il lancio (stesso conto) e il lettore partiva da solo dal punto vecchio. In USB, a stato 6, il conto riparte
+; finche' il punto non e' pronto: poi tutto prosegue come se il cue fosse stato premuto allora. Oltre 15 s (dati mai arrivati) si annulla senza PLAY e i
+; tasti tornano al firmware. In modo sicuro come prima. Si torna direttamente a co_ret o co_abort (via l'indirizzo di ritorno in co_7).
+; ZT9A = inizio dell'attesa, ZT9L = ultimo CUETM scritto qui (se e' cambiato, e' un'attesa nuova). Usa d0; d4 = ms nella fase, d6 = stato
+ZT9A:        dc.l 0
+ZT9L:        dc.l -1
+zb_t9:      tst.l VDON
+            beq zbt9_1
+            cmp.l #6,d6
+            bne zbt9_1
+            tst.l SAFEST
+            bne zbt9_1
+            moveq #0,d0
+            move.b $3005d81f,d0
+            addq.l #1,d0
+            btst #8,d0
+            beq zbt9_1
+            move.l CUETM,d0
+            cmp.l ZT9L,d0
+            beq zbt9_2
+            move.l d0,ZT9A
+zbt9_2:     move.l MS,d0
+            move.l d0,CUETM
+            move.l d0,ZT9L
+            addq.l #4,sp
+            sub.l ZT9A,d0
+            cmp.l #15000,d0
+            bgt zbt9_3
+            jmp co_ret
+zbt9_3:     clr.l CPLAYQ
+            clr.l ZHMA                  ; ZHM di pcmz.asm: il CUE non e' piu' un lancio (come zsv_old)
+            clr.l ZLS
+            clr.l ZSP
+            jmp co_abort
+zbt9_1:     cmp.l #3000,d4
+            rts
+; ---------------------------------------------------------------------
+; build 240: PLAY premuto mentre la traccia si carica (stato 2) con AUTO CUE acceso. Il firmware lo scarta; qui resta in ZPQ come quello premuto mentre il punto
+; CUE si prepara e passa a traccia ferma sul cue (stato 6, punto pronto). TRACK, SEARCH, CUE, FOLDER ed EJECT lo annullano. AUTO CUE spento: la traccia parte da
+; sola e un PLAY in piu' la fermerebbe, quindi resta com'era. Al posto di move.b PLST,d0 / subq.l #6,d0 in zb_q (d0 = 0): Z = 1 stato 6
+; ---------------------------------------------------------------------
+zb_q2:      move.b PLST,d0
+            subq.l #6,d0
+            beq zbq2_r
+            addq.l #4,d0
+            bne zbq2_r
+            tst.b $3005d897
+            beq zbq2_n
+            move.l #zbq2_h,(sp)
+zbq2_r:     rts
+zbq2_n:     moveq #1,d0
+            rts
+zbq2_h:     move.l d5,d0
+            and.l #$8000fd,d0
+            bne zbq2_c
+            moveq #2,d0
+            and.l d0,d5
+            beq zbq2_1
+            move.l d0,(a2)
+zbq2_1:     jmp zbq_1
+zbq2_c:     jmp zbq_c
+; ---------------------------------------------------------------------
+; build 241: uscita audio spenta in play per sempre dopo SEARCH (con la jog e a mano) e altri salti. Il firmware la riaccende (0x30034FAA) solo
+; quando 0x3005DA88 cambia, ma a uscita spenta quella posizione non cambia piu': se al primo giro in play la scorta e' sotto 75 settori non succede
+; mai piu'. Succede quando la scorta finisce subito dopo il salto (0x30031988 spegne) e i blocchi arrivano dopo. Qui conta il livello, come fa il
+; firmware nel loop (0x30036008): play, uscita spenta, almeno 15 settori pronti (5 se il disco e' stato letto tutto) -> si accende.
+; Al posto di moveq #0,d0 / move.w $3005da2a,d0 in 0x30034F5E (d0 = scorta). In modo CD non cambia niente.
+; ---------------------------------------------------------------------
+pc_on:      tst.l VDON
+            beq pco_x
+            move.b PLST,d0
+            and.l #$fb,d0               ; 3 play, 7 CUE tenuto
+            subq.l #3,d0
+            bne pco_x
+            move.b $800000b7,d0
+            and.l #$40,d0
+            bne pco_x
+            tst.b $3005d88a             ; spenta apposta dal pannello
+            bne pco_x
+            tst.l ZHX                   ; spenta apposta dal passaggio a un hot cue
+            bne pco_x
+            moveq #0,d0
+            move.w $3005da2c,d0
+            cmp.l #$6e,d0               ; fine disco
+            beq pco_x
+            moveq #0,d0
+            move.b $3005d9cf,d0
+            subq.l #1,d0
+            bne pco_1
+            tst.b $3005d9de
+            beq pco_x
+pco_1:      moveq #0,d0
+            move.w $3005da2a,d0
+            cmp.l #15,d0
+            bge pco_2
+            tst.b $3005d9e8
+            beq pco_x
+            subq.l #5,d0
+            blt pco_x
+pco_2:      jsr $3002d004
+pco_x:      moveq #0,d0
+            move.w $3005da2a,d0
+            rts
+; ---------------------------------------------------------------------
+; build 241: caricamento di una traccia. Tre cause di lettore bloccato o traccia sbagliata (work/carica241/agente).
+; 1) Salto ripetuto entro 1,5 s: si scarta solo se quello di prima aspetta ancora i suoi dati. Dopo una T_TOC, o a dati gia' passati, nessuno li manda piu'
+;    e il lettore restava per sempre in preparazione (0x3005D81F = $FF: TRACK e PLAY scartati). Al posto di move.l VSEEKL,d0 / cmp.l d2,d0 in vcm_fr:
+;    Z = 1 stesso salto, ancora in attesa. d2 = settore cercato; usa d0
+; ---------------------------------------------------------------------
+zb_ig:      move.l VSEEKL,d0
+            cmp.l d2,d0
+            bne zbig_r
+            move.l VWLBA,d0
+            cmp.l d2,d0
+            bne zbig_r
+            move.l VWAIT,d0             ; 1 = in attesa
+            subq.l #1,d0
+zbig_r:     rts
+; 2) GOTRK: si fa come il tasto TRACK, nel compito del pannello (zb_gm). Il solo comando (2,1,n) di zgo lasciava lo stato com'era: con AUTO CUE da pausa il PLAY
+;    dopo ripartiva 13 settori prima della traccia, il passaggio 1 -> 2 faceva scattare l'AUTO CUE e il lettore si fermava segnando la traccia prima; dal CUE il
+;    PLAY andava al punto CUE del disco di prima; durante un altro caricamento la traccia 1 partiva da sola. Resta zgo a disco appena messo (stato 2 con
+;    0x3005D821 diverso da 0), negli stati senza disco e negli errori in cui il firmware rifiuta TRACK.
+;    zb_gs: d0 = 0 come il tasto TRACK, 1 aspetta (CUE tenuto, stato 7), 2 zgo. Usa solo d0
+zb_gs:      moveq #0,d0
+            move.b PLST,d0
+            subq.l #2,d0
+            blt zbgs_2
+            beq zbgs_e                  ; 2: caricamento
+            subq.l #5,d0
+            blt zbgs_0                  ; 3-6
+            beq zbgs_1                  ; 7
+            subq.l #2,d0
+            ble zbgs_0                  ; 8 SEARCH, 9 fine disco
+            subq.l #5,d0
+            bne zbgs_2
+            move.b $3005d826,d0         ; 14: errore
+            and.l #$ff,d0
+            cmp.l #$90,d0
+            beq zbgs_2
+zbgs_e:     tst.b $3005d821
+            bne zbgs_2
+zbgs_0:     moveq #0,d0
+            rts
+zbgs_1:     moveq #1,d0
+            rts
+zbgs_2:     moveq #2,d0
+            rts
+; al posto di clr.l ZGOT in zgo: d0 = traccia, conservata se zgo prosegue. Usa d1/a0/a1
+zb_go:      move.l d0,-(sp)
+            bsr zb_gs
+            subq.l #1,d0
+            bgt zbgo_1
+            addq.l #8,sp                ; zgo non prosegue: ZGOT resta per zb_gm
+            tst.l d0
+            beq zbgo_r
+            jsr vm_inject               ; come in zgo
+            moveq #2,d0                 ; sveglia il compito del pannello, come i conti alla rovescia del firmware (gruppo 4, bit 1)
+            move.l d0,-(sp)
+            moveq #4,d0
+            move.l d0,-(sp)
+            jsr $300547f0
+            addq.l #8,sp
+zbgo_r:     rts
+zbgo_1:     clr.l ZGOT
+            move.l (sp)+,d0
+            rts
+; giro degli stati del firmware (0x30013A58), al posto di moveq #0,d0 / move.b $3005d81c,d0: d0 = stato, 15 = giro gia' fatto qui. Come i gestori del tasto TRACK
+; (0x3001DA7E, 0x3001FC04 per 9 e 14), 0x30016C94 e la fine di 0x30011434 (numero e tempo sul display). Con AUTO CUE spento la traccia parte,
+; ma se il lettore era in pausa o fermo sul cue resta in pausa. 0x3005D822 = $30 e 0x3005D9CF = 2 (loop in memoria) farebbero uscire 0x300177C0 senza comando: tolti, il secondo solo per la chiamata
+zb_gm:      tst.l ZGOT
+            beq zbgm_n
+            tst.l VDON                  ; solo in modo USB
+            beq zbgm_n
+            bsr zb_gs
+            tst.l d0
+            bne zbgm_n
+            move.l ZGOT,d0
+            clr.l ZGOT
+            move.w d0,$3005d8c0
+            move.w d0,$3005d97a
+            moveq #0,d0                 ; fermo in pausa o sul cue con AUTO CUE spento: la traccia nuova resta in pausa (regola dell'utente, e come 230-240)
+            tst.b $3005d897
+            bne zbgm_4
+            move.b PLST,d0
+            and.l #$ff,d0
+            subq.l #6,d0
+            beq zbgm_5
+            addq.l #1,d0
+            beq zbgm_5
+            moveq #0,d0
+            bra zbgm_4
+zbgm_5:     moveq #1,d0
+zbgm_4:     move.b d0,$3005d857         ; 1 = in pausa (0x3001DDD4)
+            clr.b $3005d879
+            clr.b $3005d946
+            clr.b $3005d86a
+            clr.b $3005d826
+            clr.b $3005d824
+            clr.b $3005d822
+            move.b PLST,d0
+            and.l #$ff,d0
+            subq.l #8,d0
+            ble zbgm_1
+            clr.b $3005d8a0
+            clr.b $3005d8b1
+            clr.b $3005d820
+zbgm_1:     moveq #2,d0
+            move.b d0,PLST
+            moveq #1,d0
+            move.b d0,$3005d868
+            moveq #0,d0
+            move.b $3005d9cf,d0
+            subq.l #2,d0
+            move.l d0,-(sp)
+            bne zbgm_2
+            clr.b $3005d9cf
+zbgm_2:     jsr $300177c0
+            move.l (sp)+,d0
+            bne zbgm_3
+            moveq #2,d0
+            move.b d0,$3005d9cf
+zbgm_3:     clr.b $3005d868
+            clr.b $3005d96d
+            clr.b $3005d96e
+            clr.w $3005d97e
+            jsr $300133fc
+            moveq #15,d0
+            rts
+zbgm_n:     moveq #0,d0
+            move.b PLST,d0
+            rts
+; build 241: CUE a raffica, lettore muto fino a 30 s. Il servo (priorita' 3) puo' interrompere a meta' il decoder (0x30044CA0) e il lettore (0x3003B2E4), priorita' 4.
+; Se in quel momento la patch sposta la scrittura (zh_g, zh_ret, zsv_o2, zbz_f), il decoder finisce il suo giro con lo slot nuovo e il Q vecchio: crede a un salto
+; (0x30044F0C, risposta 8) e il lettore apre una rilettura (0x3005D9CE = 1-3, 0x30037E4A); il CUE dopo la annullava senza chiuderla e nessuno chiedeva piu' dati.
+; ---------------------------------------------------------------------
+; zh_0, al posto di move.l ZHM,d0 (d0 = ZHM). Con un passaggio in attesa o il CUE lasciato si aspetta che decoder e lettore abbiano finito il giro (stato nel loro
+; blocco ThreadX: 0 = pronto, cioe' interrotto o da servire). Dopo 10 tick, o con una ricerca gia' chiesta al servo (db50 0x10), si riprova al giro dopo.
+; ZAP = 1: in questo giro si puo' spostare la scrittura. Tasto o cue arrivati dopo questo punto valgono dal giro dopo (zb_zs, zb_rk, zb_rt).
+ZAN:        dc.l 0                      ; giri rimandati di fila
+ZAP:        dc.l 0
+zb_at:      clr.l ZAP
+            tst.l VDON
+            beq zbat_x
+            move.l ZSP,d0
+            subq.l #1,d0
+            beq zbat_1
+            move.l ZHMA,d0
+            beq zbat_x
+            subq.l #3,d0
+            bge zbat_x
+            tst.l ZHUA                  ; rilascio gia' visto, anche se il CUE e' di nuovo premuto
+            bne zbat_1
+            move.l RAWK,d0
+            btst #0,d0
+            bne zbat_x
+zbat_1:     lea -16(sp),sp
+            movem.l d1/d7/a0-a1,(sp)
+            moveq #10,d7
+zbat_2:     tst.l $30064d70             ; decoder
+            beq zbat_3
+            tst.l $30064c30             ; lettore
+            bne zbat_4
+zbat_3:     subq.l #1,d7
+            bmi zbat_4
+            pea $1
+            jsr $30055004               ; un tick
+            addq.l #4,sp
+            bra zbat_2
+zbat_4:     move.l d7,d0
+            movem.l (sp),d1/d7/a0-a1
+            lea 16(sp),sp
+            tst.l d0
+            bmi zbat_5
+            moveq #0,d0
+            move.b $3005db50,d0
+            sub.l #$10,d0
+            bne zbat_6
+zbat_5:     addq.l #1,ZAN
+            move.l ZAN,d0
+            cmp.l #40,d0                ; mai libero, o risposta mai arrivata: si passa lo stesso
+            ble zbat_y
+zbat_6:     moveq #1,d0
+            move.l d0,ZAP
+zbat_x:     clr.l ZAN
+zbat_y:     move.l ZHMA,d0
+            rts
+; zsv_1, al posto di move.l ZSP,d0: la fase 1 (lancio) solo con ZAP, altrimenti fine di zsv_1
+zb_zs:      move.l ZSP,d0
+            subq.l #1,d0
+            bne zbzs_1
+            tst.l ZAP
+            bne zbzs_1
+            addq.l #4,sp
+            rts
+zbzs_1:     addq.l #1,d0
+            rts
+; zh_1a, al posto di move.l RAWK,d0: senza ZAP il CUE risulta ancora premuto
+zb_rk:      move.l RAWK,d0
+            tst.l ZAP
+            bne zbrk_1
+            moveq #1,d0
+zbrk_1:     rts
+; zh_ret, al posto di move.l $305fde8c,d0: senza ZAP il ritorno si riprova al giro dopo
+zb_rt:      moveq #0,d0
+            tst.l ZAP
+            beq zbrt_1
+            move.l $305fde8c,d0
+zbrt_1:     rts
+; lettura annullata dalla patch (zh_stop, zh_jn, zbz_f), al posto di jsr $30042f2c: si chiude anche la rilettura in corso. Il codice della risposta torna 5
+; (agganciata): con 7-9 il passo 0x10 (0x300351AE) non chiederebbe mai il seguito. Le risposte ancora in coda portano il numero della richiesta di prima e il
+; lettore le scarta (0x3003B09C): il numero atteso diventa quello della prossima (0x3005D9F0). Se il lettore aspettava l'aggancio (passo 0x12) lo si da' per avvenuto.
+zb_an:      clr.b $3005d9ce
+            clr.b $3005d9cc
+            moveq #5,d0
+            move.b d0,$30607812
+            move.b $3005d9f0,d0
+            move.b d0,$30607790
+            move.l $305fde8c,d0
+            and.l #$00ffffff,d0
+            cmp.l #$00120003,d0
+            bne zban_1
+            moveq #1,d0
+            move.b d0,$3005d9cc
+zban_1:     jmp $30042f2c
+; ---------------------------------------------------------------------
+; build 241: CUE a raffica, il brano saltava indietro o all'inizio del disco. Coi blocchi gia' in FIFO il primo giro del decoder dopo un salto trova piu' settori
+; insieme, li crede persi (0x30044A44) e a ognuno da' la voce prima + 1 (0x300443B4), dallo slot da68-2. vcm_qs aggiusta solo da68-1, che cosi' viene riscritta: se
+; in da68-2 c'era un altro pezzo (il cue, dopo il ritorno) db34 nasceva dal suo tempo e il decoder credeva a un salto (0x30044F0C). Qui la voce da68-2 diventa
+; bersaglio-2, ma solo se estranea: quello slot allora non e' sul percorso di lettura. d1 = bersaglio; conserva tutto
+; ---------------------------------------------------------------------
+zb_v2:      move.l d0,VL
+            lea -28(sp),sp
+            movem.l d0-d4/a0-a1,(sp)
+            move.l $3005da68,d0
+            tst.b $3005da1d
+            beq zbv2_1
+            move.l $3005dae4,d0
+zbv2_1:     cmp.l #RINGLEN,d0
+            bhs zbv2_x
+            subq.l #2,d0
+            bge zbv2_2
+            add.l #RINGLEN,d0
+zbv2_2:     lsl.l #4,d0
+            add.l #$305fe11b,d0
+            move.l d0,-(sp)
+            jsr $30043d0c
+            move.l (sp)+,a0
+            sub.l 4(sp),d0
+            add.l #12,d0
+            cmp.l #43,d0                ; -12..+31: e' il seguito vero (di regola bersaglio+10): quello slot si suona ancora, la sua voce non si tocca
+            bls zbv2_x
+            move.l 4(sp),d0
+            subq.l #2,d0
+            jsr frm2bcd
+            move.b d0,2(a0)
+            lsr.l #8,d0
+            move.b d0,1(a0)
+            lsr.l #8,d0
+            move.b d0,(a0)
+zbv2_x:     movem.l (sp),d0-d4/a0-a1
+            lea 28(sp),sp
+            rts
+; build 241: inizio della traccia a cui appartengono i cue (CUETRK, dalla lista), non di quella in play: coi CUE a raffica il brano passa alla traccia dopo a pagina
+; ancora aperta (zb_ct) e il cue cadeva alla stessa distanza dall'inizio dell'altra traccia. Fuori da li' le due tracce sono la stessa
+zb_tc:      move.l CUETRK,d0
+            jmp tocabs
+; al posto di zb_ct in cue_tick: il CUE tenuto rinnova i 300 ms anche quando il cue e' nella sua traccia, se no al ritorno al brano (gia' nella traccia dopo) la
+; pagina si chiudeva subito e il CUE seguente, a raffica, andava al firmware. d0 = traccia
+zb_c2:      bsr zb_tnp
+            bne zbc2_1
+            move.l MS,d1
+            move.l d1,ZBCT
+zbc2_1:     jmp zb_ct
+; Z = 1: CUE tenuto dal play. Sporca d1
+zb_tnp:      move.l ZHMA,d1
+            subq.l #1,d1
+            bne zbtnp_r
+            tst.l ZHP
+            beq zbtnp_n
+            moveq #0,d1
+zbtnp_r:     rts
+zbtnp_n:     moveq #1,d1
+            rts
+; OUT automatico (cx_lp): il loop del cue si arma prima che il firmware abbia cambiato traccia. d5 = traccia
+zb_lt:      cmp.l LPTRK,d5
+            bne zb_tnp
+            rts
+; ---------------------------------------------------------------------
+; build 242: campioni sfumati (128, 2,9 ms) rimasti nella riserva dopo CUE rapidi, sentiti solo tornando indietro con la jog o in loop. Gli originali del punto di
+; ritorno stavano nello slot ZHW + 1 e si rimettevano solo se lo scrittore era ancora fermo: coi blocchi in arrivo li' andava perso tutto. Un CUE nuovo
+; prima della rimessa cancellava la richiesta (ZHV). Ora stanno in ZHBK, fuori dall'anello, e si rimettono in ogni fase appena la lettura e' fuori dai
+; campioni sfumati, solo se li' c'e' ancora la dissolvenza (copia in ZHBF): audio nuovo arrivato nel frattempo non si tocca
+; ---------------------------------------------------------------------
+ZVP:        dc.l 0                      ; punto di ritorno ancora da rimettere quando ZHV serve gia' al cue dopo
+; zh_j, al posto di move.l d0,ZHV / clr.l ZHVD. Usa d1
+zb_jv:      tst.l ZHV
+            beq zbjv_1
+            move.l ZHVD,d1
+            beq zbjv_1
+            move.l d1,ZVP
+zbjv_1:     move.l d0,ZHV
+            clr.l ZHVD
+            rts
+; zh_rit: chiude un ritorno di prima e da' a1 = ZHBK. Usa d0-d1/a0-a1
+zb_rb:      move.l ZVP,d1
+            beq zbrb_1
+            bsr zb_wr
+            clr.l ZVP
+zbrb_1:     tst.l ZHV
+            beq zbrb_2
+            move.l ZHVD,d1
+            beq zbrb_2
+            bsr zb_wr
+            clr.l ZHV
+zbrb_2:     lea ZHBK,a1
+            rts
+; zh_ret, dopo zh_rit: move.l ZHF,d0 / move.l d0,$3005da88, e copia di quello che la dissolvenza ha scritto
+zb_rc:      move.l ZHF,d0
+            move.l d0,$3005da88
+            tst.l ZHV
+            beq zbrc_r
+            move.l ZHVD,a0
+            lea ZHBF,a1
+            bra zb_c5
+zbrc_r:     rts
+; zh_v, al posto di tst.l ZHV: Z = 1 niente altro da fare, Z = 0 originali del cue (ZHVD = 0), li rimette zh_v. Usa d0-d1/a0-a2
+zb_v:       move.l ZVP,d1
+            beq zbv2v_1
+            move.l $3005db30,d0
+            sub.l d1,d0
+            cmp.l #512,d0
+            bcs zbv2v_1
+            bsr zb_wr
+            clr.l ZVP
+zbv2v_1:    tst.l ZHV
+            beq zbv2v_r
+            move.l ZHVD,d1
+            beq zbv2v_n
+            move.l $3005db30,d0
+            sub.l d1,d0
+            cmp.l #512,d0
+            bcs zbv2v_0
+            bsr zb_wr
+            clr.l ZHV
+zbv2v_0:    moveq #0,d0
+zbv2v_r:    rts
+zbv2v_n:    moveq #1,d0
+            rts
+; d1 = punto di ritorno: originali al loro posto se nell'anello c'e' ancora la dissolvenza. Usa d0-d1/a0-a1
+zb_wr:      move.l d1,-(sp)
+            move.l d1,a0
+            lea ZHBF,a1
+            moveq #64,d1
+            add.l d1,d1
+zbwr_1:     move.l (a0)+,d0
+            cmp.l (a1)+,d0
+            bne zbwr_2
+            subq.l #1,d1
+            bne zbwr_1
+            move.l (sp),a1
+            lea ZHBK,a0
+            bsr zb_c5
+zbwr_2:     move.l (sp)+,d1
+            rts
+; ---------------------------------------------------------------------
+; build 243: CUE lasciato e ripremuto su un altro hot cue prima che il servo (un giro ogni 5 ms) vedesse il rilascio: il punto da riprendere diventava quello
+; dentro il primo cue, e il brano saltava. Ora prima si torna al brano, poi il cue nuovo parte come da una pressione normale, se il tasto e' ancora giu'
+; ---------------------------------------------------------------------
+ZPTR:       dc.l 0                      ; 1 = CUE premuto da rifare dopo il ritorno
+; zh_ca (tick), al posto di clr.l ZHM. ZHM = 1 con ZHP: si suona il cue e il brano aspetta. Usa d0
+zb_ca:      move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbca_1
+            tst.l ZHP
+            beq zbca_1
+            tst.l ZSP
+            bne zbca_1
+            moveq #1,d0
+            move.l d0,ZHUA              ; rilascio visto: il servo torna al brano
+            move.l d0,ZPTR
+            clr.l CUEOP
+            addq.l #4,sp                ; fine di pz_sp
+            rts
+zbca_1:     clr.l ZHMA
+            rts
+; cue_tick, al posto di zb_c2, prima dei tasti: a ritorno fatto il CUE ancora giu' torna una pressione nuova (PRVK). Conserva d0, usa d1
+zb_c3:      bsr zb_pr
+            jmp zb_c2
+zb_pr:      tst.l ZPTR
+            beq zbpr_r
+            move.l RAWK,d1
+            btst #0,d1
+            beq zbpr_1                  ; lasciato nel frattempo
+            tst.l CUEOP
+            bne zbpr_1                  ; intanto PLAY o il ritorno chiesto all'RP
+            move.l ZHMA,d1
+            subq.l #1,d1
+            beq zbpr_r                  ; ritorno non ancora fatto
+            move.l PRVK,d1
+            and.l #$fffffffe,d1
+            move.l d1,PRVK
+zbpr_1:     clr.l ZPTR
+zbpr_r:     rts
+; ---------------------------------------------------------------------
+; build 244: OUT automatico del loop di un hot cue (LPON) rimasto armato quando il loop non era piu' quello: pausa prima della fine, CUE su un punto nuovo e
+; PLAY = loop di pochi settori tra il punto nuovo e l'OUT vecchio; EXIT in pausa ignorato. Vale solo finche' il punto CUE (IN) e' quello con cui e' nato e
+; finche' non si preme EXIT, LOOP OUT o LOOP IN (B2 bit 1, 2, 3, come arrivano dal pannello: il RELOOP iniettato da zh_le non conta).
+; ---------------------------------------------------------------------
+LPIN:       dc.l 0                      ; punto CUE (0x305FE0DC) per cui vale l'OUT
+LPSN:       dc.l 0                      ; 1 = il firmware ce l'ha: col lancio dal PLAY lo mette qualche ms dopo l'armamento, prima non si guarda
+; zh_lp, al posto di move.l d0,LPOUT: IN = OUT - lunghezza al lancio (ZHL), il punto CUE di adesso al ritorno al brano. Usa d0
+zb_l0:      move.l d0,LPOUT
+            sub.l ZHLA,d0
+            tst.l ZHLA
+            bne zbl0_1
+            move.l $305fe0dc,d0
+zbl0_1:     move.l d0,LPIN
+            clr.l LPSN
+            rts
+; co_end1, al posto di move.l d0,LPOUT: cue appena caricato. Usa d0
+zb_l1:      move.l d0,LPOUT
+            move.l CUET,d0
+            bra zbl0_1
+; cx_lp, al posto di tst.l LPON: Z = 1 niente da fare. Usa d0-d1
+zb_lq:      tst.l LPON
+            beq zblq_r
+            move.l PRVK2,d0
+            eor.l #$ffffffff,d0
+            move.l RAWK2,d1
+            and.l d1,d0
+            and.l #$0e,d0
+            bne zblq_1
+            move.l $305fe0dc,d0
+            cmp.l LPIN,d0
+            beq zblq_2
+            tst.l LPSN
+            beq zblq_k
+zblq_1:     clr.l LPON
+zblq_r:     rts
+zblq_2:     moveq #1,d0
+            move.l d0,LPSN
+zblq_k:     moveq #1,d0
+            rts
+; ---------------------------------------------------------------------
+; build 244: salto normale (zb_vr). VWAIT si chiude solo al primo blocco dal bersaglio, dopo i 24 di storia: se la scadenza cadeva li' in mezzo il salto si
+; richiedeva a blocchi gia' in arrivo e l'RP rifaceva la ricerca. Ora la scadenza riparte da ogni blocco entrato in FIFO (VWSEQ cambia); quelli vecchi non
+; entrano (dpc_b), quindi una richiesta persa si ripete come prima, e anche un arrivo che si ferma a meta'.
+; Al posto di move.l MS,d0 / sub.l ZVRT,d0: d0 = ms dalla richiesta o dall'ultimo blocco entrato
+; ---------------------------------------------------------------------
+ZVW:        dc.l 0                      ; VWSEQ all'ultimo giro
+zb_vp:      move.l VWSEQ,d0
+            cmp.l ZVW,d0
+            beq zbvp_1
+            move.l d0,ZVW
+            move.l MS,d0
+            move.l d0,ZVRT
+            move.l d0,VWT0              ; la posizione resta ferma finche' arrivano
+zbvp_1:     move.l MS,d0
+            sub.l ZVRT,d0
+            rts
+; ---------------------------------------------------------------------
+; build 244: CUE tenuto, piu' di 8 blocchi del seguito persi di fila. Quelli dopo il buco si scartano e la richiesta partiva solo a linea muta da 1 s (zb_ys):
+; ~0,5 s di silenzio. Ora parte al primo blocco oltre il buco, e una seconda volta dopo 150 ms: l'RP non rimanda un blocco uscito da meno di 120 ms
+; (SG_LOST), lo crede ancora in viaggio. Se invece sta gia' cercando, la seconda non cambia niente. Poi valgono le ripetizioni di zb_ys.
+; ---------------------------------------------------------------------
+ZBYG:       dc.l 0                      ; buco visto: VWSEQ + $10000, vale finche' VWSEQ non cambia
+ZBYN:       dc.l 0                      ; richieste fatte per questo buco
+ZBYQ:       dc.l 0                      ; ora dell'ultima
+; zbi_c, al posto di cmp.l #-8,d2: d2 = -mancanti. Solo a seguito chiesto e gia' arrivato (VWAIT = 0): prima sulla linea c'e' ancora il brano
+zb_yc:      cmp.l #-8,d2
+            bge zbyc_r
+            cmp.l #-64,d2
+            blt zbyc_1
+            tst.l ZYF
+            beq zbyc_1
+            lea -4(sp),sp
+            move.l d0,(sp)
+            move.l VWSEQ,d0
+            add.l #$10000,d0
+            cmp.l ZBYG,d0
+            beq zbyc_2
+            clr.l ZBYN
+            move.l d0,ZBYG
+zbyc_2:     move.l (sp),d0
+            lea 4(sp),sp
+zbyc_1:     cmp.l #-8,d2
+zbyc_r:     rts
+; zb_ys, al posto di move.l ZHMA,d0. Usa d0-d2/a0
+zb_yg:      bsr zb_tz
+            bne zbyg_r                  ; TRACK col CUE tenuto: richiesta normale, la ripete zb_vr
+            move.l VWSEQ,d0
+            add.l #$10000,d0
+            cmp.l ZBYG,d0
+            bne zbyg_n
+            move.l ZHMA,d0
+            subq.l #1,d0
+            bne zbyg_n
+            move.l ZSP,d0
+            subq.l #1,d0
+            beq zbyg_n
+            move.l VWAIT,d0
+            or.l VPAUSE,d0
+            or.l SAFEST,d0
+            bne zbyg_n
+            move.l ZBYN,d0
+            beq zbyg_1
+            subq.l #1,d0
+            bne zbyg_n
+            move.l MS,d0
+            sub.l ZBYQ,d0
+            cmp.l #150,d0
+            blt zbyg_n
+zbyg_1:     move.l VWSEQ,d0
+            subq.l #1,d0
+            bsr zb_lb
+            move.l d0,d1
+            addq.l #1,d1
+            move.l d1,d0
+            add.l #150,d0
+            cmp.l VLEAD,d0
+            bge zbyg_n
+            addq.l #1,ZBYN
+            move.l MS,d0
+            move.l d0,ZBYQ
+            bsr zb_dq
+zbyg_n:     move.l ZHMA,d0
+            rts
+zbyg_r:     moveq #0,d0
+            rts
+; ---------------------------------------------------------------------
+; build 244: TRACK (o GOTRK) col CUE tenuto. La ricerca della traccia nuova usciva col tipo 2 (seguito del cue), senza la ripetizione dei salti normali
+; (ZVRA = -1). ZTK = tasto premuto dopo il lancio, stato 2 = cambio traccia: a CUE tenuto il seguito si chiede solo in play
+; ---------------------------------------------------------------------
+; zbdv_1, al posto di move.l ZHMA,d0. d1 conservato
+zb_tv:      bsr zb_tz
+            beq zbtv_1
+            addq.l #4,sp
+            bra zbdv_0
+zbtv_1:     move.l ZHMA,d0
+            rts
+; Z = 0: cambio traccia chiesto a CUE tenuto. Usa d0
+zb_tz:      moveq #0,d0
+            move.b PLST,d0
+            subq.l #2,d0
+            bne zbtz_n
+            tst.l ZTK
+            rts
+zbtz_n:     moveq #0,d0
+            rts
+; ---------------------------------------------------------------------
+; build 244: brano, piu' di 8 blocchi persi di fila. Se un blocco oltre l'ottavo e' al suo posto nella numerazione (settore - quello che serve = posti nella
+; FIFO), quelli prima sono persi e non arrivano piu': la rete di zb_vf aspettava lo stesso 1 s, e con poca riserva il lettore si fermava. Gli altri blocchi
+; estranei (salti, cue) aspettano 1 s come prima. zbv_4, al posto di move.l #1000,d2. d4 = settore che serve; d2 = attesa. Usa d0/d5/a0
+; ---------------------------------------------------------------------
+zb_vd:      moveq #0,d5
+zbvd_1:     addq.l #1,d5
+            cmp.l #64,d5
+            bgt zbvd_n
+            move.l VRSEQ,d0
+            add.l d5,d0
+            and.l #$ffff,d0
+            cmp.l VWSEQ,d0
+            beq zbvd_n
+            bsr zb_lb
+            sub.l d4,d0
+            cmp.l d5,d0
+            bne zbvd_1
+            moveq #0,d2
+            rts
+zbvd_n:     move.l #1000,d2
+            rts
+; ---------------------------------------------------------------------
+; build 244: tasto premuto a pagina hot cue aperta (lo usa la patch) e ancora giu' quando la pagina si chiude da sola, col brano che entra in un'altra traccia:
+; per il firmware era una pressione nuova. PLAY al rilascio del CUE = pausa dopo 191 ms, SEARCH = ricerca. Resta nascosto finche' non si lascia.
+; ph_ch, al posto di move.l CHIDE,d1: a1 = pacchetto dei tasti com'e' arrivato. Conserva d0
+; ---------------------------------------------------------------------
+; BEAT LOOP (B2 bit 0) con la griglia (GRACT): lo stesso a fine traccia o in pausa = loop subito, fuori battuta. Nel loop (stato 4) torna visibile come prima:
+; lo tiene premuto anche INJ, quindi non e' una pressione nuova.
+ZKH:        dc.l 0                      ; tasti (CUE, PLAY, SEARCH, BEAT LOOP) premuti mentre li usava la patch e non ancora lasciati
+zb_kh:      move.l d0,-(sp)
+            moveq #0,d0
+            tst.l CUEMODE
+            beq zbkh_1
+            moveq #15,d0
+zbkh_1:     or.l #$0100,d0
+            and.l CHIDE,d0
+            or.l ZKH,d0
+            and.l (a1),d0
+            moveq #0,d1
+            move.b PLST,d1
+            subq.l #4,d1
+            bne zbkh_2
+            and.l #$ff,d0
+zbkh_2:     move.l d0,ZKH
+            move.l CHIDE,d1
+            or.l d0,d1
+            move.l (sp)+,d0
             rts
 code_end:

@@ -3,6 +3,7 @@
  * Tutto il lavoro lungo (scansione, elenco dei titoli) va a piccoli passi, cosi' la decodifica non si ferma. */
 #include "engine.h"
 #include "decoder.h"
+#include "vdisc.h"
 #include "rb.h"
 #include "ff.h"
 #include "vfs.h"
@@ -26,11 +27,64 @@ static folder_t folders[MAX_DISCS];
 static char     path_pool[PATH_POOL];
 static uint32_t path_used, name_used;
 static uint32_t pl_ids[RB_MAX_PL];
+/* Nomi e percorsi in memoria (pk): le lettere А-я (U+0410-U+044F), 2 byte in UTF-8, diventano un byte 0x80-0xBF, che in UTF-8 non comincia mai un
+ * carattere. Il cirillico occupa cosi' come il latino e tutti gli altri nomi restano identici. unpk li rimette in UTF-8 per FatFs. */
+static char upath[PATH_LEN];                                  /* percorso intero del file in uso: solo core 1, vale fino al successivo */
+static int pk(char *d, const char *s, int max)                /* anche sul posto; lunghezza con lo zero, -1 se non entra o non e' UTF-8 */
+{
+    int n = 0; uint8_t c;
+    while ((c = (uint8_t)*s++) != 0) {
+        int m = c < 0x80 ? 0 : c < 0xC0 ? -1 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3; uint8_t k = (uint8_t)*s;
+        if (m < 0 || n + 1 + m >= max) return -1;
+        for (int i = 0; i < m; i++) if (((uint8_t)s[i] & 0xC0) != 0x80) return -1;
+        if (c == 0xD0 && k >= 0x90) { d[n++] = (char)(k - 0x10); s++; }        /* D0 90-BF: А-п */
+        else if (c == 0xD1 && k < 0x90) { d[n++] = (char)(k + 0x30); s++; }    /* D1 80-8F: р-я */
+        else { d[n++] = (char)c; while (m--) d[n++] = *s++; }
+    }
+    if (n >= max) return -1;
+    d[n++] = 0; return n;
+}
+typedef struct { const char *s; uint8_t next, more; } unpk_t;
+static int unpk_c(unpk_t *u)                                  /* prossimo byte UTF-8, 0 alla fine */
+{
+    if (u->next) { int c = u->next; u->next = 0; return c; }
+    uint8_t c = (uint8_t)*u->s; if (!c) return 0;
+    u->s++;
+    if (u->more) { u->more--; return c; }
+    if (c >= 0x80 && c < 0xC0) { uint32_t w = 0x410 + (c & 0x3Fu); u->next = (uint8_t)(0x80 | (w & 0x3F)); return (int)(0xC0 | w >> 6); }
+    if (c >= 0xC0) u->more = c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3;
+    return c;
+}
+static const char *unpk(char *out, int max, const char *dir, const char *name)   /* dir/name in UTF-8 */
+{
+    int n = 0, c; unpk_t u = { dir, 0, 0 };
+    while ((c = unpk_c(&u)) != 0 && n < max - 1) out[n++] = (char)c;
+    if (n && n < max - 1) out[n++] = '/';
+    u = (unpk_t){ name, 0, 0 };
+    while ((c = unpk_c(&u)) != 0 && n < max - 1) out[n++] = (char)c;
+    out[n] = 0; return out;
+}
+static uint32_t pk_key(const char **p)                        /* prossima lettera per l'ordine: codice Unicode, maiuscole = minuscole (ASCII e cirillico), Ё dopo Е */
+{
+    uint32_t c = (uint8_t)*(*p)++;
+    if (c >= 0x80 && c < 0xC0) c = 0x410 + (c & 0x1F);
+    else if (c >= 0xC0) { int m = c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3; for (c &= 0x3Fu >> m; m--; ) c = c << 6 | (*(*p)++ & 0x3F); if (c == 0x401 || c == 0x451) return 0x415 * 2 + 1; }
+    return c * 2;
+}
+static int pk_cmp(const char *a, const char *b)               /* strcasecmp dei nomi compatti; senza cirillico l'ordine e' quello di sempre */
+{
+    for (;;) {
+        int c = tolower((uint8_t)*a), d = tolower((uint8_t)*b);
+        if ((c | d) >= 0x80) { uint32_t x, y; if (c < 0x80 || d < 0x80) return c - d; x = pk_key(&a); y = pk_key(&b); if (x != y) return x < y ? -1 : 1; continue; }
+        if (c != d || !c) return c - d;
+        a++; b++;
+    }
+}
 
 void engine_init(void)
 {
     memset(&g_lib, 0, sizeof g_lib);
-    g_lib.disc = -1; g_lib.browse_disc = -1;
+    g_lib.disc = -1; g_lib.browse_disc = -1; g_lib.exact_trk = 255;
     spsc_init(&g_c1q, c1q_buf, 16, sizeof(c1cmd_t));
     spsc_init(&g_srcq, srcq_buf, SRC_BLOCKS, sizeof(srcblk_t));
 }
@@ -80,10 +134,10 @@ static void folder_done(int d)
     if (path_used + plen > PATH_POOL) return;
     uint32_t poff = path_used;
     memcpy(path_pool + path_used, spath[d], plen); path_used += plen;
-    const char *base = strrchr(spath[d], '/');
-    base = base ? base + 1 : (spath[d][0] ? spath[d] : "ROOT");
+    const char *base = strrchr(unpk(upath, sizeof upath, "", spath[d]), '/');
+    base = base ? base + 1 : (upath[0] ? upath : "ROOT");
     char nm[72], up[64];
-    ascii_upper(up, base, sizeof up);
+    disp_upper(up, base, sizeof up, txt_cyr(upath));
     for (uint32_t part = 0; part * MAX_TRACKS < n && g_lib.ndiscs < MAX_DISCS; part++) {
         if (part) snprintf(nm, sizeof nm, "%s (%lu)", up, (unsigned long)part + 1); else snprintf(nm, sizeof nm, "%s", up);
         int off = add_name(nm);
@@ -99,7 +153,7 @@ static void folder_done(int d)
 static int path_cmp(int a, int b)
 {
     const char *x = path_pool + folders[a].path, *y = path_pool + folders[b].path;
-    int c = strcasecmp(x, y);
+    int c = pk_cmp(x, y);
     return c ? c : folders[a].part - folders[b].part;
 }
 static void scan_finish(void)
@@ -128,8 +182,9 @@ static void scan_step(void)
         if (fno.fattrib & AM_DIR) {
             if (skip_dir(fno.fname) || sdepth + 1 >= SCAN_DEPTH) continue;
             char *np = spath[sdepth + 1];
+            if (pk(fno.fname, fno.fname, sizeof fno.fname) < 0) continue;
             if (snprintf(np, 256, "%s%s%s", spath[sdepth], spath[sdepth][0] ? "/" : "", fno.fname) >= 256) continue;
-            if (f_opendir(&sdir[sdepth + 1], np) != FR_OK) continue;
+            if (f_opendir(&sdir[sdepth + 1], unpk(upath, sizeof upath, "", np)) != FR_OK) continue;
             sdepth++; saudio[sdepth] = 0;
         } else if (dec_fmt_from_name(fno.fname)) {
             saudio[sdepth]++;
@@ -174,23 +229,24 @@ static void nl_compact(namelist_t *l)
     }
     l->used = u;
 }
-/* file audio della voce i (sua parte di 99), ordinati senza distinguere maiuscole. Cartella in dir. */
+/* file audio della voce i (sua parte di 99), ordinati senza distinguere maiuscole. Cartella in dir. Nomi compatti (pk). */
 static int list_folder(int i, namelist_t *l, char *dir)
 {
     folder_t *f = &folders[i];
     strncpy(dir, path_pool + f->path, 255); dir[255] = 0;
     DIR d;
     l->n = 0; l->used = 0;
-    if (f_opendir(&d, dir) != FR_OK) return 0;
+    if (f_opendir(&d, unpk(upath, sizeof upath, "", dir)) != FR_OK) return 0;
     static char last[256]; last[0] = 0;
     for (uint32_t pass = 0; pass <= f->part; pass++) {        /* la parte p sono i 99 nomi dopo l'ultimo della parte p-1 */
         f_rewinddir(&d);
         l->n = 0; l->used = 0;
         while (f_readdir(&d, &fno) == FR_OK && fno.fname[0]) {
             if (fno.fattrib & (AM_DIR | AM_HID | AM_SYS) || !dec_fmt_from_name(fno.fname)) continue;
-            if (pass && strcasecmp(fno.fname, last) <= 0) continue;
+            if (pk(fno.fname, fno.fname, sizeof fno.fname) < 0) continue;
+            if (pass && pk_cmp(fno.fname, last) <= 0) continue;
             int pos = l->n;
-            while (pos > 0 && strcasecmp(l->pool + l->off[pos - 1], fno.fname) > 0) pos--;
+            while (pos > 0 && pk_cmp(l->pool + l->off[pos - 1], fno.fname) > 0) pos--;
             if (pos >= MAX_TRACKS) continue;
             uint32_t ln = (uint32_t)strlen(fno.fname) + 1;
             if (l->n == MAX_TRACKS) l->n--;                     /* l'ultimo esce dall'elenco */
@@ -204,26 +260,36 @@ static int list_folder(int i, namelist_t *l, char *dir)
     f_closedir(&d);
     return l->n;
 }
-static void title_from_name(char *dst, const char *name)
+static void title_from_name(char *dst, const char *path)
 {
+    const char *name = strrchr(path, '/'); name = name ? name + 1 : path;
     char tmp[TITLE_LEN * 2];
     strncpy(tmp, name, sizeof tmp - 1); tmp[sizeof tmp - 1] = 0;
-    char *dot = strrchr(tmp, '.'); if (dot) *dot = 0;
-    ascii_upper(dst, tmp, TITLE_LEN);
+    const char *dot = strrchr(name, '.'); if (dot && dot < name + sizeof tmp) tmp[dot - name] = 0;
+    disp_upper(dst, tmp, TITLE_LEN, txt_cyr(path));
+}
+/* Titolo e artista dai tag (ar NULL: solo il titolo). L'ID3v1 vale solo se e' cirillico: gli altri file restano col nome del file */
+static void file_tags(const char *path, int fmt, char *ti, char *ar)
+{
+    char tt[192], ta[192];
+    int r = dec_tags(path, fmt, tt, sizeof tt, ta, sizeof ta), c = txt_cyr(tt) || txt_cyr(ta), h = c || txt_cyr(path);
+    if (tt[0] && (c || !(r & TAG_V1_TITLE))) disp_upper(ti, tt, TITLE_LEN, h);
+    if (ar && ta[0] && (c || !(r & TAG_V1_ARTIST))) disp_upper(ar, ta, ARTIST_LEN, h);
 }
 static int is_playlist(int i) { return g_lib.source == 1 && i >= 0 && i < g_lib.ndiscs; }
 static uint32_t pl_track_ids[MAX_TRACKS];
 static uint8_t  disc_from_pl;
+#define NO_PATH 0xFFFFFFFFu                               /* percorso non entrato in fn_mem: si rilegge da export.pdb */
 static void track_path(int t, char *out, int max)
 {
-    if (disc_from_pl) { const char *p = fn_pool + fn_off[t]; while (*p == '/') p++; snprintf(out, (size_t)max, "%s", p); }
-    else snprintf(out, (size_t)max, "%s%s%s", disc_dir, disc_dir[0] ? "/" : "", fn_pool + fn_off[t]);
+    if (fn_off[t] == NO_PATH) rb_path(g_lib.tracks[t].rb_id, out, max);
+    else unpk(out, max, disc_dir, fn_pool + fn_off[t]);       /* playlist: disc_dir vuota, percorso intero nell'elenco */
 }
 
 /* --- carica il disco virtuale i --- */
 static void load_disc(int i)
 {
-    g_lib.disc = -1; g_lib.ntracks = 0; bump();
+    g_lib.disc = -1; g_lib.ntracks = 0; g_lib.exact_trk = 255; bump();
     int n = 0; disc_from_pl = 0;
     static rbrow_t row;
     if (is_playlist(i)) {
@@ -231,38 +297,39 @@ static void load_disc(int i)
         disc_from_pl = 1; disc_dir[0] = 0;
         int m = rb_playlist_tracks(pl_ids[i], pl_track_ids, MAX_TRACKS);
         fnl.used = 0; fnl.n = 0;
-        for (int k = 0; k < m; k++) if (rb_find_id(pl_track_ids[k], &row)) {
-            uint32_t ln = (uint32_t)strlen(row.path) + 1;
-            if (fnl.used + ln > fnl.size) break;
-            memcpy(fnl.pool + fnl.used, row.path, ln); fnl.off[n] = fnl.used; fnl.used += ln; n++;
+        for (int k = 0; k < m; k++) if (rb_path(pl_track_ids[k], upath, sizeof upath)) {
+            int ln = pk(fnl.pool + fnl.used, upath, (int)(fnl.size - fnl.used));
+            fnl.off[n] = ln < 0 ? NO_PATH : fnl.used; if (ln > 0) fnl.used += (uint32_t)ln;
+            pl_track_ids[n++] = pl_track_ids[k];
         }
         fnl.n = n;
     } else {
         n = list_folder(i, &fnl, disc_dir);
     }
     static uint32_t aids[MAX_TRACKS], kids[MAX_TRACKS];
-    uint32_t lba = 0;
+    uint32_t lba = 0; int est = 0;
     for (int t = 0; t < n; t++) {
         track_t *tr = &g_lib.tracks[t];
         memset(tr, 0, sizeof *tr);
-        char path[300]; track_path(t, path, sizeof path);
+        if (disc_from_pl) tr->rb_id = pl_track_ids[t];
+        char *path = upath; track_path(t, path, sizeof upath);
         const char *name = strrchr(path, '/'); name = name ? name + 1 : path;
         tr->fmt = (uint8_t)dec_fmt_from_name(name);
         uint64_t frames = 0; uint32_t rate = 0;
-        if (tr->fmt && dec_probe(&dec, path, tr->fmt, &rate, &frames) == 0 && rate) { tr->rate = rate; tr->frames = (uint32_t)frames; }
+        g_dec_rough = est >= 4;                                /* 0,5 s a traccia per i VBR senza durata: tante insieme, stima piu' larga in 0,15 s */
+        if (tr->fmt && dec_probe(&dec, path, tr->fmt, &rate, &frames) == 0 && rate) { tr->rate = rate; tr->frames = (uint32_t)frames; tr->vbr = tr->fmt == FMT_MP3 && !dec.mp3_cbr;
+            if (tr->vbr && dec.mp3_est) {
+                tr->vbr = 2; est++;
+                for (int k = 0; k < LEN_N; k++) if (g_lib.len[k].ok == 2 && g_lib.len[k].id == dec.io.id) { tr->frames = g_lib.len[k].frames; tr->vbr = 1; }   /* gia' contata: la ripresa ritrova lo stesso disco */
+            }
+        }
         else { tr->fmt = 0; tr->rate = 44100; tr->frames = 44100 * 4; }      /* illeggibile: 4 s di silenzio */
         uint64_t f44 = (uint64_t)tr->frames * 44100 / tr->rate;
         tr->sectors = (uint32_t)((f44 + 587) / 588);
         if (tr->sectors < 75) tr->sectors = 75;
         tr->start = lba; lba += tr->sectors;
-        title_from_name(tr->title, name);
-        {   /* titolo e artista dai tag; rekordbox, se c'e', li sostituisce sotto */
-            char tt[96], ta[64];
-            if (tr->fmt && dec_tags(path, tr->fmt, tt, sizeof tt, ta, sizeof ta)) {
-                if (tt[0]) ascii_upper(tr->title, tt, TITLE_LEN);
-                if (ta[0]) ascii_upper(tr->artist, ta, ARTIST_LEN);
-            }
-        }
+        title_from_name(tr->title, path);
+        if (tr->fmt) file_tags(path, tr->fmt, tr->title, tr->artist);   /* rekordbox, se c'e', li sostituisce sotto */
         aids[t] = kids[t] = 0;
         if (rb_find_path(path, &row)) {
             tr->rb = 1; tr->rb_id = row.id; tr->tempo = (uint16_t)(row.tempo > 65535 ? 0 : row.tempo);
@@ -309,10 +376,9 @@ static void browse_step(void)
 {
     if (BR.disc < 0) return;
     int t = BR.t;
-    title_from_name(g_lib.browse[t], brl.pool + brl.off[t]);
-    char path[300]; snprintf(path, sizeof path, "%s%s%s", BR.dir, BR.dir[0] ? "/" : "", brl.pool + brl.off[t]);
-    char tt[96], ta[8]; int bf = dec_fmt_from_name(brl.pool + brl.off[t]);
-    if (bf && dec_tags(path, bf, tt, sizeof tt, ta, sizeof ta) && tt[0]) ascii_upper(g_lib.browse[t], tt, TITLE_LEN);
+    const char *path = unpk(upath, sizeof upath, BR.dir, brl.pool + brl.off[t]); int bf = dec_fmt_from_name(brl.pool + brl.off[t]);
+    title_from_name(g_lib.browse[t], path);
+    if (bf) file_tags(path, bf, g_lib.browse[t], NULL);
     if (rb_find_path(path, &br_row) && br_row.title[0]) memcpy(g_lib.browse[t], br_row.title, TITLE_LEN);
     if (++BR.t >= BR.n) { int d = BR.disc; BR.disc = -1; browse_done(d, BR.n); }
 }
@@ -320,15 +386,29 @@ static void browse_step(void)
 /* ---------------- decodifica ---------------- */
 static uint8_t  playing, cur_track;
 static uint32_t cur_gen;
+static uint8_t  old_trk; static uint64_t old_at;                /* dov'era arrivata la lettura prima dell'ultimo C1_PLAY (C1_BACK) */
+static uint32_t sk_t0, sk_to;                                 /* durata della ricerca (g_lib.sk_ms): inizio, 0 = gia' misurata, e frame da leggere */
+/* in SCRATCH_X: l'heap e' a 784 byte dal minimo */
+#ifdef PICO_BUILD
+#include "pico.h"
+volatile uint16_t __scratch_x("ricerche") g_sk[4][2];
+#else
+volatile uint16_t g_sk[4][2];
+#endif
+static uint8_t sk_k;                                          /* tipo della ricerca in corso, indice di g_sk */
+static void sk_note(int k, uint32_t t) { g_sk[k][0] = (uint16_t)t; if (t > g_sk[k][1]) g_sk[k][1] = (uint16_t)t; }
 static uint64_t emitted, target;   /* frame emessi della traccia e frame previsti dal TOC */
+static uint32_t tsect;             /* settori da cui viene target */
 static srcblk_t blk;
 #define TAIL_FRAMES 16384u                                /* ~28 settori di silenzio a fine disco: piu' dell'anticipo del DSP */
 static uint8_t tail;
 
-static int open_track(int t, uint64_t from, int fast)
+static uint8_t cur_seg, old_seg;                               /* dec_seg della lettura in corso, e di quella di prima (C1_BACK) */
+static uint8_t away;                                           /* keep_read: il decoder e' altrove, il brano riprende da emitted */
+static int open_track_(int t, uint64_t from, int fast)
 {
     track_t *tr = &g_lib.tracks[t];
-    tail = 0;
+    tail = away = 0; tsect = tr->sectors;
     if (dec.open && cur_track == t && tr->fmt) {              /* stessa traccia: si tiene il decoder (e la tabella MP3) */
         target = (uint64_t)tr->sectors * 588 * tr->rate / 44100;
         emitted = from;
@@ -340,27 +420,55 @@ static int open_track(int t, uint64_t from, int fast)
     target = (uint64_t)tr->sectors * 588 * tr->rate / 44100;
     emitted = from;
     if (!tr->fmt) return 0;                                   /* silenzio */
-    char path[300]; track_path(t, path, sizeof path);
+    char *path = upath; track_path(t, path, sizeof upath);
     if (dec_open(&dec, path, tr->fmt)) { plog("apertura fallita: %s\n", path); return -1; }
+    if (dec.mp3_est) dec.frames = tr->frames;
     if (from && dec_seek(&dec, from)) plog("ricerca fallita %llu\n", (unsigned long long)from);
     return 0;
+}
+static int open_track(int t, uint64_t from, int fast) { int r = open_track_(t, from, fast); g_dec_seg = 0; g_lib.est = (uint8_t)dec_est(&dec); cur_seg = dec_seg(&dec); return r; }
+static int track_again(int t, uint64_t from) { g_dec_seg = cur_seg; return open_track(t, from, 0); }   /* stesso flusso, dopo un'altra lettura o un errore */
+/* Scansione degli MP3 (dec_background) e fin dove i punti sono esatti. Passando da soli alla traccia dopo, la tabella resta a quella di prima finche' il CDJ
+ * la sta ancora suonando (HOLD_S: piu' della sua riserva, 6,7 s): i suoi hot cue servono ancora */
+#define HOLD_S 8
+static void scan_poll(void)
+{
+    if (g_dec_hold && emitted > (uint64_t)HOLD_S * g_lib.tracks[cur_track].rate) g_dec_hold = 0;
+    dec_background(&dec);
+    if (!dec_scan_mine(&dec)) return;
+    if (!dec.mp3_cbr && !g_lib.tracks[cur_track].vbr) g_lib.tracks[cur_track].vbr = dec.mp3_est ? 2 : 1;   /* preso per CBR: si scopre leggendolo */
+    if (g_lib.tracks[cur_track].vbr == 2 && dec_count(&dec)) {   /* durata vera: la corregge il core 0 (vd_fix_len) quando non c'e' niente in corso */
+        static uint8_t w; int k = w++ % LEN_N;
+        g_lib.len[k].ok = 0; MEMBAR(); g_lib.len[k].id = dec.io.id; g_lib.len[k].frames = dec_count(&dec); g_lib.len[k].seq = g_lib.disc_seq; g_lib.len[k].trk = cur_track; MEMBAR(); g_lib.len[k].ok = 1;
+        g_lib.tracks[cur_track].vbr = 1;
+    }
+    uint32_t e = dec_exact(&dec);
+    if (g_lib.exact_trk != cur_track) { g_lib.exact_trk = 255; MEMBAR(); g_lib.exact = e; MEMBAR(); g_lib.exact_trk = cur_track; }
+    else g_lib.exact = e;
 }
 /* 2.66t95: chiavetta tolta: niente silenzio al posto dei dati, la ripresa riparte dal blocco giusto */
 extern uint8_t disk_status(uint8_t pdrv);
 static int stick_gone(void) { return disk_status(0) != 0; }
-static void decode_step(void)
+static void decode_step(int rest)                             /* rest: solo i campioni gia' decodificati, senza leggere, finche' c'e' posto */
 {
     uint32_t t0 = plat_us();
     static uint32_t retry_ms;
-    while (playing && !stick_gone() && spsc_space(&g_srcq) && plat_us() - t0 < 3000) {
+    if (away) { if (rest || !playing || stick_gone()) return; track_again(cur_track, emitted); }
+    int n = 0;
+    if (playing && !tail && g_lib.tracks[cur_track].sectors != tsect) {   /* durata corretta */
+        tsect = g_lib.tracks[cur_track].sectors; target = (uint64_t)tsect * 588 * g_lib.tracks[cur_track].rate / 44100;
+        if (target <= emitted) target = emitted + 1;
+    }
+    while (playing && !stick_gone() && spsc_space(&g_srcq) && (rest ? (n = dec_ready(&dec)) > 0 && emitted + (uint64_t)n < target : plat_us() - t0 < 3000)) {
         track_t *tr = &g_lib.tracks[cur_track];
         if (!dec.open && !tail && tr->fmt && emitted < target && plat_ms() - retry_ms > 250) {   /* file chiuso per un errore: si riprova */
             retry_ms = plat_ms();
-            open_track(cur_track, emitted, 0);
+            track_again(cur_track, emitted);
         }
-        blk.gen = cur_gen; blk.pos = (uint32_t)emitted; blk.rate = tr->rate; blk.track = cur_track; blk.flags = 0;
+        blk.gen = cur_gen; blk.pos = (uint32_t)emitted; blk.rate = tr->rate; blk.track = cur_track; blk.flags = (uint16_t)((g_lib.est ? SB_EST : 0) | (cur_seg = dec_seg(&dec)) << SB_SEG);
         uint64_t left = target - emitted;
         int want = left < SRC_FRAMES ? (int)left : SRC_FRAMES, got = 0;
+        if (rest && want > n) want = n;
         if (dec.open) {
             uint32_t td = plat_us();
             got = dec_read(&dec, blk.pcm, want);
@@ -369,7 +477,7 @@ static void decode_step(void)
                 uint64_t at = emitted; uint8_t t = cur_track;
                 dec_close(&dec);
                 g_lib.underruns++;
-                if (open_track(t, at, 0) == 0 && dec.open) got = dec_read(&dec, blk.pcm, want);
+                if (track_again(t, at) == 0 && dec.open) got = dec_read(&dec, blk.pcm, want);
                 if (got < 0) { got = 0; dec_close(&dec); blk.flags |= SB_ERROR; }
             }
             if (got < want && stick_gone()) { dec_close(&dec); return; }
@@ -381,8 +489,9 @@ static void decode_step(void)
         g_lib.dec_frames += (uint32_t)want;
         if (emitted >= target) blk.flags |= SB_EOF;
         spsc_push(&g_srcq, &blk);
+        if (sk_t0 && emitted >= sk_to) { uint32_t t = plat_ms(); g_lib.sk_ms = (uint16_t)(t - sk_t0); g_lib.sk_end = t; g_lib.sk_gen = cur_gen; sk_t0 = 0; sk_note(sk_k, g_lib.sk_ms); }
         if (emitted >= target) {                              /* traccia successiva del disco, senza pause */
-            if (cur_track + 1 < g_lib.ntracks) open_track(cur_track + 1, 0, 0);
+            if (cur_track + 1 < g_lib.ntracks) { g_dec_hold = 1; open_track(cur_track + 1, 0, 0); }
             else if (!tail) { tail = 1; target += TAIL_FRAMES; dec_close(&dec); }   /* fine disco: silenzio dopo l'ultima traccia */
             else { playing = 0; tail = 0; }                   /* perche' il DSP (che tiene campioni di anticipo) arrivi al lead-out */
         }
@@ -391,7 +500,7 @@ static void decode_step(void)
 
 /* 2.66t111: la lettura dei dati rekordbox (C1_TRACKINFO) cade a inizio traccia, con la scorta del CDJ ancora piccola: si decodifica tra un
  * pezzo e l'altro */
-void rb_yield(void) { if (playing && spsc_space(&g_srcq)) decode_step(); }
+void rb_yield(void) { if (playing && spsc_space(&g_srcq)) decode_step(0); }
 
 /* ---------------- CDJ_200.HEX ---------------- */
 static void hex_read(uint32_t off, uint32_t n)
@@ -427,10 +536,10 @@ static void history_add(int t)
     FIL f; UINT w;
     int isnew = 0; { FILINFO fi; isnew = f_stat(hist_file, &fi) != FR_OK; }
     if (f_open(&f, hist_file, FA_WRITE | FA_OPEN_APPEND) != FR_OK) return;
-    char line[400], path[300]; track_path(t, path, sizeof path);
-    track_t *tr = &g_lib.tracks[t];
+    char line[PATH_LEN + 260], ar[2 * ARTIST_LEN], ti[2 * TITLE_LEN], *path = upath; track_path(t, path, sizeof upath);
+    track_t *tr = &g_lib.tracks[t]; disp_utf8(ar, tr->artist, sizeof ar); disp_utf8(ti, tr->title, sizeof ti);
     int n = snprintf(line, sizeof line, "%s#EXTINF:%lu,%s - %s\n../../../%s\n", isnew ? "#EXTM3U\n" : "",
-                     (unsigned long)(tr->sectors / 75), tr->artist, tr->title, path);
+                     (unsigned long)(tr->sectors / 75), ar, ti, path);
     f_write(&f, line, (UINT)n, &w);
     f_close(&f);
 #else
@@ -461,6 +570,30 @@ void core1_unmounted(void)
     bump(); MEMBAR(); g_lib.disc_seq++;
 }
 
+/* Posto di un cue i cui settori finiscono al frame end: il CDJ ne ha 40-42 e chiede il seguito PRE_BACK prima della fine. Si segna il piu' basso,
+ * meno i frame del ricampionatore: e' da li' che il lancio legge */
+static uint32_t dsp_pre(int t) { return g_lib.tracks[t].rate == 44100 ? 0 : DSP_PRE; }
+static uint32_t keep_from(uint32_t end, uint32_t n)
+{
+    uint32_t back = (uint32_t)((uint64_t)n * 588 * g_lib.tracks[cur_track].rate / 44100) + dsp_pre(cur_track);
+    return end > back ? end - back : 0;
+}
+static void keep_end(int slot, uint32_t end)
+{
+    if (slot >= 0) g_lib.kept_ms[slot] = g_lib.kept_ms[slot + KEEP_2] = 0;   /* lo rimette il decoder quando ha il segno */
+    dec_keep(slot, keep_from(end, KEEP_BACK)); if (slot >= 0) dec_keep(slot + KEEP_2, keep_from(end, KEEP_DUP));
+}
+/* Segni mancanti: si rilegge quel pezzo (~300 ms, il brano e' nella riserva del CDJ). Un altro comando lo interrompe; al brano torna decode_step, se intanto non
+ * e' arrivato un salto: tornarci sempre costava una ricerca in piu' prima di quella del lancio */
+static void keep_read(int slot, uint32_t end)
+{
+    uint32_t p = keep_from(end, KEEP_DUP), z = end + g_lib.tracks[cur_track].rate / 2;
+    if (!dec.open || tail || (g_lib.kept_ms[slot] && g_lib.kept_ms[slot + KEEP_2])) return;
+    g_dec_exact = 1; int r = dec_seek(&dec, p); g_dec_exact = 0;   /* mai nei numeri di un tratto stimato; il ritorno invece si' */
+    if (!r) for (keep_end(slot, end); p < z && !(g_lib.kept_ms[slot] && g_lib.kept_ms[slot + KEEP_2]) && !spsc_count(&g_c1q); p += SRC_FRAMES)
+        if (dec_read(&dec, blk.pcm, SRC_FRAMES) < SRC_FRAMES) break;
+    away = 1;
+}
 /* ---------------- ciclo del core 1 ---------------- */
 void core1_poll(void)
 {
@@ -479,12 +612,31 @@ void core1_poll(void)
             c1cmd_t nx;                                       /* SEARCH: un salto ogni 50-100 ms, ognuno una ricerca nel file
                                                                * (FLAC 0,3-0,4 s): in fila davano ~13 s di silenzio al rilascio.
                                                                * Vale solo l'ultimo in coda (2.66t51) */
-            if (spsc_peek(&g_c1q, &nx) && nx.cmd == C1_PLAY) break;
+            if (spsc_peek(&g_c1q, &nx) && (nx.cmd == C1_PLAY || nx.cmd == C1_BACK)) break;
+            uint8_t sg = (uint8_t)(c.x >> 8); int rx = (c.x & C1_REST_EX) != 0; c.x &= 255;
             if (c.x >= g_lib.ntracks) { playing = 0; break; }
-            cur_gen = c.gen;
-            playing = open_track((int)c.x, c.y, c.a) == 0 || 1;    /* anche se il file non si apre: silenzio, il disco va avanti */
+            uint8_t kd = c.a == C1_REST ? 1 : c.a >= 2 && c.a != C1_EXACT ? 0 : 3;
+            if (c.a == C1_REST) { c.a = rx ? C1_EXACT : 0; decode_step(1); }
+            cur_gen = c.gen; old_trk = cur_track; old_at = emitted; old_seg = cur_seg; sk_k = kd; sk_t0 = plat_ms() | 1; sk_to = c.y + 588 * g_lib.tracks[c.x].rate / 44100;
+            if (!c.y) g_dec_hold = 0;
+            g_dec_exact = c.a >= 2; if (c.a == C1_EXACT) c.a = 0;
+            g_dec_seg = sg;
+            playing = open_track((int)c.x, c.y, c.a == 1) == 0 || 1;    /* anche se il file non si apre: silenzio, il disco va avanti */
+            {                                                 /* a >= 2: cue in preparazione, 2 + posto x 42 + settori - 1. Dalla sua fine riparte il lancio */
+                int k = c.a - 2;
+                keep_end(k < 0 ? -1 : k / 42, k < 0 ? 0 : (c.y ? c.y + dsp_pre((int)c.x) : 0) + (uint32_t)((uint64_t)(k % 42 + 1) * 588 * g_lib.tracks[c.x].rate / 44100));
+            }
+            g_dec_exact = 0;
             break;
         }
+        case C1_KEEP:
+            for (int i = 0; i < 2 * KEEP_2; i++) if (c.a == 255 || (i % KEEP_2 == c.a && (c.x != cur_track || !playing))) { dec_keep(i, 0xFFFFFFFFu); g_lib.kept_ms[i] = 0; }   /* via anche nel decoder: alla riapertura del file tornerebbero */
+            if (c.a == 255 || c.x != cur_track || !playing) break;
+            keep_end(c.a, c.y); if (c.gen) keep_read(c.a, c.y);
+            break;
+        case C1_BACK:                                         /* superato (STOP, altro disco, altra lettura): niente */
+            if (playing && cur_gen == c.x) { g_dec_seg = old_seg; uint32_t t = plat_ms(); open_track(old_trk, old_at, 0); sk_note(2, plat_ms() - t); } else if (cur_gen != c.y) break;
+            cur_gen = c.gen; break;
         case C1_STOP: playing = 0; dec_close(&dec); break;
         case C1_SEEKTEST: if (dec.open) {
             uint64_t p0 = dec.pos, p = p0, st = (uint64_t)(c.a ? 197 : 183) * 588 * g_lib.tracks[cur_track].rate / 44100;
@@ -517,8 +669,8 @@ void core1_poll(void)
     }
     extern volatile uint8_t c1_where;
     c1_where = 5; if (sdepth >= 0 && g_lib.source == 0 && (!playing || !spsc_space(&g_srcq))) scan_step();   /* in riproduzione la scansione solo a coda piena */
-    c1_where = 3; decode_step();
-    c1_where = 6; if (!playing || !spsc_space(&g_srcq)) dec_background(&dec);
+    c1_where = 3; decode_step(0);
+    c1_where = 6; if (!away && (!playing || !spsc_space(&g_srcq))) scan_poll();
     c1_where = 7; if (!playing || !spsc_space(&g_srcq)) browse_step();
     c1_where = 2;
 }

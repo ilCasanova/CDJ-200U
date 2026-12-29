@@ -8,6 +8,8 @@
  * Collegamento con l'applicazione:
  *   cdju_init(send)                  all'avvio
  *   cdju_file(read, size)            quando la chiavetta e' pronta (size 0 = file assente)
+ *   cdju_spare(read, size)           file di riserva, sempre leggibile (quello incorporato)
+ *   cdju_lost()                      la sorgente e' sparita: se il CDJ aspetta ancora si ricomincia da quello di riserva
  *   cdju_hello(mode, now)            a ogni HELLO del CDJ (dopo aver risposto HELLO_ACK)
  *   cdju_panel(pkt6, now)            a ogni PANEL
  *   cdju_stat(payload, len, now)     a ogni UPD_STAT (tipo 0x07)
@@ -29,6 +31,8 @@ enum cdju_state {
 
 void        cdju_init(cdju_send_fn send);
 void        cdju_file(cdju_read_fn rd, uint32_t size);
+void        cdju_spare(cdju_read_fn rd, uint32_t size);
+int         cdju_lost(void);              /* 1 = l'aggiornamento in corso usava quella sorgente */
 void        cdju_hello(uint8_t mode, uint32_t now);
 void        cdju_panel(const uint8_t *pkt, uint32_t now);
 void        cdju_stat(const uint8_t *p, uint16_t len, uint32_t now);

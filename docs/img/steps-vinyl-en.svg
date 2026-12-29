@@ -82,5 +82,5 @@
 <text x="921" y="394" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">VINYL OFF</text>
 <polygon points="802,256.5 792,262 792,251" fill="#1F5EFF"/>
 <polyline points="781,256.5 792,256.5" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
-<text x="26" y="447" font-size="16" fill="#56606B">Paused, move the jog and press CUE: the cue point is set there. Backwards inside a loop there is no sound.</text>
+<text x="26" y="447" font-size="16" fill="#56606B">Paused, move the jog and press CUE: the cue point is set there. Inside loops longer than about 10 seconds, backwards can be silent.</text>
 </svg>

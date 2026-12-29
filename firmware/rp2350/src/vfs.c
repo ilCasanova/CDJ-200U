@@ -90,13 +90,16 @@ static int ro_mount(void)
 
 /* ---------- montaggio ---------- */
 static int nfil, ndir;
+uint8_t vf_gen;
 FRESULT vf_mount(FATFS *fs)
 {
     ro = NULL; nfil = ndir = 0;
     FRESULT r = f_mount(fs, "", 1);
-    if (r == FR_OK) return r;
+    if (r == FR_OK) { vf_gen++; return r; }
     if (r != FR_NO_FILESYSTEM && r != FR_DISK_ERR) return r;
-    return ro_mount() ? FR_OK : FR_NO_FILESYSTEM;
+    if (!ro_mount()) return FR_NO_FILESYSTEM;
+    vf_gen++;
+    return FR_OK;
 }
 void vf_unmount(void) { if (ro) { ro = NULL; sbuf_lba = ~0ull; } else f_unmount(""); }
 const char *vf_fsname(void) { return ro ? ro->name : "FAT/exFAT"; }

@@ -46,6 +46,9 @@ static void tx_wait(void)
 }
 uint32_t link_spare_ms(void) { return spare_us / 1000; }
 static uint32_t busy_until;                                   /* fine stimata dell'invio in corso (us) */
+static uint32_t gap[4];                                       /* diagnostica dei blocchi trovati a linea piena: quanti, us di linea ferma prima (somma, massimo), us per prepararli */
+static uint8_t  full;
+void link_gaps(uint32_t g[4]) { for (int i = 0; i < 4; i++) { g[i] = gap[i]; gap[i] = 0; } }
 static void tx_start(const uint8_t *b, uint32_t n)
 {
     if (txch < 0) txch = dma_claim_unused_channel(true);
@@ -56,7 +59,10 @@ static void tx_start(const uint8_t *b, uint32_t n)
     channel_config_set_write_increment(&c, false);
     channel_config_set_dreq(&c, uart_get_dreq(UART_ID, true));
     dma_channel_configure(txch, &c, &uart_get_hw(UART_ID)->dr, b, n, true);
-    busy_until = (uint32_t)time_us_32() + (uint32_t)((uint64_t)n * 10000000u / (1843200u / div_cur));
+    uint32_t now = (uint32_t)time_us_32(), us = 65u * div_cur; int32_t rest = (int32_t)(busy_until - now);   /* un byte = us / 12: l'UART gira a 48 MHz / 26 */
+    if (full) { full = 0; gap[0]++; if (rest < 0) { gap[1] -= (uint32_t)rest; if (gap[2] < (uint32_t)-rest) gap[2] = (uint32_t)-rest; } }
+    if (rest < 0) rest = 0; else if (rest > (int32_t)(33 * us / 12)) rest = (int32_t)(33 * us / 12);       /* a DMA finito restano al piu' FIFO e registro */
+    busy_until = now + (uint32_t)rest + n * us / 12;
 }
 #define CREDIT ((int32_t)(tx_limit - tx_sent))
 
@@ -155,8 +161,11 @@ void link_send(uint8_t type, const uint8_t *p, uint16_t n)
     static uint8_t which;
     if (in_tx) return;                                        /* mai dentro un altro invio (risposte da link_poll) */
     uint8_t *b = buf[which]; which ^= 1;
-    tx_wait();                                                /* b puo' essere ancora in uscita due frame fa: ora no */
+    /* b e' libero: dopo il suo frame e' partito l'altro, e tx_start parte solo a DMA fermo. Si prepara mentre l'altro esce: aspettando qui, la linea restava ferma ~0,5 ms a blocco */
+    uint32_t t = (uint32_t)time_us_32();
+    full = (type == T_PCM || type == T_PCMZ) && dma_mode && CREDIT > 0 && txch >= 0 && dma_channel_is_busy(txch);
     size_t k = proto_build(b, type, p, n);
+    if (full) gap[3] += (uint32_t)time_us_32() - t;
     link_tx_frames++;
     tx_bytes += (uint32_t)k; if (type == T_PCM || type == T_PCMZ) tx_pcm += (uint32_t)k;
     if (dma_mode) { dma_write(b, (uint32_t)k); return; }

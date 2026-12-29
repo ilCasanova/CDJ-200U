@@ -1,11 +1,14 @@
 # Guida all'uso
 
-*[English](../en/user-guide.md)* · Per la v1.00
+*[English](../en/user-guide.md)* · Per la v1.01
 
 In modo CD il lettore funziona come ha sempre fatto. Questa guida parla del modo USB. I nomi dei tasti sono quelli stampati sul lettore.
 
 > [!CAUTION]
 > **Usa una copia della chiavetta e tieni un backup.** Vedi i [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
+
+> [!NOTE]
+> La v1.01 è stata provata solo in simulazione, mai su un lettore vero. Se usi la v1.00, alcune cose di questa pagina sono diverse: dove serve è scritto.
 
 ## Per iniziare subito
 
@@ -22,7 +25,7 @@ In modo CD il lettore funziona come ha sempre fatto. Questa guida parla del modo
 | Tasto | Pressione breve | Pressione lunga |
 |---|---|---|
 | **TEXT MODE** | Pagina di testo successiva: titolo, artista, tonalità e BPM, beat grid | 1 s: CD / USB |
-| **TIME MODE** | Trascorso, rimanente, pagina hot cue, pagina memory cue | 1 s: MIDI acceso / spento (sperimentale) |
+| **TIME MODE** | Trascorso, rimanente, pagina hot cue, pagina memory cue | In modo CD, 1 s: modo MIDI acceso / spento (sperimentale) |
 | **HOLD/RESET** | Apre e chiude la ricerca, se JET, ZIP e WAH sono spenti. Con un effetto acceso agisce sull'effetto | |
 | **FOLDER SEARCH** | Cartella o playlist precedente / successiva | |
 | **TRACK SEARCH** | Traccia precedente / successiva. Nella ricerca: sposta la scelta | |
@@ -34,10 +37,11 @@ In modo CD il lettore funziona come ha sempre fatto. Questa guida parla del modo
 | **TEMPO ±6/±10/±16** (portata dello slider) | ±6, ±10, ±16 % | |
 | **AUTO CUE** | Auto Cue acceso / spento | 1,5 s: luci della jog fisse / rotanti |
 | **EJECT** | Niente | 1,5 s: rilascia la chiavetta (`USB OUT`) |
-| **IN/REALTIME CUE, OUT, RELOOP/EXIT, BEAT LOOP** | Come da CD | |
+| **IN/REALTIME CUE, OUT, BEAT LOOP** | Come da CD | |
+| **RELOOP/EXIT** | Come da CD | Circa 10 s: [schermata delle versioni](#schermata-delle-versioni) |
 | **JET, ZIP, WAH** | Effetti, come da CD | 2 s: crediti |
 
-Le pressioni lunghe di TEXT MODE, TIME MODE, JET, ZIP e WAH funzionano anche in modo CD.
+Le pressioni lunghe di TEXT MODE, RELOOP/EXIT, JET, ZIP e WAH funzionano anche in modo CD. Quella di TIME MODE funziona solo in modo CD.
 
 ## Entrare e uscire dal modo USB
 
@@ -48,6 +52,7 @@ Le pressioni lunghe di TEXT MODE, TIME MODE, JET, ZIP e WAH funzionano anche in 
 - Senza chiavetta il display mostra `NO USB`. Inseriscila e viene letta.
 - Tornare al CD richiede circa un secondo. Il disco viene riletto e si ferma sul punto di cue. Se non c'è un disco, `NO DISC`.
 - Uscendo dal modo USB il VINYL si spegne.
+- Quando entri in modo USB il modo MIDI si spegne.
 - Quando rientri in modo USB, il brano va ricaricato.
 
 ## Scegliere un brano
@@ -62,13 +67,16 @@ La ricerca si apre da sola quando entri in modo USB. Dopo, la apri con **HOLD/RE
 | Muoverti tra i brani | Jog (piano: uno alla volta; veloce: più in fretta) o TRACK SEARCH |
 | Caricare | CUE |
 | Caricare mentre un altro brano suona | Tieni CUE per 1,5 s. La pressione breve viene ignorata, così non fermi la musica per sbaglio |
+| Far partire il brano appena è pronto, con AUTO CUE acceso | PLAY/PAUSE mentre si carica. Nella v1.00 bisogna aspettare che sia pronto |
 | Chiudere senza caricare | HOLD/RESET, o aspetta 10 s se c'è già un brano caricato |
 
 **Cartelle.** Ogni cartella che contiene musica diventa un "disco" con al massimo 99 tracce, in ordine alfabetico. Le cartelle più grandi vengono divise: `NOME`, `NOME (2)`, `NOME (3)`. Il livello principale della chiavetta si chiama `ROOT`.
 
 **Playlist rekordbox.** Se la chiavetta è stata esportata da rekordbox, l'ultima voce dell'elenco delle cartelle è `REKORDBOX`. Caricala per vedere le playlist. `USB FOLDERS` riporta alle cartelle. Una playlist mostra le sue prime 99 tracce.
 
-**I titoli** arrivano da rekordbox, oppure dai tag del file, oppure dal nome del file. Quelli lunghi scorrono. Le lettere latine accentate appaiono senza accento; gli altri alfabeti come `?`.
+**Con AUTO CUE spento** il brano che carichi parte da solo. Se scegli un altro brano della stessa cartella o playlist mentre il lettore è in pausa, resta in pausa.
+
+**I titoli** arrivano da rekordbox, oppure dai tag del file, oppure dal nome del file. Quelli lunghi scorrono. Le lettere latine accentate appaiono senza accento. Quelle cirilliche appaiono in maiuscolo, dalla v1.01. Gli altri alfabeti appaiono come `?`.
 
 ## Pagine del display
 
@@ -98,7 +106,7 @@ Li prepari in rekordbox ed esporti la chiavetta. Il lettore mostra fino a 8 hot 
 
 Un cue salvato con un loop fa partire il suo loop.
 
-I primi sei cue della pagina restano pronti nella memoria del lettore, quindi partono subito. Appena caricato il brano, o con file molto pesanti, il primo lancio può essere un po' più lento. Nella v1.00 lascia un attimo tra un lancio e l'altro.
+I primi sei cue della pagina restano pronti nella memoria del lettore, quindi partono subito. Appena caricato il brano, o con file molto pesanti, il primo lancio può essere un po' più lento. Nella v1.00 lascia un attimo tra un lancio e l'altro: la v1.01 corregge i silenzi che potevano seguire, ma non è ancora confermato su un lettore vero.
 
 ## Cue, loop e Auto Cue
 
@@ -108,7 +116,7 @@ Se il brano è in rekordbox, si usano i suoi BPM al posto di quelli misurati dal
 
 ## SEARCH
 
-Tieni premuto **SEARCH** per muoverti nel brano sentendo dei brevi frammenti. Dopo 4 secondi i salti diventano tre volte più lunghi. Al rilascio la musica riprende da lì. Nella v1.00 evita le ricerche molto lunghe: vedi i [problemi noti](known-issues.md).
+Tieni premuto **SEARCH** per muoverti nel brano sentendo dei brevi frammenti. Dopo 4 secondi i salti diventano tre volte più lunghi. Al rilascio la musica riprende da lì. Nella v1.00 evita le ricerche molto lunghe, perché il lettore può bloccarsi. La v1.01 lo corregge in simulazione: vedi i [problemi noti](known-issues.md).
 
 ## Tempo e Master Tempo
 
@@ -126,11 +134,13 @@ Tieni premuto **MASTER TEMPO** per 1,5 secondi: `VINYL ON` o `VINYL OFF`. Solo i
 - **Jog da fermo**: scratch, nei due versi, fino a quattro volte la velocità normale.
 - **CUE** dopo aver mosso la jog in pausa mette il punto di cue dove sei.
 
-La jog non sente il tocco, solo il movimento. Dentro un loop non c'è suono all'indietro, e in pausa non c'è in nessuno dei due versi.
+La jog non sente il tocco, solo il movimento.
+
+Dentro un loop la riproduzione al contrario funziona nei loop fino a circa 10 secondi. In pausa dentro un loop la jog è muta. Nella v1.00 all'indietro non c'è suono in nessun loop.
 
 ## Luci
 
-**Jog.** Tieni AUTO CUE per 1,5 secondi: `JOG FIXED` tiene accese tutte le luci, `JOG ROTATE` è la rotazione classica. L'impostazione AUTO CUE non cambia. Con le luci fisse, l'anello lampeggia verso la fine del brano (a 30 e a 15 secondi).
+**Jog.** Tieni AUTO CUE per 1,5 secondi: `JOG FIXED` tiene accese tutte le luci, `JOG ROTATE` è la rotazione classica. L'impostazione AUTO CUE non cambia. Con le luci fisse, l'anello lampeggia verso la fine del brano (a 30 e a 15 secondi). Quando le luci girano e in VINYL suoni al contrario, girano al contrario anche loro, dalla v1.01.
 
 **Scheda.**
 
@@ -153,7 +163,7 @@ La musica continua dalla memoria del lettore. Il display fa lampeggiare `BUFFER`
 - **In pausa** la memoria resta.
 - **Una chiavetta diversa** riparte dalla ricerca.
 
-La riserva si riempie mentre suoni. Dopo un ascolto lungo è di circa 16-17 secondi. Appena caricato un brano, dopo un salto o dopo il lancio di un cue può essere di appena 1 o 2 secondi.
+La riserva si riempie mentre suoni. Dopo un ascolto lungo è di circa 16-17 secondi. Appena caricato un brano, dopo un salto o dopo il lancio di un cue può essere di appena 1 o 2 secondi. Con AUTO CUE acceso si riempie anche mentre il brano aspetta sul cue.
 
 È una rete di sicurezza, non un modo per cambiare chiavetta. Per toglierla resta in modo USB e tieni **EJECT** per 1,5 secondi. Il display mostra `USB OUT` mentre la chiavetta viene rilasciata. Toglila quando compare `NO USB` e la luce della scheda è rossa.
 
@@ -165,9 +175,11 @@ Le chiavette NTFS e HFS+ sono in sola lettura, quindi non hanno cronologia.
 
 ## MIDI (sperimentale, non ancora provato sull'hardware)
 
-Tieni premuto **TIME MODE** per 1 secondo: `MIDI ON` o `MIDI OFF`. Collega la USB-C della scheda al computer: appare come `CDJ-200 MIDI`, senza driver.
+Collega la USB-C della scheda al computer: appare come `CDJ-200 MIDI`, senza driver. **In modo CD** tieni premuto **TIME MODE** per 1 secondo. Il display mostra `MIDI MODE` finché non tieni di nuovo TIME MODE. In modo USB il MIDI non c'è.
 
-Nella v1.00 il lettore **continua a rispondere ai suoi tasti** mentre manda il MIDI. Un Note On ricevuto dal computer preme il tasto corrispondente.
+Finché è acceso, tasti e jog **vanno solo al computer** e il lettore non reagisce. Due cose funzionano ancora: TIME MODE tenuto spegne il MIDI, e TEXT MODE tenuto passa al modo USB. Un CD che sta suonando continua. Le note mandate dal computer non fanno niente.
+
+Nella v1.00 è diverso: il display mostra `MIDI ON` o `MIDI OFF`, funziona anche in modo USB, il lettore continua a rispondere ai suoi tasti, e una nota ricevuta dal computer preme il tasto corrispondente.
 
 | Comando | Messaggio, canale 1 |
 |---|---|
@@ -191,10 +203,11 @@ Lo slider del tempo non viene mandato. Se la scheda è alimentata dall'interno d
 | FLAC | `.flac` | Confermato sul lettore a 96 kHz |
 | WAV | `.wav` | Confermato a 44,1 kHz/16 bit. 96 kHz/24 bit è al limite |
 | AIFF | `.aif`, `.aiff` | Dovrebbe funzionare, da provare su un lettore vero. 96 kHz/24 bit è al limite |
-| MP3 | `.mp3` | Confermato. Meglio a bit rate costante: con quello variabile le posizioni sono approssimate appena caricato |
+| MP3 | `.mp3` | Confermato. Meglio a bit rate costante: con quello variabile, appena caricato, un hot cue può dover aspettare che il file sia stato esaminato |
 
 - I file a 44,1 kHz/16 bit arrivano al lettore senza modifiche. Gli altri vengono convertiti a 44,1 kHz/16 bit.
 - Il mono suona su entrambi i canali. Con più di due canali si usano i primi due.
+- "Confermato" riguarda la v1.00 e le versioni precedenti: la v1.01 è ancora da provare su un lettore vero.
 - 48 e 88,2 kHz dovrebbero funzionare, ma sono ancora da provare sul lettore. Non contare su nulla oltre i 96 kHz.
 - WAV e AIFF a 96 kHz/24 bit a +16% chiedono più dati di quanti ne dia il collegamento della chiavetta. Può succedere anche con un FLAC che si comprime pochissimo.
 - M4A/AAC e OGG non sono supportati.
@@ -212,6 +225,16 @@ Lo slider del tempo non viene mandato. Se la scheda è alimentata dall'interno d
 
 Limiti: fino a 1024 cartelle, 8 livelli, 99 tracce per ogni disco o playlist; fino a 255 playlist e 4096 brani da rekordbox.
 
+## Schermata delle versioni
+
+Con lo slider TEMPO vicino a zero, tieni premuto **RELOOP/EXIT** per circa 10 secondi. Funziona in modo CD e in modo USB, ma non in modo MIDI.
+
+- Il display mostra la versione della patch del lettore. Con la v1.01 è `CDJpatch Ver 2.44`, e scorre.
+- **HOLD/RESET** mostra la versione della scheda: `RP Ver 2.66`.
+- **RELOOP/EXIT** la chiude.
+
+È una delle schermate di servizio di Pioneer, e nella v1.00 mostra i numeri di Pioneer. Con lo slider oltre circa metà corsa si aprono altre schermate di servizio del lettore, quindi tienilo vicino a zero. Non è mai stata provata su un lettore vero.
+
 ## Messaggi sul display
 
 | Messaggio | Significato |
@@ -227,6 +250,7 @@ Limiti: fino a 1024 cartelle, 8 livelli, 99 tracce per ogni disco o playlist; fi
 | `NO ARTIST`, `NO KEY/BPM` | Dati non disponibili per questo brano |
 | `VINYL ON` / `VINYL OFF` | Modo VINYL |
 | `JOG FIXED` / `JOG ROTATE` | Luci della jog |
-| `MIDI ON` / `MIDI OFF` | MIDI |
+| `MIDI MODE` | I comandi vanno al computer. Nella v1.00: `MIDI ON` / `MIDI OFF` |
+| `CDJpatch Ver`, `RP Ver` | [Schermata delle versioni](#schermata-delle-versioni) |
 | `DOWNLOAD`, `COMPLETE`, `ERROR` | Installazione da CD: vedi [installazione](install.md#3-installa-da-cd-solo-la-prima-volta) |
 | `PLAY=START`, `UPDATING`... | Aggiornamento: vedi [installazione](install.md#aggiornamenti-successivi-da-usb) |

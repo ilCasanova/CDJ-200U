@@ -10,14 +10,26 @@ L'ordine è questo: crei i tuoi file, carichi la scheda, la colleghi al lettore,
 > - **Non togliere mai corrente mentre si scrive il firmware.**
 > - **Usa una copia della tua chiavetta.** Vedi i [problemi noti](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta).
 
+## Quale versione
+
+Il Patcher ha una tendina con due versioni. **Nessuna di queste due versioni esatte è ancora stata su un lettore vero.**
+
+| | v1.01 | v1.00 |
+|---|---|---|
+| Cos'è | L'ultima: più funzioni e molte correzioni | La versione che ho usato sul mio lettore, più un'ultima correzione per le scritture sulla chiavetta |
+| Provata su un lettore vero | **Mai.** Solo in simulazione. Una versione di prova con una parte delle sue modifiche ha girato sul mio lettore il 26 dicembre | La versione appena prima sì. L'ultima correzione solo in simulazione |
+| Difetti noti | [Problemi noti](known-issues.md) | [Se usi la v1.00](known-issues.md#se-usi-la-v100) |
+
+Puoi cambiare versione anche dopo, da USB. Carica sempre tutte e due le parti, scheda e lettore, della stessa versione. Il ritorno dalla v1.01 alla v1.00 è stato fatto solo in simulazione.
+
 ## Cosa è stato provato e cosa no
 
 | Passo | Stato |
 |---|---|
-| Creazione dei file col Patcher | Provata in un browser basato su Chromium: i due file sono identici, byte per byte, a quelli preparati da me |
-| Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. **Il disco della v1.00 non è ancora stato provato** |
-| Caricamento della scheda RP2350 | Provato con la versione appena prima della v1.00. Il file della v1.00 aggiunge la [correzione per la chiavetta](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta) e non è ancora stato su un lettore vero |
-| Aggiornamento da USB | Provato. A volte il lettore non si riavvia da solo, vedi [sotto](#se-qualcosa-va-storto) |
+| Creazione dei file col Patcher | Provata in un browser basato su Chromium con tutte e due le versioni: i due file sono identici, byte per byte, a quelli preparati da me |
+| Installazione da CD | Riuscita su un lettore vero con un disco fatto da una versione precedente. **I dischi della v1.01 e della v1.00 non sono ancora stati provati** |
+| Caricamento della scheda RP2350 | Provato con molte versioni precedenti, fino a quella appena prima della v1.00. **Il file della v1.01 non è mai stato su un lettore vero.** Quello della v1.00 aggiunge la [correzione per la chiavetta](known-issues.md#da-leggere-per-primo-le-scritture-sulla-chiavetta) e nemmeno lui ci è ancora stato |
+| Aggiornamento da USB | Provato con versioni precedenti. A volte il lettore non si riavviava da solo, vedi [sotto](#se-qualcosa-va-storto). L'aggiornamento dalla v1.00 alla v1.01 è stato fatto solo in simulazione |
 | Collegamento versione A (alimentazione esterna) | Provato |
 | Collegamento versione B (alimentazione dall'interno) | **Mai provato**, ricavato dallo schema |
 | Ritorno al firmware originale | **Non provato passo per passo** |
@@ -39,7 +51,7 @@ Dalla release scarica:
 
 | File | Per |
 |---|---|
-| `CDJ-200U_v1.00_Patcher.html` | Creare i file da installare |
+| `CDJ-200U_Patcher.html` | Creare i file da installare, di qualsiasi versione |
 | `CDJ-200_original_1.40_restore.iso` | Il firmware originale Pioneer 1.40, da dare al Patcher. Conservalo: serve anche per tornare indietro |
 
 Se hai già il tuo `CDJ_200.HEX` 1.40 di Pioneer, va bene anche quello.
@@ -48,19 +60,21 @@ Se hai già il tuo `CDJ_200.HEX` 1.40 di Pioneer, va bene anche quello.
 
 La release non contiene file già pronti da installare. Contiene la patch, dentro uno strumento che la unisce al firmware originale sul tuo computer. Non serve internet e il file non viene inviato da nessuna parte.
 
-1. Apri `CDJ-200U_v1.00_Patcher.html` con un doppio clic: si apre nel browser. La pagina è in inglese, italiano, portoghese e russo. Nella tendina è già scelta la versione più recente.
+1. Apri `CDJ-200U_Patcher.html` con un doppio clic: si apre nel browser. La pagina è in inglese, italiano, portoghese e russo. Nella tendina è già scelta la v1.01: se preferisci la v1.00, sceglila lì.
 2. Trascina `CDJ-200_original_1.40_restore.iso` nel riquadro. Non serve estrarre niente.
 3. Leggi le avvertenze e accettale.
 4. Salva i due file:
 
 | File creato | Per |
 |---|---|
-| `CDJ-200U_v1.00_CD-update.iso` | Il CD |
-| `CDJ-200U_v1.00_RP2350.uf2` | La scheda. Contiene anche il firmware del lettore, per gli aggiornamenti successivi |
+| `CDJ-200U_v1.01_CD-update.iso` | Il CD |
+| `CDJ-200U_v1.01_RP2350.uf2` | La scheda. Contiene anche il firmware del lettore, per gli aggiornamenti successivi |
+
+Se scegli la v1.00, nei nomi c'è scritto `v1.00`.
 
 Lo strumento controlla sia il file che gli dai sia quelli che crea. Se cambia anche un solo byte ti dice cosa non va e non ti fa salvare niente.
 
-Usa sempre due file creati dalla **stessa release**.
+Usa sempre due file della **stessa versione**.
 
 ## 1. Carica la scheda
 
@@ -107,11 +121,11 @@ La luce della scheda è spenta in modo CD e blu in modo USB quando la chiavetta 
 
 ![Aggiornamento da USB](../img/steps-update-usb-it.svg)
 
-Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il lettore.
+Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il lettore. Si passa così anche dalla v1.00 alla v1.01.
 
 **La scheda**
 
-1. Crea il nuovo `.uf2` col Patcher della nuova release. Metti il lettore in modo CD, poi caricalo con BOOTSEL come al passo 1. Se la scheda è alimentata dall'interno del lettore (versione B), prima leggi l'avviso sulla USB-C in [hardware](hardware.md). Poi ricollega la scheda al suo alimentatore: per la parte seguente deve essere accesa.
+1. Apri il Patcher che hai già, con la connessione attiva: la versione nuova compare nella tendina. Crea il nuovo `.uf2`. Il Patcher della v1.00, `CDJ-200U_v1.00_Patcher.html`, non può farlo: scarica una volta quello nuovo. Metti il lettore in modo CD, poi caricalo con BOOTSEL come al passo 1. Se la scheda è alimentata dall'interno del lettore (versione B), prima leggi l'avviso sulla USB-C in [hardware](hardware.md). Poi ricollega la scheda al suo alimentatore: per la parte seguente deve essere accesa.
 
 **Il lettore**
 
@@ -119,8 +133,8 @@ Il CD non serve. Le parti da aggiornare sono due, sempre insieme: la scheda e il
 2. Spegni il lettore e vai subito al passo dopo. L'aggiornamento deve partire dall'accensione, prima che il lettore abbia suonato qualcosa.
 3. Tieni premuti **TEXT MODE + JET** *prima* di accenderlo, e continua a tenerli per almeno 2 secondi.
 4. Il display mostra `PLAY=START`. Premi **PLAY/PAUSE** entro 30 secondi. Qualunque altro tasto annulla (`CANCELLED`).
-5. Il display mostra `UPDATING`. **Non togliere corrente e non togliere la chiavetta.** Di solito ci vuole circa un minuto; la sola cancellazione può arrivare a due.
-6. Il lettore e la scheda si riavviano. Se il display resta spento non spegnere subito: leggi [qui](#se-qualcosa-va-storto).
+5. Il display mostra `UPDATING`. **Non togliere corrente e non togliere la chiavetta.** Dalla v1.01, se la chiavetta viene tolta mentre l'aggiornamento viene letto da lì, la scheda ricomincia dalla propria copia, ma questo è stato controllato solo in simulazione. Di solito ci vuole circa un minuto; la sola cancellazione può arrivare a due.
+6. Il lettore e la scheda si riavviano. Nelle versioni precedenti il lettore non sempre lo faceva da solo; la v1.01 lo corregge in simulazione. Se il display resta spento non spegnere subito: leggi [qui](#se-qualcosa-va-storto).
 
 > [!IMPORTANT]
 > I tasti sono diversi apposta. **TEXT MODE + JET** è l'aggiornamento da USB. **TEXT MODE + WAH** è l'aggiornamento da CD di Pioneer.
@@ -176,4 +190,4 @@ L'aggiornamento scrive una metà della memoria di programma del lettore. Il firm
 
 **Tenendo TEXT MODE non succede niente**: scheda e lettore non si parlano. Stacca dalla rete, apri il lettore e controlla che il piedino 1 vada a GP1, il 2 a GP0 e il 4 a GND.
 
-**Ancora bloccato?** Apri una segnalazione: scrivi a che passo sei, cosa mostra il display e quali file hai usato.
+**Ancora bloccato?** Apri una segnalazione: scrivi a che passo sei, con quale versione, cosa mostra il display e quali file hai usato.

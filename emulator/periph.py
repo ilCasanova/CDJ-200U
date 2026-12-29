@@ -1,7 +1,7 @@
 from unicorn import *
 from unicorn.m68k_const import *
 """Modelli minimi delle periferiche SCF5249 usate dal firmware CDJ-200."""
-import collections
+import collections, core as _core
 MB, MB2 = 0x40000000, 0x80000000
 
 class QSPI:
@@ -55,10 +55,9 @@ class UARTDev:
     """Collega un UART al ciclo: genera l'interrupt RX quando ci sono byte e il ricevitore e' abilitato."""
     def __init__(s, u, src): s.u = u; s.src = src
     def poll(s, c):
-        from core import raise_src
         imr = c.regs.get(s.u.b + 0x14, 0)
         if (s.u.rx and imr & 0x02) or imr & 0x01:
-            raise_src(c, s.src)
+            _core.raise_src(c, s.src)
 
 class Panel:
     """Microcontrollore del display simulato: manda i pacchetti tasti, decodifica i record LED/testo."""
@@ -118,13 +117,13 @@ class Timer1:
         bus = (s.c.now_ticks() - s.t0) * s.p0()
         return int(bus / div) & 0xffff
     def poll(s, c):
-        from core import raise_src
+        if not c.regs.get(MB + 0x180, 0) & 0x10: s.acc = 0; return
         p1 = tmr_period(c.regs, MB + 0x180)
-        if not p1 or not c.regs.get(MB + 0x180, 0) & 0x10: s.acc = 0; return
+        if not p1: s.acc = 0; return
         s.acc += s.p0() * c.chunk / c.ipt
         while s.acc >= p1:
             s.acc -= p1; s.pend = True
-        if s.pend and raise_src(c, 't1'): s.pend = False
+        if s.pend and _core.raise_src(c, 't1'): s.pend = False
 
 class ADC:
     """Convertitore A/D del 5249 (MBAR2+0x402 config, +0x406 valore). Interrupt vettore 0x7F."""

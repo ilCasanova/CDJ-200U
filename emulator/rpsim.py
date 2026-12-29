@@ -1,10 +1,7 @@
 """Frames of the CN106 link, as the RP2350 sends and receives them."""
-import struct
+import binascii, struct
 def crc16(b, c=0xffff):
-    for x in b:
-        c ^= x << 8
-        for _ in range(8): c = ((c << 1) ^ 0x1021) & 0xffff if c & 0x8000 else (c << 1) & 0xffff
-    return c
+    return binascii.crc_hqx(bytes(b), c)      # polynomial 0x1021
 def frame(t, payload=b''):
     body = bytes([t]) + struct.pack('<H', len(payload)) + bytes(payload)
     return b'\xa5' + body + struct.pack('<H', crc16(body))

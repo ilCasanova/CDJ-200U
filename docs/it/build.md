@@ -52,7 +52,15 @@ Il risultato è `build/cdj200u.uf2`. Le librerie in `lib/` contengono modifiche 
 Il Patcher è una sola pagina HTML. Contiene solo i byte diversi dal firmware originale, l'immagine disco vuota e l'UF2 senza il firmware del lettore. Si crea con Python 3 dai due file finiti:
 
 ```sh
-python patcher/make_patcher.py --original CDJ_200.HEX --build 1.00 CD-update.iso cdj200u.uf2 --out Patcher.html
+python patcher/make_patcher.py --original CDJ_200.HEX --build 1.01 CD-update-1.01.iso cdj200u-1.01.uf2 --build 1.00 CD-update-1.00.iso cdj200u-1.00.uf2 --simulated 1.01 --out CDJ-200U_Patcher.html
 ```
 
-`--build` vuole la versione, un'immagine ISO 9660 con il tuo `CDJ_200.HEX` nella radice e l'UF2. Ripetilo per offrire più versioni nella tendina della pagina, dalla più recente. Lo script si ferma se la ISO e l'UF2 non contengono lo stesso firmware. Testi e grafica sono in `patcher/template.html`.
+`--build` vuole la versione, un'immagine ISO 9660 con il tuo `CDJ_200.HEX` nella radice e l'UF2. Ripetilo, come qui, per offrire più versioni nella tendina della pagina, dalla più recente. Con `--simulated` la pagina avverte che quella versione è stata provata solo in simulazione. Lo script si ferma se la ISO e l'UF2 non contengono lo stesso firmware. Testi e grafica sono in `patcher/template.html`.
+
+La pagina non va rifatta a ogni versione. Quando c'è la connessione legge l'elenco in `patcher/versions/index.json`, sul ramo `main`, e scarica la versione scelta dalla stessa cartella. Per pubblicare una versione nuova basta aggiungerla lì e fare push:
+
+```sh
+python patcher/make_patcher.py --original CDJ_200.HEX --build 1.02 CD-update-1.02.iso cdj200u-1.02.uf2 --versions patcher/versions
+```
+
+La pagina controlla lo SHA-256 di quello che scarica e dei due file che crea. `"sim"` nell'elenco accende o spegne l'avviso sulla simulazione, anche per le versioni contenute nella pagina. Se pubblichi versioni tue, cambia l'indirizzo `ONLINE` nel template.

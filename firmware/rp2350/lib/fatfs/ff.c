@@ -1645,6 +1645,17 @@ static DWORD clmt_clust (	/* <2:Error, >=2:Cluster number */
 	return cl + *tbl;	/* Return the cluster number */
 }
 
+/* CDJ-200U: cluster consecutivi da ofs alla fine del pezzo (al massimo 64), compreso il suo */
+static DWORD clmt_left (FIL* fp, FSIZE_t ofs)
+{
+	const DWORD *tbl = fp->cltbl + 1;
+	DWORD cl = (DWORD)(ofs / SS(fp->obj.fs) / fp->obj.fs->csize);
+
+	while (*tbl && cl >= *tbl) { cl -= *tbl; tbl += 2; }
+	cl = *tbl ? *tbl - cl : 1;
+	return cl < 64 ? cl : 64;
+}
+
 #endif	/* FF_USE_FASTSEEK */
 
 
@@ -3960,6 +3971,13 @@ FRESULT f_read (
 			cc = btr / SS(fs);					/* When remaining bytes >= sector size, */
 			if (cc > 0) {						/* Read maximum contiguous sectors directly */
 				if (csect + cc > fs->csize) {	/* Clip at cluster boundary */
+#if FF_USE_FASTSEEK
+					if (fp->cltbl) {			/* CDJ-200U: con la mappa si legge di seguito fino in fondo al pezzo (un comando USB invece di uno per cluster) */
+						UINT m = (UINT)clmt_left(fp, fp->fptr) * fs->csize - csect;
+						if (cc > m) cc = m;
+						fp->clust += (csect + cc - 1) / fs->csize;
+					} else
+#endif
 					cc = fs->csize - csect;
 				}
 				if (disk_read(fs->pdrv, rbuff, sect, cc) != RES_OK) ABORT(fs, FR_DISK_ERR);

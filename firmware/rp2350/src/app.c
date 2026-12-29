@@ -17,6 +17,8 @@
 app_t g_app;
 #define SCR_VER 231                                     /* patch con l'audio all'indietro (VSPEED bit 14): scratch nei due versi, anche da fermo */
 #define RS_VER 233                                      /* patch col ricampionatore (T_SCRATCH): scratch, frenata e partenza a DSP fisso, fino a 4x */
+#define LOOP_VER 236                                    /* patch col ricampionatore anche nei loop fino a 15 s (stato, cuest bit 5) */
+#define CYR_VER 241                                     /* patch con le lettere cirilliche nel font (codici 0x80-0x94) */
 #define VINYL_VER 218                                   /* patch con VSPEED assoluto e DSP fino a ~0 (VINYL come l 800MK2) */
 
 /* ---------------- invio ---------------- */
@@ -29,15 +31,18 @@ static void bg_off(void) { if (bg_on == 2) { uint8_t z = 0; link_send(T_DISPRAW,
 #define TK_ADDR 0x3005DA38u
 static struct { uint8_t n, wait, ok; uint32_t t0, sent; } TK;
 static void trk_off(void) { if (TK.n) { uint8_t z = 0; TK.n = 0; link_send(T_DISPRAW, &z, 1); } }
+static uint8_t ver_on;                               /* schermata versioni del CDJ aperta: gli altri testi aspettano */
+static uint8_t midi_tx;                              /* sul display c'e' "MIDI MODE"; ogni altro testo la toglie */
 static void text_raw(const char *s)
 {
-    trk_off(); bg_off();
+    trk_off(); bg_off(); midi_tx = 0;
     uint8_t p[2 + 48]; int n = (int)strlen(s); if (n > 48) n = 48;
     p[0] = 0; p[1] = (uint8_t)n; memcpy(p + 2, s, (size_t)n);
+    if (g_app.cdj_ver < CYR_VER) for (int i = 2; i < 2 + n; i++) if (p[i] >= 0x80 && p[i] < 0xA0) p[i] = '?';   /* li' sarebbero spazi */
     link_send(T_TEXT, p, (uint16_t)(2 + n));
 }
-static void send_text(const char *s) { if (!credit_on) text_raw(s); }
-static void text_release(void) { uint8_t p[2] = { 0, 0 }; if (!credit_on) { bg_off(); link_send(T_TEXT, p, 2); } }
+static void send_text(const char *s) { if (!credit_on && !ver_on) text_raw(s); }
+static void text_release(void) { uint8_t p[2] = { 0, 0 }; if (!credit_on && !ver_on) { bg_off(); midi_tx = 0; link_send(T_TEXT, p, 2); } }
 static void send_mask(uint8_t m) { cur_mask = m; link_send(T_MASK, &m, 1); }
 static void send_ack(void) { uint8_t a[3] = { 1, g_app.usb_state, g_app.usb_err }; link_send(T_HELLO_ACK, a, 3); }
 static int disc_req = -1;                                     /* ultimo disco chiesto al core 1 (-1 nessuno dal montaggio) */
@@ -54,7 +59,6 @@ static void inject(uint8_t b1, uint8_t b2, uint8_t b3)
     if ((uint8_t)(inj_h - inj_t_) >= 64) return;
     injq[inj_h & 63].k[0] = b1; injq[inj_h & 63].k[1] = b2; injq[inj_h & 63].k[2] = b3; inj_h++;
 }
-void midi_app_inject(uint8_t b1, uint8_t b2, uint8_t b3) { inject(b1, b2, b3); }
 static void inject_poll(uint32_t now)
 {
     if (inj_h == inj_t_ || (int32_t)(now - inj_next) < 0) return;
@@ -136,6 +140,7 @@ static void s_mask(void)
     else if (g_app.vinyl && (v_rest || v_cue)) m |= MASK_CUE;                   /* per il firmware sarebbe un CUE dal play: tornerebbe al cue */
     if (g_app.vinyl) m |= MASK_PLAY;
     if (g_app.vinyl && g_app.cdj_ver >= VINYL_VER && (!v_still || g_app.cdj_ver >= SCR_VER)) m |= MASK_JOG;   /* VINYL: col motore acceso la jog e' il piatto, niente pitch bend */
+    if (ver_on) m &= (uint8_t)~MASK_HOLD;                      /* HOLD/RESET cambia la voce */
     if (m != cur_mask) send_mask(m);
 }
 static void s_browse(void)
@@ -200,7 +205,7 @@ static struct { uint8_t st, end; int disc, ntracks; uint32_t leadout, blocks, sk
                                                                 * ferma a 30) */
 #define RS_PLAY_BLK 40                                         /* blocchi mandati prima del PLAY (in pausa vanno subito nell'anello: la FIFO resta vuota) */
 static struct { int8_t active; int disc, track; uint32_t seq0, t0, t1, sk; uint8_t phase, tries, newdisc; } L;   /* sk: ultimo DRV_SEEK + 1 */
-static uint8_t peek_buf[64]; static volatile uint32_t peek_seq;
+static uint8_t peek_buf[64]; static volatile uint32_t peek_seq, peek_at;   /* peek_at: indirizzo dell'ultima risposta */
 static int peek_wait(uint32_t a, uint8_t n);
 static void s_confirm(void)
 {
@@ -366,6 +371,17 @@ static void s_tick(uint32_t now)
 #define RB_LEFT 45                                             /* settori di scorta per leggere i dati rekordbox */
 static struct { uint32_t wait; int track; uint32_t req_seq, got_seq; uint16_t bpm_sent; int seg; uint8_t sent_cues; } RB;
 static struct { uint8_t page; uint32_t until; char txt[80]; int scroll; uint32_t next; uint8_t on; int track; } TP;   /* until 0 = pagina fissa */
+#define SQ_VER 238                                             /* il brano arriva anche col CUE tenuto; aggiunta di un cue */
+/* on: CUE dato in play e tenuto; ms: da quando, o ultimo ritorno; go_ms: ultimo lancio; find: stima della ricerca del seguito (ms); more: anticipo in piu' (ms);
+ * dup: settori doppi. Seguito e ritorno li dice il CDJ nel DRV_SEEK: i tasti possono arrivare dopo, o mai */
+static struct { uint32_t ms, go_ms, due; uint8_t on, find, more, dup; } SQ;   /* due: ora in cui il CDJ resta con SQ_STOP settori, 0 = seguito non chiesto */
+static uint32_t cp_ret_at, cp_ret_g;                           /* CUE dato in play: lettura del brano al lancio, 0 = niente; punto lanciato */
+static int sq_held(void)                                       /* CUE dato in play e ancora tenuto, o appena lasciato */
+{
+    uint32_t t = plat_ms() - SQ.ms;
+    if (SQ.on && t > 500 && !(keys[2] & B3_CUE)) SQ.on = 0;    /* ritorno mai arrivato */
+    return SQ.on || (SQ.ms && t < 200);
+}
 /* 2.66t57: a fine disco (lead-out, stato 9) la posizione resta fuori dalle tracce e i TRACK cambiano solo il numero del
  * firmware: titolo dalla traccia del firmware (0x3005DA38, letta al massimo ogni 300 ms; il flusso e' fermo). */
 static int cur_track(void)
@@ -374,6 +390,7 @@ static int cur_track(void)
     int t = vd_track_of(g_app.st.lba);
     /* 2.66t121: in play dalla traccia prima, lba e' assoluto (LBA_CDJ): la traccia cambia 2 s dopo */
     if (t > 0 && RB.track == t - 1 && !L.active && playing() && g_app.st.lba < g_lib.tracks[t].start + LBA_CDJ) return t - 1;
+    if (t >= 0 && t != RB.track && RB.track >= 0 && RB.track < g_lib.ntracks && !L.active && sq_held()) return RB.track;   /* il cue tenuto ha passato la fine della sua traccia */
     if (t >= 0 || !g_vd.loaded || g_app.cdj_ver < 179) { fw = -1; return t; }
     uint32_t now = plat_ms();
     if (fw < 0 || now - fw_ms >= 300) {
@@ -424,6 +441,10 @@ static void cp_sel(void) { uint8_t p[2] = { 1, CP.sel }; link_send(T_CUESEL, p, 
 #define PRE_WAIT 3000                                          /* 2.66t124: prima vale PRE_LEFT anche da fermo. Un cue appena caricato ha 42 settori: con 40 si
                                                                 * preparavano subito gli altri non pronti e il CUE tenuto restava senza seguito */
 #define PRE_LOW  48                                            /* sotto questa si torna subito al brano */
+#define PRE_XLEFT 84                                           /* scorta per l'aggiunta: PRE_LOW, due ricerche e 17 blocchi, ~0,4 s nel caso peggiore */
+#define PRE_XRUN 120                                           /* in play si parte da qui: con 84 e ricerche da 0,25 s si scendeva sotto PRE_LOW e l'aggiunta ricominciava */
+#define PRE_XWAIT 500                                          /* dall'ultimo lancio: coi cue alternati l'aggiunta resta dov'e' */
+static uint32_t cp_span(void) { return VD_EXTRA && g_app.cdj_ver >= SQ_VER ? VD_PRE_X : VD_PRE_N; }   /* dal cue al suo seguito, al massimo */
 static int32_t rs_left(void);
 /* 2.66t111: a pagina chiusa si preparano gia' i cue che la pagina chiede appena aperta (hot, o memory se non ce ne sono): il primo e i vicini */
 static uint8_t usbx_st;
@@ -470,13 +491,32 @@ static uint32_t cp_back(void)
     int t = vd_track_of(CP.here); uint32_t s = t < 0 ? 0 : g_lib.tracks[t].start, a = CP.here > s + 2 ? CP.here - 2 : s;
     return a ? a : 1;
 }
+/* Cue tutti pronti: l'aggiunta va a quello scelto nella pagina; a pagina chiusa resta dov'e', o va al primo che la pagina mostra */
+static void cp_extra(int32_t left, const uint32_t *w, int n, uint32_t now)
+{
+    if (!VD_EXTRA || !n || g_app.cdj_ver < SQ_VER || left < (g_app.st.pstate == 3 ? PRE_XRUN : PRE_XLEFT) || now - CP.sel_ms < 100 || now - SQ.go_ms < PRE_XWAIT) return;
+    int j = 0; while (j < n && w[j] != g_vd.pre_x) j++;
+    uint32_t f = CP.on || j == n ? w[0] : w[j];
+    uint8_t s = 0; while (s < VD_PRE_SLOTS && g_vd.pre_slot[s] != f) s++;
+    if (s == VD_PRE_SLOTS) return;
+    if (g_vd.pre_n[s] < VD_PRE_N) vd_pre(s, f); else vd_extra(s);   /* lanciato appena pronto: ha 40 settori, prima gli altri 2 */
+}
 static void cp_pre(uint32_t now)
 {
     static uint8_t last; uint32_t busy = 0xFFFFFFFFu, w[VD_PRE_SLOTS]; uint8_t s;
     int go = g_app.st.cuest & 2;                               /* PLAY premuto: conta solo il cue in lancio */
     if (!go) { CP.went = CP.gof = CP.nogo = CP.back = 0; CP.run = g_app.st.pstate == 3; CP.here = g_app.st.lba - LBA_CDJ; }
     else if (!CP.gof && g_app.st.cuesel == CUE_BACK) { CP.gof = CP.ret; CP.back = 1; }   /* CUE lasciato dopo una tenuta lunga: si torna dov'era il brano */
-    else if (!CP.gof && g_app.st.cuesel < CP.n) { CP.gof = CP.f[g_app.st.cuesel]; CP.ret = cp_back(); }   /* lo dice il CDJ: la jog puo' averne gia' scelto un altro */
+    else if (!CP.gof && g_app.st.cuesel < CP.n) { CP.gof = CP.f[g_app.st.cuesel]; CP.ret = cp_back(); cp_ret_at = CP.run ? CP.here : 0; cp_ret_g = CP.gof; if (CP.run && g_app.cdj_ver >= SQ_VER && !(keys[2] & B3_PLAY)) {
+        uint32_t b; SQ.on = 1; SQ.ms = now; SQ.due = 0;
+        if (vd_pre_busy(&b) && vd_song() - CP.gof <= VD_PRE_X) vd_pre_abort();   /* il brano sta per arrivare al seguito: il CDJ puo' non chiederlo, e aspetta quello */
+    } }   /* lo dice il CDJ: la jog puo' averne gia' scelto un altro */
+    /* MP3 VBR non ancora scandito fin li': il lancio aspetta solo finche' il CDJ vuole quel cue. CUE lasciato o altro cue: non parte piu' in ritardo */
+    if (go && CP.gof && !CP.went && !CP.back && !vd_exact(CP.gof)) {
+        uint8_t c = g_app.st.cuesel;
+        if (c == CUE_BACK || (c < CP.n && CP.f[c] != CP.gof)) CP.gof = 0;
+        else if (SQ.on && !(keys[2] & B3_CUE)) CP.nogo = 1;
+    }
     g_vd.pre_go = go ? CP.gof : 0;
     static uint32_t go0, rdy, idle; static uint8_t redo;
     if (g_app.st.pstate != 5 && g_app.st.pstate != 6) idle = now;
@@ -488,12 +528,13 @@ static void cp_pre(uint32_t now)
     }
     int n = cp_want(w), on = vd_pre_busy(&busy);
     if (go) {
-        vd_pre_next(0, 0);
+        vd_pre_next(0, 0); SQ.go_ms = now;
         if (!CP.gof) return;
         int add = 1; if (CP.back) s = VD_PRE_SLOTS; else add = cp_slot(CP.gof, busy, w, n, &s);   /* il ritorno non usa posti: con 6 cue pronti non ce n'e' */
         /* Non pronto e mancano piu' di 12 settori: letto come brano arriva prima. Solo dal play: da fermo il firmware chiede ancora il brano */
-        if (g_app.cdj_ver >= GO_VER && (CP.run || CP.back) && !CP.nogo && (add || (on && busy == CP.gof && (vd_sent(CP.gof) || vd_pre_left() > VD_PRE_N - VD_PRE_OK + 12)))) {
-            if (vd_go(s, CP.gof)) { CP.went = 1; return; }
+        if (g_app.cdj_ver >= GO_VER && (CP.run || CP.back) && !CP.nogo && (add || (on && busy == CP.gof && !vd_pre_ready(s) && (vd_sent(CP.gof) || vd_pre_left() > VD_PRE_N - VD_PRE_OK + 12)))) {
+            uint32_t n = vd_song();
+            if (vd_go(s, CP.gof)) { CP.went = 1; if (SQ.on && !CP.back) vd_cue_song(n); return; }
         }
         if (add) vd_pre(s, CP.gof);
         if (s >= VD_PRE_SLOTS || !vd_pre_ready(s) || g_app.st.pstate != 3 || rs_left() < PRE_LOW) rdy = now;   /* da fermo o a scorta bassa il CDJ aspetta la lettura */
@@ -503,15 +544,119 @@ static void cp_pre(uint32_t now)
         return;
     }
     if (CP.sel != last) { last = CP.sel; CP.sel_ms = now; }
+    if (vd_wait() || sq_held()) { SQ.go_ms = now; return; }    /* CUE tenuto o appena lasciato: niente altri cue */
     int32_t left = rs_left(); uint8_t st = g_app.st.pstate; int run = st == 3;
     if (on && st == 7 && left < PRE_LOW) { vd_pre_abort(); return; }              /* CUE tenuto: suona come in play */
     if (st < 3 || st > 6 || left > 1500) { if (on) vd_pre_next(0, 0); return; }   /* oltre 1500: posizione non ancora aggiornata */
     if (on && run && left < PRE_LOW) { vd_pre_abort(); return; }
     if (on && run) left -= vd_pre_left();                      /* quella che resta alla fine di questo */
-    int k = 0; while (k < n && !cp_slot(w[k], busy, w, n, &s)) k++;
+    if (!on && g_app.cdj_ver >= SQ_VER && left >= (run || now - idle <= PRE_WAIT ? PRE_LEFT : PRE_IDLE) && vd_mark()) return;   /* cue pronto senza segno: prima dei cue da preparare */
+    int k = 0; while (k < n && (!cp_slot(w[k], busy, w, n, &s) || !vd_exact(w[k]))) k++;
     int ok = k < n && now - CP.sel_ms >= 100 && left >= (run ? PRE_LEFT + (k ? 15 : 0) : now - idle > PRE_WAIT ? PRE_IDLE : PRE_LEFT);
     if (on) vd_pre_next(ok ? s : 0, ok ? w[k] : 0);
     else if (ok) vd_pre(s, w[k]);
+    else if (k == n) cp_extra(left, w, n, now);
+}
+/* Ritorno dal CUE dato in play: il CDJ riprende il brano dove si era fermata la scrittura (al massimo 150 settori oltre la lettura;
+ * la posizione dello STATO puo' essere vecchia o, a riserva finita, piu' avanti: finestra -60/+300) e chiede
+ * 24 settori di storia che ha gia' nella sua memoria: 270 ms di linea a ogni CUE, e coi lanci ravvicinati la riserva finiva. Si parte 2 settori
+ * prima del bersaglio, come fa il CDJ quando chiude l'attesa. Un salto solo per lancio; se il CDJ lo ripete, la storia c'e'. */
+#define RET_HIST 22
+static uint32_t cp_ret(uint32_t lba)
+{
+    if (!cp_ret_at || lba - cp_ret_g <= cp_span()) return lba;  /* il seguito del cue */
+    int32_t d = (int32_t)(lba + RET_HIST + 2 - cp_ret_at); int t = vd_track_of(lba); cp_ret_at = 0;
+    if (g_vd.fast || !lba || d < -60 || d > 300 || t < 0 || vd_track_of(lba + 110) != t) return lba;   /* vicino al cambio traccia: come prima */
+    return lba + RET_HIST;
+}
+/* 2.66t129: CUE dato in play su un cue pronto (patch >= 238). Prima la linea portava subito il seguito del cue, che al rilascio si butta, e coi CUE
+ * ravvicinati la riserva del brano finiva. Ora il brano continua finche' bastano i settori che il CDJ ha gia': left = quelli davanti alla lettura prima
+ * del punto chiesto, al tempo vero (pitch), meno il tempo del CDJ per agganciare il seguito e la ricerca (vd_later). */
+#define SQ_STOP 10                                             /* il firmware spegne l'uscita con questa scorta e la riaccende a 20 (0x30035236): ~120 ms di buco */
+#define SQ_LAND 20                                             /* eta' dello STATO, consegna del primo blocco */
+#define SQ_DUP 5                                               /* ms in piu' per ogni settore doppio (misurato sulla patch: seguito a cue + 33 buono fino a 371 ms, 290 a +16%) */
+#define SQ_SPARE 80                                            /* lettura in corso del core 1 e primo blocco sulla linea. Il margine e' SQ.more */
+#define SQ_SPDUP 90                                            /* in piu' coi soli settori doppi (ripieghi, cue + 31 e + 33): il tempo utile e' il piu' corto, 250 ms a +16% */
+#define SQ_MIN 40                                              /* sempre: una lettura del doppio della stima, a riserva quasi vuota */
+#define SQ_LOW 60                                              /* sopra questa scorta del brano (settori) il seguito si cerca prima: 4 ms per settore, */
+#define SQ_MORE 160                                            /* al massimo questi. Regge una ricerca di piu' del doppio della stima, e la scorta resta */
+static uint32_t sq_at(uint32_t left, uint32_t now)            /* SQ.find: ricerca del seguito, intanto il brano continua */
+{
+    int32_t v = 10000 + (int16_t)g_app.st.slider; if (v < 2500) v = 2500;
+    int32_t t = (((int32_t)left + SQ.dup - SQ_STOP) * 400000 / (3 * v)) - SQ.dup * SQ_DUP - SQ_LAND;
+    if (!SQ.due || (int32_t)(SQ.due - now) > 0) SQ.due = (now + (uint32_t)t) | 1;
+    t -= SQ.find + SQ_SPARE + (SQ.dup ? SQ_SPDUP : 0) + SQ.more;
+    return now + (uint32_t)(t > 0 ? t : 0);
+}
+/* DRV_SEEK del CDJ. Dalla patch 238 ha due byte in piu', h[0]: 1 = ritorno al brano, 2 = seguito di un cue tenuto, 3 = di un cue che diventa il brano, 0 = il
+ * resto, bit 7 = richiesta ripetuta; h[1]: settori di storia prima del blocco che manca (ritorno), o dal cue (seguito, 255 = lontano) */
+/* Hot cue di un MP3 VBR chiesto come un salto (da fermo) prima che la scansione ci arrivi: la risposta aspetta che il punto sia esatto. Il CDJ intanto e' fermo e
+ * muto (la patch lo tiene cosi' fino a 120 s se l'RP e' vivo); un altro salto o STOP annulla, PLAY no: si parte appena il punto c'e'. La stessa richiesta puo' tornare: uguale
+ * dalla patch (ogni 1,5 s), HS_FW settori dopo dal firmware (~8 s). Oltre HS_MAX si parte dalla stima */
+#define HS_FW  50
+#define HS_MAX 110000
+static struct { uint32_t lba, cue, seq, ms; uint8_t on, lead; } HS;
+static int hs_same(uint32_t lba) { return HS.on && (lba == HS.lba || lba == HS.lba + HS_FW); }
+static uint32_t cp_hot(uint32_t lba)                           /* il cue chiesto con questo salto, 0 = nessuno */
+{
+    uint32_t g = CP.gof ? CP.gof : g_app.st.cuesel < CP.n ? CP.f[g_app.st.cuesel] : 0;
+    if (g && (g_app.st.cuest & 2) && lba + 30 - g <= cp_span() + 30) return g;
+    if (CQ.track >= 0 && CQ.track == RB.track) for (int p = 0; p < 2; p++) for (int i = 0; i < CQ.n[p]; i++) if (CQ.f[p][i] == lba) return lba;
+    return 0;
+}
+static void hs_seek(uint32_t lba, int lead)                    /* lead: seguito di un cue che diventa il brano */
+{
+    if (hs_same(lba)) return;
+    int t = vd_track_of(lba); uint32_t g = t >= 0 && g_lib.tracks[t].vbr ? cp_hot(lba) : 0;
+    HS.on = 0;
+    /* fine della finestra dell'anello: il firmware richiede da solo vicino a dove legge */
+    if (!lead && (!g || (g_app.st.pstate == 3 && !(g_app.st.cuest & 2))) && vd_follow(lba)) return;
+    if (!g) vd_seek(lba);
+    else if (vd_exact(g)) vd_seek_exact(lba);
+    else if (g_app.st.pstate == 3) vd_seek(lba);               /* in play il cue lo lancia cp_pre, il brano non si ferma */
+    else { vd_mute(lba); HS.on = 1; HS.lead = (uint8_t)lead; HS.lba = lba; HS.cue = g; HS.seq = g_lib.disc_seq; HS.ms = plat_ms(); return; }
+    if (lead) vd_lead(lba);
+}
+static void hs_poll(void)
+{
+    if (!HS.on) return;
+    if (!g_vd.loaded || HS.seq != g_lib.disc_seq || g_vd.streaming) { HS.on = 0; return; }
+    if (vd_exact(HS.cue)) vd_seek_exact(HS.lba);
+    else if (plat_ms() - HS.ms > HS_MAX) vd_seek(HS.lba);
+    else return;
+    HS.on = 0; if (HS.lead) vd_lead(HS.lba);
+}
+static void cp_drv(uint32_t lba, const uint8_t *h, uint32_t now)
+{
+    if (!hs_same(lba)) HS.on = 0;
+    if (!h) { hs_seek(cp_ret(lba), 0); return; }
+    int what = h[0] & 0x7F;
+    if (what == 1) {
+        if (cp_ret_at) CP.here = cp_ret_at;                    /* ripremuto subito: lo STATO dice ancora la posizione nel cue */
+        cp_ret_at = 0; SQ.on = 0; SQ.ms = now;
+        if (SQ.due) vd_cue_stat(SQ.due);
+        SQ.due = 0; vd_back(lba + h[1], h[0] >> 7);
+        return;
+    }
+    if (what != 2) { cp_ret_at = 0; SQ.on = 0; if (what != 3 || !vd_lead_again(lba)) hs_seek(lba, what == 3); return; }
+    SQ.on = 1; SQ.ms = now;
+    if (h[0] & 0x80 || h[1] == 255) { if (!vd_again(lba)) vd_cue(lba); return; }   /* linea muta */
+    uint32_t g = lba - h[1];
+    if (!cp_ret_at) cp_ret_at = CP.here;
+    cp_ret_g = CP.gof = g; CP.went = 1;                        /* lo STATO puo' avere ancora il cue di prima */
+    uint8_t s = 0; while (s < VD_PRE_SLOTS && g_vd.pre_slot[s] != g) s++;
+    int in = s < VD_PRE_SLOTS, t = vd_track_of(g); vd_hot(in && t >= 0 && g_lib.tracks[t].vbr);
+    if (lba - g > VD_PRE_N) s = VD_PRE_SLOTS;                  /* dopo l'aggiunta */
+    else vd_xlost(g);
+    uint32_t mk = g_vd.pre_mk[s]; int rip = mk - lba - (KEEP_DUP - KEEP_BACK - 2) <= 2, seg = rip || lba - mk <= KEEP_BACK + 2; uint8_t k = rip ? s + KEEP_2 : s;   /* rip: ripiego, col suo segno */
+    SQ.find = in && seg && g_lib.kept_ms[k] < 255 ? g_lib.kept_ms[k] : 0;
+    /* settori doppi: anche nei ripieghi della 238 (cue + 31, 33, 50). Cue appena passato sulla linea: puo' essere partito dalla FIFO, con quelli soli */
+    SQ.dup = PRE_BACK ? PRE_BACK : vd_song() - g > 100 && (lba - g < VD_PRE_OK || (lba - g > VD_PRE_N && lba - g < VD_PRE_X - 2)) ? PRE_BACK_237 : 0;
+    int32_t m = ((int32_t)(vd_song() - cp_ret_at) - SQ_LOW) * 4; int lo = SQ_MIN;
+    SQ.more = (uint8_t)(m < lo ? lo : m > SQ_MORE ? SQ_MORE : m);
+    if (in && (seg ? !g_lib.kept_ms[k] : lba - g > 30)) vd_keep(s, (rip ? mk : lba) + KEEP_BACK);   /* ricerca lunga: subito, e dal prossimo lancio e' segnato. Da FIFO chiede a caso: il segno resta */
+    SQ.due = 0; uint32_t at = sq_at(lba - g, now);
+    vd_later(lba, SQ.find ? at : now, SQ.find, SQ.more);
 }
 /* Il CDJ e' passato al cue e chiede il seguito: basta preparazioni fino al rilascio di PLAY, la lettura e' del brano */
 static void cp_seek(uint32_t lba)
@@ -519,7 +664,7 @@ static void cp_seek(uint32_t lba)
     CP.sk_ms = plat_ms();
     if (!(g_app.st.cuest & 2)) return;
     uint32_t g = CP.gof ? CP.gof : g_app.st.cuesel < CP.n ? CP.f[g_app.st.cuesel] : 0;
-    if (g && lba - g <= VD_PRE_N) CP.went = 1;
+    if (g && lba - g <= cp_span()) CP.went = 1;
     else if (g && CP.went && lba + 50 - g > 350) { CP.went = 0; CP.nogo = 1; }   /* il firmware vuole ancora il brano: il cue si prepara nel suo posto */
 }
 static void cp_draw(uint32_t now)
@@ -608,6 +753,23 @@ static void trk_tick(uint32_t now)
     if (now - TK.sent < 200) return;                           /* il disegno scade dopo 500 ms */
     uint8_t p[131]; bg_trk(p, TK.n); link_send(T_DISPRAW, p, sizeof p); TK.sent = now;
     if (!L.active && now - TK.t0 > 1500) { TK.wait = 1; link_peek(TK_ADDR, 2); }
+}
+/* 2.66t127: modo MIDI, solo in modo CD: "MIDI MODE" fissa sul display finche' e' attivo (tranne durante il credit e "CD MODE") */
+static void midi_show(void)
+{
+    if (!midi_on() || usb_mode() || cdpre_ms || cdout_ms) { if (midi_tx) text_release(); }
+    else if (!midi_tx && !credit_on && !ver_on && !TP.on) { send_text("MIDI MODE"); midi_tx = 1; }
+}
+#define MIDI_VER 237
+/* 2.66t128: in modo MIDI tasti, jog e slider non arrivano al lettore (patch >= 237: MASK in modo CD, valida 1,5 s). Tornano a tasti
+ * rilasciati: il TIME MODE che lo spegne non deve cambiare il tempo */
+static void midi_mask(uint32_t now)
+{
+    static uint32_t sent;
+    if (usb_mode() || g_app.cdj_ver < MIDI_VER) return;
+    if (midi_on() || (cur_mask && (keys[0] | keys[1] | keys[2]))) {
+        if (!cur_mask || now - sent >= 400) { sent = now; send_mask(0xFF); }
+    } else if (cur_mask) send_mask(0);
 }
 static void tp_tick(uint32_t now)
 {
@@ -754,6 +916,10 @@ static uint8_t usbx_st;                 /* espulsione in corso: la pausa la fa u
 static int v_new(void) { return g_app.cdj_ver >= VINYL_VER; }
 static int v_scr(void) { return g_app.cdj_ver >= SCR_VER; }
 static int v_rs(void) { return g_app.cdj_ver >= RS_VER; }
+static int v_play(void)                                 /* il ricampionatore puo' suonare: brano in play, o loop se la patch dice che vale (cuest bit 5) */
+{
+    return g_app.st.pstate == 3 || (g_app.st.pstate == 4 && g_app.cdj_ver >= LOOP_VER && (g_app.st.cuest & 0x20));
+}
 static int v_run(uint32_t now)                          /* il firmware deve stare in play */
 {
     return V.target || V.speed > 0.f || (v_scr() && (V.speed < 0.f || (!CP.on && (V.hand || now - V.hand_ms < V_REST_MS))));   /* pagina hot cue aperta: pausa subito */
@@ -945,7 +1111,7 @@ static void vinyl_tick(int st, uint32_t now, uint32_t dt)
     if (V.hand && v_rs()) {                             /* il suono insegue la mano prevista; il recupero non inverte il verso */
         float w = v_hand_go(now, (float)dt), v = (w + (V.err - w * V_BACK_MS) / V_FOLLOW_MS) / v_tpms(), t = V.wait == 3.f ? V_GRAB_MS : V_OUT_MS;
         if (v * V.vel < 0.f) v = 0.f;
-        if (V.push) { v = v_lim(1.f + w / v_tpms(), 1.f, g_app.st.pstate == 3 ? V_MAX : 1.16f); V.err = 0.f; }   /* spinta: niente angolo da recuperare; mano
+        if (V.push) { v = v_lim(1.f + w / v_tpms(), 1.f, v_play() ? V_MAX : 1.16f); V.err = 0.f; }   /* spinta: niente angolo da recuperare; mano
                                                          * ferma = 1x. Loop e CUE tenuto (T_VSPEED): non oltre il pitch, la patch li' non guarda la scorta */
         V.speed += (v_lim(v, -V_MAX, V_MAX) - V.speed) * (dt >= t ? 1.f : (float)dt / t);
         if (!V.push) V.err -= V.speed * (float)dt * v_tpms();
@@ -991,9 +1157,9 @@ static void speed_poll(uint32_t now)
             if (still != v_still) { v_still = still; s_mask(); }
             v_cue_tick(st, still);
             f = st < 0 || (still && !st && !v_scr() && now - V.jog_ms < V.rel_ms) ? 1.0 : V.speed;   /* jog da fermo: frame udibile */
-            if (f < 0.0 && g_app.st.pstate != 3) f = 0.0;      /* loop e CUE tenuto: la patch non va indietro, muto come prima */
+            if (f < 0.0 && !v_play()) f = 0.0;                 /* CUE tenuto e loop oltre 15 s: la patch non va indietro, muto come prima */
             keep = v_scr() && !st && !V.target && !still;      /* PLAY in arrivo per lo scratch da fermo */
-            if (v_rs() && (g_app.st.pstate == 3 || !st)) {     /* loop e CUE tenuto: ancora T_VSPEED */
+            if (v_rs() && (v_play() || !st)) {                 /* CUE tenuto e loop oltre 15 s: ancora T_VSPEED */
                 int go = !(g_app.st.cuest & 2) && (st ? V.hand || V.speed != 1.f : !still);   /* cue in lancio: normale */
                 v_scratch(!go ? 0 : st ? 1 : keep ? 7 : 5, st ? V.speed : 0.0, now); rs = 1; f = 1.0; keep = 0;
                 quiet = still || !st;                          /* 2.66t122: a disco fermo e in pausa silenzio (la t121 lasciava sentire i frame ripetuti) */
@@ -1053,6 +1219,7 @@ static void vinyl_con(int c)                               /* console: taratura 
  * La posizione e' quella dell'audio dato al DSP (g_app.st.lba): pitch, pausa, CUE, loop e jog si seguono da soli.
  * Riferimento: punto CUE del firmware (0x305FE0DC, e' anche il LOOP IN), letto solo quando cambiano tasti o stato, mai a
  * intervalli. Si manda solo se il disegno cambia, piu' un rinnovo (la patch lo spegne dopo 500 ms senza). */
+static uint8_t ln_wait;                                        /* len_poll: aspetta il CUE del CDJ */
 enum { BG_KEEP = 240, BG_MIN = 40, BG_LEAD_MS = 20, BG_HALF_MS = 7, BG_SEEK_MS = 120, BG_JOG_MS = 300, BG_CUE_ADDR = 0x305FE0DC };   /* LEAD: ritardo di STATE e display, in play; HALF: mezzo frame, da fermi un cue arrotondato al frame prima vale per il suo battito */
 static struct { uint32_t cue, sig, ask; uint8_t left, wait; } BG;
 static void bg_cue_poll(uint32_t now)
@@ -1167,6 +1334,8 @@ static void key_event(int byte, uint8_t bit, int down, uint32_t now)
             S.scroll = -1; S.last_move = now; s_show(0);
             return;
         }
+        if (bit == B3_PLAY && down && SQ.on) { vd_cue_stays(); SQ.on = 0; }   /* PLAY col CUE tenuto */
+        if (bit == B3_CUE && !down && SQ.on) SQ.ms = plat_ms();    /* i 500 ms di sq_held contano da qui: dal lancio, dopo una tenuta lunga il brano sembrava gia' ripreso */
         if (S.on && bit == B3_CUE) {
             if (down) { S.cue_down = 1; S.cue_ms = now; S.forced = 0; }
             else { if (S.cue_down && !S.forced) s_confirm(); S.cue_down = 0; }
@@ -1179,6 +1348,11 @@ static void key_event(int byte, uint8_t bit, int down, uint32_t now)
 static uint32_t mt_down_ms; static uint8_t mt_long_done;
 static void scan_tick(uint32_t now);
 static uint32_t credit_t0, credit_next; static int credit_pos;
+static void text_back(uint32_t now)                  /* display com'era: la ricerca, o tp_tick lo rilascia o rimette la pagina di testo */
+{
+    if (S.on) s_show(S.scroll < 0 ? 0 : S.scroll);
+    else { TP.on = 1; TP.until = now; TP.txt[0] = 0; }
+}
 static void credit_tick(uint32_t now)
 {
     static const char txt[] = "          MADE BY CASANOVA          ";   /* 10 spazi, testo, 10 spazi: entra da destra ed esce a sinistra */
@@ -1186,14 +1360,38 @@ static void credit_tick(uint32_t now)
     if (!credit_on) return;
     if (now - credit_t0 >= (uint32_t)STEPS * CREDIT_STEP_MS) {
         credit_on = 0;
-        TP.on = 1; TP.until = now; TP.txt[0] = 0;              /* tp_tick rilascia il display o rimette la pagina di testo */
-        if (S.on) s_show(S.scroll < 0 ? 0 : S.scroll);
+        text_back(now);
         return;
     }
     if ((int32_t)(now - credit_next) < 0) return;
     char b[11]; memcpy(b, txt + credit_pos, 10); b[10] = 0; text_raw(b);
     credit_pos = credit_pos + 1 < STEPS ? credit_pos + 1 : STEPS - 1;
     credit_next = now + CREDIT_STEP_MS;
+}
+/* 2.66t127: schermata versioni del CDJ (RELOOP/EXIT tenuto ~10 s): al posto dei valori Pioneer la versione della patch e, con HOLD/RESET,
+ * quella dell'RP; oltre 10 caratteri scorre in tondo. 0x3005D88E = 1 aperta, 0x3005D89E = seconda voce: lette solo da RELOOP tenuto 5 s alla
+ * chiusura. */
+#define VER_ADDR 0x3005D88Eu
+static struct { uint8_t wait, sel; int pos; uint32_t ask, next; } VS;
+static void ver_state(int on, int sel, uint32_t now)
+{
+    if (on && !ver_on) { cp_close(0); CT.on = 0; bg_off(); trk_off(); VS.sel = 0xFF; }
+    if (on && sel != VS.sel) { VS.sel = (uint8_t)sel; VS.pos = 0; VS.next = now; }
+    if (on == ver_on) return;
+    ver_on = (uint8_t)on; if (usb_mode()) s_mask();
+    if (!on && !credit_on) text_back(now);
+}
+static void ver_tick(uint32_t now)
+{
+    if (!ver_on && !((keys[1] & B2_RELOOP) && now - down_ms[8 + __builtin_ctz(B2_RELOOP)] >= 5000)) return;
+    if (now - VS.ask >= 100) { VS.ask = now; VS.wait = 1; link_peek(VER_ADDR, 17); }
+    if (!ver_on || credit_on || (int32_t)(now - VS.next) < 0) return;
+    char t[24], b[11];
+    int n = VS.sel ? snprintf(t, sizeof t, "RP Ver %.4s", FW_VERSION_STR) : snprintf(t, sizeof t, "CDJpatch Ver %u.%02u", g_app.cdj_ver / 100, g_app.cdj_ver % 100);
+    if (n > 10) { memcpy(t + n, "   ", 4); n += 3; }           /* stacco tra la fine e il nuovo inizio */
+    for (int i = 0; i < 10; i++) b[i] = n > 10 ? t[(VS.pos + i) % n] : i < n ? t[i] : ' ';
+    b[10] = 0; text_raw(b);
+    VS.next = now + (VS.pos ? 250 : 1000); VS.pos = n > 10 ? (VS.pos + 1) % n : 0;
 }
 #define JOGLED_VER 216
 static uint8_t jog_classic;                       /* 2.66t93: LED della jog in USB, 0 = giro (predefinito), 1 = classici */
@@ -1214,7 +1412,9 @@ static void usbx_poll(uint32_t now)
 {
     uint32_t dt = now - usbx_ms;
     if (usbx_st == 1 && dt >= 80) {                            /* anello gia' a zero dove legge il DSP: la pausa ripete silenzio */
-        if (playing()) { inj_t_ = inj_h; inj_next = 0; inject(0, 0, B3_PLAY); inject_poll(now); }
+        /* il lettore sta cercando (salto, hot cue): PLAY adesso non lo ferma, e a ricerca finita suonerebbe l'anello a zero */
+        if (usb_mode() && (g_app.st.pstate == 2 || g_app.st.pstate == 8) && dt < 4000) return;
+        if (usb_mode() && playing()) { inj_t_ = inj_h; inj_next = 0; inject(0, 0, B3_PLAY); inject_poll(now); }
         usbx_go(2, now);
     } else if (usbx_st == 2 && (!playing() || dt >= 1500)) {
         c1_send(C1_EJECT, 0, 0, 0, 0); usbx_go(3, now);
@@ -1244,10 +1444,9 @@ static void keys_tick(uint32_t now)
             send_text(jog_classic ? "JOG FIXED" : "JOG ROTATE"); TP.on = 1; TP.until = now + 1500; TP.txt[0] = 0;
         }
     } else { acue_long_done = 0; if (acue_undo && !(keys[0] & B1_AUTOCUE)) { acue_undo = 0; inject(B1_AUTOCUE, 0, 0); } }
-    if (keys[0] & B1_TIME) {                                   /* TIME MODE lungo (1 s): modo MIDI */
+    if (keys[0] & B1_TIME) {                                   /* TIME MODE lungo (1 s), solo in modo CD: modo MIDI */
         if (!time_long_done && now - down_ms[__builtin_ctz(B1_TIME)] >= 1000 && !cdju_active()) {
-            time_long_done = 1; cp_close(0); midi_set(!midi_on());
-            send_text(midi_on() ? "MIDI ON" : "MIDI OFF"); TP.on = 1; TP.until = now + 1000; TP.txt[0] = 0;
+            time_long_done = 1; if (!usb_mode()) midi_set(!midi_on());   /* la scritta: midi_show */
         }
     } else time_long_done = 0;
     if (keys[0] & B1_TEXT) {
@@ -1266,7 +1465,7 @@ static void keys_tick(uint32_t now)
     if (usb_mode() && (keys[0] & B1_EJECT)) {
         if (!eject_done && now - down_ms[__builtin_ctz(B1_EJECT)] >= 1500) {   /* 2.66t105: 1,5 s (prima 2) */
             eject_done = 1;
-            if (g_app.usb_state) usbx_start(now);
+            if (g_app.usb_state && !usbx_st) usbx_start(now);
         }
     } else eject_done = 0;
     usbx_poll(now);
@@ -1320,6 +1519,8 @@ static void on_state(const uint8_t *p, uint16_t n)
         if ((p[35] & 2) && CP.load) CP.load = 2;               /* 2.66t123: lancio piu' corto di un giro del ciclo: cp_tick non lo vedeva e la pagina restava aperta */
         s->cuest = p[35]; s->cuesel = p[36];
     }
+    uint32_t sq = vd_wait(), at = s->lba - LBA_CDJ;            /* settori del cue che restano davvero: pitch bend, passaggio visto tardi */
+    if (sq && (s->cuest & 2) && at - cp_ret_g < cp_span()) vd_sooner(sq_at(sq > at ? sq - at : 0, plat_ms()));
     s->valid = 1; s->n++;          /* pitch nel DSP del CDJ (patch >= 182): lo slider non serve all'RP, niente taratura */
     midi_range(s->range);
 }
@@ -1372,8 +1573,8 @@ static int peek_wait(uint32_t a, uint8_t n)
 {
     uint32_t s0 = peek_seq; link_peek(a, n);
     uint32_t t0 = plat_ms();
-    while (peek_seq == s0 && plat_ms() - t0 < 300) link_poll();
-    return peek_seq != s0;
+    while ((peek_seq == s0 || peek_at != a) && plat_ms() - t0 < 300) link_poll();
+    return peek_seq != s0 && peek_at == a;
 }
 /* 'a': campioni dell'anello audio dove legge il DSP (da74), per capire il formato (CD vero) o cosa arriva (USB) */
 static void dump_audio(void)
@@ -1430,15 +1631,16 @@ static void dump_state(void)
 }
 static void speed_test(void)
 {
+    if (usb_mode() || g_vd.streaming) { plog("prova della linea: solo col CDJ in modo CD\n"); return; }   /* usa il buffer dei blocchi */
     if (!g_app.acked || g_app.cdj_ver < 120) { plog("serve il CDJ collegato con la patch v1.20 o successiva\n"); return; }
     uint8_t was = link_div();
     if (was != 1 && !link_set_speed(1, 1)) { plog("il CDJ non passa a 1,8432 Mbaud\n"); return; }
     uint32_t c0[8], c1[8];
     if (!read_ctr(c0)) { plog("contatori del CDJ non letti\n"); return; }
-    static uint8_t pay[2358];
+    uint8_t *pay = vd_scratch();
     for (int j = 0; j < 2358; j++) pay[j] = (uint8_t)(j * 7);
     uint32_t sent = 0, t0 = plat_ms();
-    while (plat_ms() - t0 < 2000) { pay[0] = (uint8_t)sent; pay[1] = (uint8_t)(sent >> 8); link_send(T_PCM, pay, sizeof pay); sent++; }
+    while (plat_ms() - t0 < 2000) { pay[0] = (uint8_t)sent; pay[1] = (uint8_t)(sent >> 8); link_send(T_PCM, pay, 2358); sent++; }
     uint32_t dt = plat_ms() - t0;
     uint32_t w0 = plat_ms(); while (plat_ms() - w0 < 100) link_poll();
     if (!read_ctr(c1)) { plog("%lu inviati, poi il CDJ non risponde\n", (unsigned long)sent); return; }
@@ -1488,8 +1690,8 @@ void app_frame(uint8_t t, const uint8_t *p, uint16_t n)
     case T_HELLO:
         g_app.n_hello++; g_app.hello_seen = 1;
         g_app.cdj_ver = n >= 3 ? rd16le(p + 1) : 0; g_vd_zok = g_app.cdj_ver >= 187;   /* compressione (pcmz.c) */
-        g_vd.pre_ok = g_app.cdj_ver >= PRE_VER;
-        if (n < 4 || !(p[3] & 1)) { memset(g_vd.pre_slot, 0xFF, sizeof g_vd.pre_slot); memset(g_vd.pre_n, 0, sizeof g_vd.pre_n); }   /* CDJ riacceso (modo CD): posti vuoti. 2.66t111: non a
+        g_vd.pre_ok = g_app.cdj_ver >= PRE_VER; g_vd.pre_back = g_app.cdj_ver >= SQ_VER ? PRE_BACK_238 : PRE_BACK_237;
+        if (n < 4 || !(p[3] & 1)) { g_vd.pre_x = 0xFFFFFFFFu; memset(g_vd.pre_slot, 0xFF, sizeof g_vd.pre_slot); memset(g_vd.pre_n, 0, sizeof g_vd.pre_n); }   /* CDJ riacceso (modo CD): posti vuoti. 2.66t111: non a
                                                                 * ogni HELLO (uno ogni 5 s), i cue si rimandavano di continuo, anche subito dopo il salto */
         if (n >= 4) { g_app.cdj_mode = p[3] & 1; g_app.safe = (p[3] >> 6) & 1; g_app.armed = (p[3] >> 7) & 1; }
         if (cdju_active()) break;
@@ -1502,32 +1704,33 @@ void app_frame(uint8_t t, const uint8_t *p, uint16_t n)
     case T_PANEL: g_app.n_panel++; cdju_panel(p, now); on_panel(p, n); break;
     case T_STATE: g_app.n_state++; on_state(p, n); break;
     case T_DRV: if (n >= 5) { if (g_app.verbose) plog("DRV op %u arg %lu (streaming %u, loaded %u)\n", p[0], (unsigned long)rd32le(p + 1), g_vd.streaming, g_vd.loaded); { static uint8_t prev_op; g_vd.fast = p[0] == DRV_SEEK && prev_op == DRV_SEEK && g_app.st.pstate == 8; prev_op = p[0]; }   /* 2.66t81: passi del SEARCH (dopo un PLAY il salto e' esatto) */
-        if (p[0] == DRV_SEEK) { L.sk = rd32le(p + 1) + 1; if (RS.st && !g_vd.loaded) RS.sk = L.sk; cp_seek(L.sk - 1); if (TK.n && !L.active && vd_track_of(L.sk - 1 + 80) != TK.n - 1) trk_off(); }
-        if (!usbx_st) vd_drv(p[0], rd32le(p + 1));             /* non durante l'espulsione */
+        if (p[0] == DRV_SEEK) { L.sk = rd32le(p + 1) + 1; if (RS.st && !g_vd.loaded) RS.sk = L.sk; if (n < 7 || (p[5] & 0x7F) != 1) cp_seek(L.sk - 1); if (TK.n && !L.active && vd_track_of(L.sk - 1 + 80) != TK.n - 1) trk_off(); }
+        if (!usbx_st) { if (p[0] == DRV_SEEK) cp_drv(L.sk - 1, n >= 7 ? p + 5 : 0, now); else if (!HS.on || p[0] != DRV_PLAY) { HS.on &= p[0] == DRV_PAUSE; vd_drv(p[0], rd32le(p + 1)); } }   /* non durante l'espulsione */
         g_vd.fast = 0; if (g_app.verbose && (p[0] == 1 || p[0] == 2)) { vtr_until = now + (p[0] == 1 ? 15000 : 90000); vtr_next = now; } } break;
     case T_RING: vd_ring(p, n); if (g_app.verbose) { static uint32_t lr; if (now - lr >= 1000) {
-            static uint32_t lw, lb, lp, li, ln, lm; uint32_t el = now - lr, b = link_tx_bytes(0), pb = link_tx_bytes(1), i = link_idle_ms(0), nd = link_idle_ms(1), mg = link_spare_ms(); lr = now;
-            plog("RING free %u fill %u seq %u streaming %u attesa credito %lu ms, linea %lu B/s (PCM %lu), ferma %lu ms (senza dati %lu), margine %lu ms\n", g_vd.cdj_free, g_vd.cdj_fill, g_vd.seq,
+            static uint32_t lw, lb, lp, li, ln, lm; uint32_t el = now - lr, b = link_tx_bytes(0), pb = link_tx_bytes(1), i = link_idle_ms(0), nd = link_idle_ms(1), mg = link_spare_ms(), gp[4]; lr = now; link_gaps(gp); if (!gp[0]) gp[0] = 1;
+            plog("RING free %u fill %u seq %u streaming %u attesa credito %lu ms, linea %lu B/s (PCM %lu), ferma %lu ms (senza dati %lu), margine %lu ms, buco %lu us max %lu, prep %lu us\n", g_vd.cdj_free, g_vd.cdj_fill, g_vd.seq,
                  g_vd.streaming, (unsigned long)(g_link_wait_ms() - lw), (unsigned long)((b - lb) * 1000ull / el), (unsigned long)((pb - lp) * 1000ull / el),
-                 (unsigned long)(i - li), (unsigned long)(nd - ln), (unsigned long)(mg - lm));
+                 (unsigned long)(i - li), (unsigned long)(nd - ln), (unsigned long)(mg - lm), (unsigned long)(gp[1] / gp[0]), (unsigned long)gp[2], (unsigned long)(gp[3] / gp[0]));
             lw = g_link_wait_ms(); lb = b; lp = pb; li = i; ln = nd; lm = mg; } } break;
     case T_UPD_STAT: cdju_stat(p, n, now); break;
     case T_PONG: g_app.n_pong++; break;
     case T_RESUME:                                             /* RP riavviato (nessuna posizione): riparte da quella del CDJ */
-        if (n >= 17 && !RS.st && g_vd.loaded && !g_vd.streaming && p[4] == g_lib.ntracks && !resume_aligned) {
+        if (n >= 17 && !HS.on && !RS.st && g_vd.loaded && !g_vd.streaming && p[4] == g_lib.ntracks && !resume_aligned) {
             uint32_t next = rd32le(p + 11);
             vd_seek(next); resume_aligned = now;
             plog("RESUME: riparto da lba %lu\n", (unsigned long)next);
         }
         break;
     case T_PEEKR:
-        if (BG.wait && n == 8 && rd32be(p) == BG_CUE_ADDR) { BG.cue = rd32be(p + 4); BG.wait = 0; break; }
+        if (VS.wait && n == 21 && rd32be(p) == VER_ADDR) { VS.wait = 0; ver_state(p[4] == 1, p[20] != 0, plat_ms()); break; }
+        if (n == 8 && rd32be(p) == BG_CUE_ADDR) { BG.cue = rd32be(p + 4); BG.wait = ln_wait = 0; break; }   /* chiesto dalla beat grid o da len_poll: vale per tutti e due */
         if (TK.wait && n == 6 && rd32be(p) == TK_ADDR) { TK.wait = 0; TK.ok = p[4] == 0 && p[5] == TK.n; break; }
         if (n == 6 && rd32be(p) == CDS_ADDR) {
             if (!CDS.ok && CDS.t0 && !p[4] && p[5] == 0xFF) { CDS.ok = 1; plog("CD nel lettore fermo (%lu ms)\n", (unsigned long)(now - CDS.t0)); }
             break;
         }
-        if (n >= 4 && n - 4 <= (int)sizeof peek_buf) { memcpy(peek_buf, p + 4, n - 4); peek_seq++; }
+        if (n >= 4 && n - 4 <= (int)sizeof peek_buf) { memcpy(peek_buf, p + 4, n - 4); peek_at = rd32be(p); peek_seq++; }
         if (n >= 4 && g_app.verbose) { plog("PEEK %08lx:", (unsigned long)rd32be(p)); for (int i = 4; i < n; i++) plog(" %02x", p[i]); plog("\n"); }
         break;
     case T_CRASH: plog("!!! CRASH DEL CDJ: vettore %u\n", n ? p[0] : 0); break;
@@ -1603,6 +1806,33 @@ static void usb_state_poll(void)
     }
 }
 
+/* Durata di un MP3 VBR che non la dice (g_lib.len): si corregge a scansione finita, con niente in corso e se CUE e loop del CDJ non stanno sulle tracce che si
+ * spostano. La TOC corretta va tre volte: se si perdesse, dalla traccia dopo CDJ e RP non sarebbero d'accordo */
+#define LEN_VER 238
+static struct { uint32_t ask, rep, seq; uint8_t n; uint32_t top; } LN;
+static void len_poll(uint32_t now)
+{
+    if (LN.seq != g_lib.disc_seq) { LN.seq = g_lib.disc_seq; LN.n = 0; LN.ask = LN.top = 0; }
+    if (g_app.st.loop[0] && g_app.st.lba > LN.top) LN.top = g_app.st.lba;
+    if (LN.n && !L.active && (int32_t)(now - LN.rep) >= 0) { LN.n--; LN.rep = now + 500; vd_toc(1); }
+    int k = 0; while (k < LEN_N && !(g_lib.len[k].ok == 1 && g_lib.len[k].seq == g_lib.disc_seq)) k++;
+    if (k == LEN_N || g_app.cdj_ver < LEN_VER || !g_vd.loaded || L.active || RS.st || g_app.safe || (g_app.st.cuest & 2) || vd_wait() || sq_held()) return;
+    if (!LN.ask) { LN.ask = now | 1; ln_wait = 1; link_peek(BG_CUE_ADDR, 4); return; }
+    if (ln_wait) { if (now - LN.ask > 500) LN.ask = 0; return; }
+    int t = g_lib.len[k].trk; const track_t *tr = &g_lib.tracks[t];
+    uint32_t e = tr->start + (uint32_t)((uint64_t)g_lib.len[k].frames * 75 / tr->rate), old = tr->start + tr->sectors; if (old < e) e = old;
+    LN.ask = 0;
+    if (BG.cue >= e + LBA_CDJ || LN.top >= e + LBA_CDJ || (int)RB.track > t) return;
+    if (vd_fix_len(t, g_lib.len[k].frames)) {
+        g_lib.len[k].ok = 2; rs_note(); CQ.track = -1; if (old != tr->start + tr->sectors) { LN.n = 2; LN.rep = now + 500; }
+        plog("traccia %d: durata vera %lu settori (stimata %lu)\n", t + 1, (unsigned long)tr->sectors, (unsigned long)(old - tr->start));
+    }
+}
+/* bit 1 e 2: numeri stimati (en_due), mandato anche da vd_poll appena cambiano. Bit 2 solo col bit 1 */
+void app_alive(void)
+{
+    if (alive_on && usb_mode() && !usbx_st && g_vd.cdj_ring_seen && (!RS.end || (RS.end == 1 && !RS.sk && rs_left() >= RS_END))) { uint8_t f = (RS.st == 0) | g_vd.est << 1 | (g_vd.est & g_vd.num) << 2; link_send(T_ALIVE, &f, 1); }
+}
 static uint32_t usb_txt, app_loops, upd_at;
 static uint8_t ring_still;                                /* console J: anello della jog fermo (prova degli scatti) */              /* upd_at: aggiornamento del CDJ rimandato (modo CD) */
 uint32_t pump_us_max;
@@ -1620,7 +1850,10 @@ void app_poll(void)
     static uint8_t upd_was;
     if (cdju_active() != upd_was) { upd_was = (uint8_t)cdju_active(); link_autobaud(!upd_was); }
     link_nopace(cdju_state() >= CDJU_ERASE && cdju_state() <= CDJU_REBOOT);   /* il CDJ e' nel modo aggiornamento (polling) */
-    if (cdju_active()) return;
+    if (cdju_active()) {
+        if (g_lib.mount != MNT_READY && cdju_lost()) plog("aggiornamento: chiavetta tolta, si ricomincia dalla patch incorporata\n");
+        return;
+    }
     usb_state_poll();
     if (g_lib.disc_seq != last_disc_seq) {                     /* disco caricato dal core 1 */
         last_disc_seq = g_lib.disc_seq;
@@ -1646,6 +1879,7 @@ void app_poll(void)
     if (usb_mode() != last_mode) {
         last_mode = (uint8_t)usb_mode();
         if (usb_mode()) {
+            midi_set(0);                                       /* 2.66t127: il modo MIDI e' solo del modo CD */
             uint8_t z = 1; link_send(T_BPMCFG, &z, 1);        /* audio a 1x (pitch nel DSP): BPM misurato senza correzioni */
             cur_mask = 0xFF; s_mask();
             send_text("USB MODE"); usb_txt = now + 1200;        /* al posto di NO DISC finche' il disco USB non e' caricato */
@@ -1660,16 +1894,18 @@ void app_poll(void)
         link_set_speed(1, 1);
     keys_tick(now);
     credit_tick(now);
+    ver_tick(now);
     scan_tick(now);
     s_tick(now);
     load_poll(now);
     play_watch(now);
     tp_tick(now);
+    midi_show(); midi_mask(now);
     trk_tick(now);
     inject_poll(now);
     vm_trace(now);
     speed_poll(now);                                           /* anche fuori dall'USB: il DSP torna a velocita' normale */
-    if (usb_mode()) rb_poll();
+    if (usb_mode()) { rb_poll(); hs_poll(); len_poll(now); }
     if (now - t100 >= 100) {
         t100 = now;
         /* ALIVE (§22): bit 0 = disco pronto. Il modo sicuro parte solo con la chiavetta tolta durante il play (bit 0 a 0) o con
@@ -1677,7 +1913,7 @@ void app_poll(void)
         if (!usb_mode() || usbx_st) alive_on = 0;
         else if (g_lib.mount == MNT_READY && g_vd.loaded) alive_on = 1;
         else if (g_lib.mount != MNT_READY && !RS.st) alive_on = 0;
-        if (alive_on && g_vd.cdj_ring_seen && (!RS.end || (RS.end == 1 && !RS.sk && rs_left() >= RS_END))) { uint8_t f = RS.st == 0; link_send(T_ALIVE, &f, 1); }
+        app_alive();
         int t = cur_track();                                   /* cronologia: 30 s di play */
         if (t != hist_track) { hist_track = t; hist_ms = 0; hist_done = 0; }
         if (usb_mode() && playing() && t >= 0 && !hist_done) {
@@ -1729,6 +1965,7 @@ void app_init(void)
     memset(&g_app, 0, sizeof g_app);
     RB.track = -1; S.disc = 0;
     cdju_init(upd_send);
+    cdju_spare(hex_embedded_read, (uint32_t)(cdj_hex_end - cdj_hex));
     upd_source();
     vd_init();
 }
@@ -1758,6 +1995,11 @@ void app_status(void)
       plog("decodificati %lu frame, giri del core 0 %lu/s, pompa max %lu us, ripartenze %lu, blocchi sorgente scartati %lu\n", (unsigned long)g_lib.dec_frames, (unsigned long)((app_loops - l0) * 1000ull / dt), (unsigned long)pump_us_max,
            (unsigned long)g_vd.restarts, (unsigned long)g_vd.drops);
       l0 = app_loops; t0 = t; pump_us_max = 0; }
+    plog("cue tenuti in play: seguiti chiesti %u, cercati %u, dal brano %u\n", g_cs.asked, g_cs.seek, g_cs.song);
+    plog("  ricerche, ultima/massima ms: non pronti %u/%u, seguiti %u/%u, ritorni %u/%u, altri salti %u/%u\n", g_sk[0][0], g_sk[0][1], g_sk[1][0], g_sk[1][1], g_sk[2][0], g_sk[2][1], g_sk[3][0], g_sk[3][1]);
+    if (g_cs.err != INT16_MIN) plog("  ricerca - stima: massimo %d ms, oltre la stima %u volte\n", g_cs.err, g_cs.over);
+    if (g_cs.min != INT16_MAX) plog("  anticipo minimo del seguito %d ms, in ritardo %u\n", g_cs.min, g_cs.late);
+    plog("  chiavetta: letture al massimo x%u,%02u il previsto\n", (g_lib.io_max < 16 ? 16 : g_lib.io_max) / 16, (g_lib.io_max < 16 ? 0 : g_lib.io_max % 16) * 100 / 16);
     plog("ricerca %s, maschera %02x, pacchetti jog %lu, ultimo %02x %02x %02x %02x %02x %02x\n", S.on ? "aperta" : "chiusa", cur_mask,
          (unsigned long)n_jog, last_jog[0], last_jog[1], last_jog[2], last_jog[3], last_jog[4], last_jog[5]);
 }
@@ -1803,11 +2045,11 @@ void app_console(int c)
         scan_all = 0; scan_bit = (scan_bit + (c == '.' ? 1 : 519)) % 520; scan_send(); scan_say(); break;
     case '?': case 'h':
         plog("comandi: D scansione display (. , bit successivo/precedente, A tutti), T/Y ricerca bit TRK, s stato, l voci, t tracce, n/b disco successivo/precedente, 1/0 MODE, P prova PCM (on/off),\n"
-             "         k collegamento, r sorgente cartelle/playlist, v dettagli, w prova di velocita' del collegamento, u diagnosi USB-A,\n         M modo MIDI on/off (anche TIME MODE lungo)\n"
+             "         k collegamento, r sorgente cartelle/playlist, v dettagli, w prova di velocita' del collegamento, u diagnosi USB-A,\n         M modo MIDI on/off, solo in modo CD (anche TIME MODE lungo)\n"
              "         d stato VM, a campioni anello, p PLAY, q CUE, + TRACK+, - TRACK-, U aggiorna la patch del CDJ (>=148), B RP in BOOTSEL,\n         y prova velocita' al DSP (modo vinile)\n"
              "         (l t n b P richiedono la chiavetta)\n");
         break;
-    case 'M': midi_set(!midi_on()); plog("modo MIDI %s\n", midi_on() ? "attivo" : "spento"); break;
+    case 'M': midi_set(!usb_mode() && !midi_on()); plog("modo MIDI %s\n", midi_on() ? "attivo" : "spento"); break;
     case 'y': if (g_app.cdj_ver >= 190 && usb_mode()) { Y.step = 0; Y.t = plat_ms(); } else plog("prova velocita': serve la patch >= 190 in modo USB\n"); break;
     case 's': app_status(); plog("pausa max del CDJ %lu ms\n", (unsigned long)rx_gap); rx_gap = 0; { uint32_t c = app_led(plat_ms()); plog("LED %s\n", !c ? "spento" : (c & 0xFF0000u) ? "rosso" : "blu"); } break;
     case 'x': text_long(plat_ms()); plog("TEXT MODE lungo\n"); break;

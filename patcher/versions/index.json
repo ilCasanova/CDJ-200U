@@ -1,0 +1,16 @@
+{
+ "versions": [
+  {
+   "version": "1.01",
+   "sim": true,
+   "file": "1.01.json",
+   "sha": "ae79648c970cffd4809044a64f5b02a24d10829131410354f3341da7797498a0"
+  },
+  {
+   "version": "1.00",
+   "sim": false,
+   "file": "1.00.json",
+   "sha": "a579353ea5cdcd9e53c31e9a54d1e3786cb0e90896632de7dbbdcff80b0d3b66"
+  }
+ ]
+}

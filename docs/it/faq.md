@@ -5,6 +5,9 @@
 **I CD funzionano ancora?**
 Sì. In modo CD è il lettore di sempre. Si cambia tenendo premuto TEXT MODE per 1 secondo.
 
+**Quale versione installo?**
+La v1.01 ha più funzioni e corregge molti difetti, ma è stata provata solo in simulazione. La v1.00 è più vicina a quella che ha girato sul mio lettore, con [più difetti noti](known-issues.md#se-usi-la-v100). Nemmeno i file esatti della v1.00 sono ancora stati su un lettore vero. Sono tutte e due nella tendina del Patcher: vedi [installazione](install.md#quale-versione).
+
 **Devo saldare?**
 Dentro il lettore no, se alimenti la scheda da fuori. Devi però collegare tre fili alla scheda RP2350. Vedi [hardware](hardware.md).
 
@@ -45,7 +48,7 @@ I file a 44,1 kHz/16 bit arrivano al lettore senza modifiche, e la compressione 
 FLAC sì, confermato. WAV e AIFF a 96 kHz/24 bit sono al limite. Tutto esce a 44,1 kHz/16 bit.
 
 **Perché nel titolo vedo dei punti interrogativi?**
-La v1.00 mostra solo lettere latine. Il cirillico è in lavorazione.
+Il display mostra le lettere latine e, dalla v1.01, quelle cirilliche. Gli altri alfabeti appaiono come `?`. La v1.00 mostra solo lettere latine. Il cirillico è stato provato solo in simulazione.
 
 **Posso usarlo in serata?**
 È un progetto sperimentale. Prima provalo a lungo a casa, e tieni sempre un secondo modo per far suonare la musica.

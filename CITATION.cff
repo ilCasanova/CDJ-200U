@@ -5,6 +5,6 @@ authors:
   - family-names: Casanova
     given-names: Andrea
     alias: ilCasanova
-version: "1.00"
+version: "1.01"
 license: Apache-2.0
 repository-code: https://github.com/ilCasanova/CDJ-200U

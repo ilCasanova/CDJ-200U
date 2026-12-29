@@ -5,6 +5,9 @@
 **Do CDs still work?**
 Yes. In CD mode it is the usual player. You switch with TEXT MODE held for 1 second.
 
+**Which version should I install?**
+v1.01 has more functions and corrects many faults, but it has been tried only in simulation. v1.00 is closer to what ran on my player, with [more known faults](known-issues.md#if-you-use-v100). The exact files of v1.00 have not been on a real player yet either. Both are in the menu of the Patcher: see [installation](install.md#which-version).
+
 **Do I have to solder?**
 Not inside the player, if you power the board from outside. You do have to connect three wires to the RP2350 board. See [hardware](hardware.md).
 
@@ -45,7 +48,7 @@ FAT32, with a decent reading speed. If tracks have gaps, try another stick first
 FLAC yes, confirmed. WAV and AIFF at 96 kHz/24 bit are at the limit. Everything goes out at 44.1 kHz/16 bit.
 
 **Why does the title show question marks?**
-v1.00 only shows Latin letters. Cyrillic is in progress.
+The display shows Latin letters and, from v1.01, Cyrillic ones. Other alphabets appear as `?`. v1.00 shows only Latin letters. Cyrillic has been tried only in simulation.
 
 **Can I use it to play out?**
 It is an experimental project. Try it at home for a long time first, and always have a second way to play music.

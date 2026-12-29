@@ -29,7 +29,7 @@ Everything is provided **"as is"**, without any warranty, express or implied. I 
 4. **One model only.** The files are only for the Pioneer CDJ-200. Installing them on another device can make it unusable.
 5. **Backups.** Use a copy of your USB stick, never the only one you have.
 6. **Test before use.** Try it for a long time before you rely on it, and do not take it to a gig without a second way to play music.
-7. **Untested parts.** Anything marked *not tested* or *experimental* has only been checked on paper or in simulation. This includes the v1.00 files: these exact files have not been on a real player yet.
+7. **Untested parts.** Anything marked *not tested* or *experimental* has only been checked on paper or in simulation. This includes all of v1.01, which has been tried only in simulation, and the exact files of v1.00: neither has been on a real player yet.
 8. **Changes made by others.** I am not liable for modified versions, copies or installations made by other people.
 
 If you install this project on someone else's player, explain all of this to them first: you are responsible for it.

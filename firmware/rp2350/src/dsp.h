@@ -26,6 +26,10 @@ typedef struct {
     double   rd;
     uint8_t  mt;                /* master tempo attivo */
     uint32_t hist;              /* frame da tenere dietro la posizione di lettura (mezza larghezza del filtro) */
+    /* lettura messa da parte (dsp_keep), 0 = niente */
+    uint32_t k_rate, k_hist;
+    uint64_t k_w;
+    double   k_rd;
 } dsp_t;
 
 void     dsp_reset(dsp_t *d, uint32_t rate, uint8_t mt);
@@ -33,6 +37,8 @@ uint32_t dsp_space(const dsp_t *d);                    /* frame che si possono a
 void     dsp_push(dsp_t *d, const int16_t *pcm, uint32_t n);
 /* Produce un blocco da 588 frame a 44,1 kHz con velocita' speed (1.0 = normale). 0 = servono altri campioni. */
 int      dsp_render(dsp_t *d, int16_t *out, double speed);
+int      dsp_keep(dsp_t *d);                           /* mette da parte la lettura in corso, dsp_back la riprende al campione: 1 = fatto */
+int      dsp_back(dsp_t *d);
 /* frame della sorgente ancora da consumare (ingresso non letto) */
 uint32_t dsp_pending(const dsp_t *d);
 

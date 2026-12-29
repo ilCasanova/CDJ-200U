@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: input
     id: version
-    attributes: {label: Version / Versione, placeholder: v1.00}
+    attributes: {label: Version / Versione, placeholder: v1.01}
     validations: {required: true}
   - type: dropdown
     id: mode

@@ -26,6 +26,7 @@
 #include <malloc.h>
 #include <unistd.h>
 #include "midi.h"
+#include "cdj_update.h"
 
 #define PIN_USB_DP 12              /* USB-A: D+ GPIO12, D- GPIO13 (resistori serie 27 ohm) */
 #define SYS_KHZ    192000          /* multiplo di 12 MHz per il PIO-USB (divisore 4); 144 non regge il FLAC in tempo reale, 240 (2.37) dava errori USB */
@@ -77,6 +78,9 @@ static uint32_t io_tag; static volatile uint32_t io_desync;
 static volatile uint32_t c1_loops;
 volatile uint8_t c1_where; volatile uint32_t io_timeouts, io_errors, fault_core = 0xFF, fault_pc;
 static volatile uint8_t  c1_up, n_conn, n_mount, n_msc;
+static volatile uint32_t c1_ok; static uint8_t c1_bad;         /* ms dell'ultimo avanzamento del core 1 (c1_watch); comandi falliti da allora */
+static void c1_alive(void) { c1_ok = plat_ms(); MEMBAR(); }    /* un giro del ciclo, inizio e fine di un comando alla chiavetta */
+static void c1_io(int ok) { if (ok) c1_bad = 0; else if (c1_bad < 8) c1_bad++; if (c1_bad < 8) c1_alive(); }   /* un ciclo che continua a fallire non e' avanzare */
 void tuh_mount_cb(uint8_t a)
 {
     uint16_t v = 0, p = 0; tuh_vid_pid_get(a, &v, &p); n_mount++;
@@ -118,9 +122,9 @@ static bool io_done(uint8_t dev_addr, tuh_msc_complete_data_t const *d)
     if (ok && !d->csw->data_residue) res_n = 255;
     else if (ok && (res_n == 255 || ++res_n < 3)) ok = 0;      /* dati incompleti. Certe chiavette danno sempre un residuo a caso: se le prime 3 risposte l'hanno, non si guarda */
     else if (ok) res_n = 3;
-    io_ok = (uint8_t)ok; io_busy = 0; return true;
+    io_ok = (uint8_t)ok; c1_io(ok); io_busy = 0; return true;
 }
-/* 2.66t125b: TinyUSB da' lo stesso numero (tag) a ogni comando e non guarda ne' l'esito dei trasferimenti ne' la firma della risposta. Persa la risposta di
+/* 2.66t129: TinyUSB da' lo stesso numero (tag) a ogni comando e non guarda ne' l'esito dei trasferimenti ne' la firma della risposta. Persa la risposta di
  * una scrittura, la lettura dopo riceveva quella al posto dei dati e passava per buona: FatFs ci segnava la voce del file e riscriveva sulla cartella
  * HISTORY un settore rovinato. Qui ogni comando ha il suo numero e la risposta deve portarlo */
 static bool io_cmd(uint8_t op, void *buff, uint32_t sector, uint16_t count)
@@ -129,6 +133,7 @@ static bool io_cmd(uint8_t op, void *buff, uint32_t sector, uint16_t count)
                     .dir = op == SCSI_CMD_READ_10 ? TUSB_DIR_IN_MASK : TUSB_DIR_OUT, .lun = msc_lun, .cmd_len = sizeof(scsi_read10_t) };
     scsi_read10_t const r = { .cmd_code = op, .lba = tu_htonl(sector), .block_count = tu_htons(count) };   /* WRITE(10) ha gli stessi campi */
     memcpy(c.command, &r, sizeof r);
+    if (c1_bad < 8) c1_alive();
     io_ok = 0; io_sync = 1; io_busy = 1;
     if (tuh_msc_scsi_command(msc_addr, &c, buff, io_done, io_tag)) return true;
     io_busy = 0; return false;
@@ -149,8 +154,8 @@ static DRESULT io_wait(void)
     while (io_busy) {
         tuh_task();
         if (plat_ms() - t0 > 30) stick_probe(30);             /* TinyUSB non avvisa se il comando non riceve risposta: tolta? */
-        if (!msc_addr) { io_busy = 0; io_timeouts++; return RES_ERROR; }
-        if (plat_ms() - t0 > 3000) { io_busy = io_ok = io_sync = 0; io_timeouts++; }   /* il trasferimento e' ancora aperto: scriverebbe piu' tardi in un buffer riusato */
+        if (!msc_addr) { c1_io(0); io_busy = 0; io_timeouts++; return RES_ERROR; }
+        if (plat_ms() - t0 > 3000) { c1_io(0); io_busy = io_ok = io_sync = 0; io_timeouts++; }   /* il trasferimento e' ancora aperto: scriverebbe piu' tardi in un buffer riusato */
     }
     if (!io_ok) io_errors++;
     if (!io_sync) {                                            /* comandi e risposte sfasati: i dati in arrivo non sono piu' affidabili. Si ricomincia dal collegamento */
@@ -199,8 +204,15 @@ DRESULT disk_ioctl(BYTE pdrv, BYTE cmd, void *buff)
 }
 DWORD get_fattime(void) { return ((DWORD)(2026 - 1980) << 25) | (1 << 21) | (1 << 16); }
 
+static uint8_t c1_again;                                       /* rilanciato da c1_watch */
+/* Memoria presa. La prima malloc avvia l'heap e i suoi byte di allineamento contano come presi: misurata prima, sembrerebbe persa al rilancio */
+static size_t __noinline heap_used(void) { void *volatile p = malloc(16); free(p); return mallinfo().uordblks; }
 static void core1_main(void)
 {
+    static size_t heap0;
+    uint32_t t_off = plat_ms(); int out = c1_again && usb_ejected;   /* espulsa: resta fuori finche' non viene tolta */
+    if (c1_again) { msc_addr = msc_new = msc_gone = io_busy = 0; core1_unmounted(); if (heap_used() > heap0) plat_reboot(); }   /* era in mezzo a un'apertura: memoria persa */
+    else heap0 = heap_used();
     pio_usb_configuration_t cfg = PIO_USB_DEFAULT_CONFIG;
     cfg.pin_dp = PIN_USB_DP;
     tuh_configure(BOARD_TUH_RHPORT, TUH_CFGID_RPI_PIO_USB_CONFIGURATION, &cfg);
@@ -213,12 +225,12 @@ static void core1_main(void)
         c1_where = 1;
         tuh_task();
         c1_where = 2;
-        c1_loops++;
+        c1_loops++; c1_bad = 0; c1_alive();
         if (rp->connected != was) {
             was = rp->connected;
-            if (was) { n_conn++; t_conn = plat_ms(); mounted0 = n_mount; extern volatile uint16_t pio_usb_seek_ack_ms;
+            if (was) { n_conn++; t_conn = plat_ms(); if (t_conn - t_off > 3000) out = 0; mounted0 = n_mount; extern volatile uint16_t pio_usb_seek_ack_ms;
                        plog("USB-A: la chiavetta risponde (%u ms dall'ultimo reset)\n", pio_usb_seek_ack_ms); }
-            else plog("USB-A: collegamento fisico perso\n");
+            else { t_off = plat_ms(); plog("USB-A: collegamento fisico perso\n"); }
         }
         /* risponde ma non si enumera: all'accensione (l'host PIO a volte resta bloccato) riavvio dell'RP, al massimo 2 di fila;
          * dopo si ricomincia dal collegamento, senza riavviare */
@@ -228,8 +240,9 @@ static void core1_main(void)
             plog("USB-A: enumerazione bloccata, riavvio %lu\n", (unsigned long)watchdog_hw->scratch[0]);
             sleep_ms(50); watchdog_reboot(0, 0, 0); for (;;) {}
         }
-        if (msc_gone) { msc_gone = 0; usb_ejected = 0; core1_unmounted(); plog("chiavetta tolta\n"); }
+        if (msc_gone) { msc_gone = 0; usb_ejected = 0; out = 0; core1_unmounted(); plog("chiavetta tolta\n"); }
         if (msc_addr && (usb_ejected || plat_ms() - t_read > 1000)) stick_probe(usb_ejected ? 300 : 500);   /* nessuna lettura in corso */
+        if (msc_new && msc_addr && out) msc_new = 0;
         if (msc_new && msc_addr) {
             msc_new = 0;
             plog("chiavetta: %lu blocchi da %lu byte\n", (unsigned long)tuh_msc_get_block_count(msc_addr, 0), (unsigned long)tuh_msc_get_block_size(msc_addr, 0));
@@ -259,10 +272,41 @@ void plat_midi_send(const uint8_t *m3)
 static void midi_poll(void)
 {
     uint8_t p[4];
-    while (tud_midi_available() && tud_midi_packet_read(p)) {
-        uint8_t m[3] = { p[1], p[2], p[3] };
-        if ((p[0] & 0xF) >= 8 && (p[0] & 0xF) <= 0xB) midi_rx(m);
-    }
+    while (tud_midi_available() && tud_midi_packet_read(p)) { }   /* 2.66t128: i messaggi dal PC non premono piu' i tasti del lettore */
+}
+
+/* Il core 1 e' vivo se avanza, non se il disco risulta montato: fermo, ALIVE direbbe tutto bene e la chiavetta rimessa non si vedrebbe piu'. Lo guarda il
+ * core 0. I frame USB si contano nell'interrupt del core 1, ogni ms: fermi da 0,5 s vuol dire interrupt bloccato o hard fault. Altrimenti 5 s senza un
+ * giro del ciclo ne' un comando alla chiavetta: uno dura al massimo 3 s, l'enumerazione aspetta 0,5 s.
+ * Fermo = si rilancia e la chiavetta vale come tolta: BUFFER e ripresa sono quelli di sempre. Se si ferma ancora entro 10 s riparte tutto l'RP.
+ * Mai durante l'aggiornamento del CDJ */
+void pio_usb_host_teardown(void);
+static void c1_launch(void)
+{
+    static uint32_t stack[16384 / 4];                          /* FatFs, dr_flac e percorsi lunghi: 16 KB */
+    c1_up = 0; c1_ok = plat_ms();
+    multicore_launch_core1_with_stack(core1_main, stack, sizeof stack);
+}
+static void __noinline c1_restart(void)
+{
+    extern mutex_t __mutex_array_start[], __mutex_array_end[];
+    uint32_t irq = save_and_disable_interrupts();
+    multicore_reset_core1();
+    for (uint i = 0; i < NUM_SPIN_LOCKS; i++) spin_unlock_unsafe(spin_lock_instance(i));   /* presi dal core 1: il core 0 qui non ne ha */
+    restore_interrupts(irq);
+    for (mutex_t *m = __mutex_array_start; m < __mutex_array_end; m++) if (m->owner == 1) plat_reboot();   /* fermo dentro malloc */
+    tuh_deinit(BOARD_TUH_RHPORT); pio_usb_host_teardown();
+    c1_again = 1; c1_launch();
+}
+static void __noinline c1_watch(void)                       /* funzioni a se: le prova core1_fermo.py */
+{
+    static uint32_t frame, t_frame, t_last; static uint8_t n;
+    uint32_t ok = c1_ok, f = pio_usb_host_get_frame_number(); MEMBAR(); uint32_t now = plat_ms();   /* l'ora per ultima */
+    if (f != frame || !c1_up) { frame = f; t_frame = now; }
+    if ((now - t_frame < 500 && now - ok < 5000) || cdju_active()) return;
+    plog("USB-A: core 1 fermo (%s, %lu ms, dove %u%s), si rilancia\n", now - t_frame < 500 ? "ciclo" : "interrupt", (unsigned long)(now - ok), c1_where, fault_core == 1 ? ", CRASH" : "");
+    if (n && now - t_last < 10000) plat_reboot();
+    n = 1; t_last = now; c1_restart(); t_frame = plat_ms();
 }
 
 int main(void)
@@ -275,8 +319,7 @@ int main(void)
     led_init();
     tud_init(BOARD_TUD_RHPORT);
     multicore_reset_core1();
-    static uint32_t core1_stack[16384 / 4];                     /* FatFs, dr_flac e percorsi lunghi: 16 KB */
-    multicore_launch_core1_with_stack(core1_main, core1_stack, sizeof core1_stack);
+    c1_launch();
     plog("RP CDJ-200U v%s - CN106 + chiavetta USB-A + console USB-C. '?' per i comandi\n", FW_VERSION_STR);
     for (;;) {
         tud_task();
@@ -284,6 +327,7 @@ int main(void)
         midi_poll();
         led_set(app_led(plat_ms()));
         link_poll();
+        c1_watch();
         app_poll();
         extern void vd_poll(void); extern uint32_t pump_us_max;
         { uint32_t t = plat_us(); vd_poll(); t = plat_us() - t; if (t > pump_us_max) pump_us_max = t; }

@@ -84,5 +84,5 @@
 <text x="921" y="417" font-size="21" text-anchor="middle" font-family="Consolas, 'Roboto Mono', Menlo, monospace" fill="#E9F6FF">VINYL OFF</text>
 <polygon points="802,268 792,273.5 792,262.5" fill="#1F5EFF"/>
 <polyline points="781,268 792,268" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linejoin="round"/>
-<text x="26" y="470" font-size="16" fill="#56606B">In pausa, muovi la jog e premi CUE: il punto cue va lì. All'indietro dentro un loop non c'è suono.</text>
+<text x="26" y="470" font-size="16" fill="#56606B">In pausa, muovi la jog e premi CUE: il punto cue va lì. Nei loop più lunghi di circa 10 secondi, all'indietro può essere muto.</text>
 </svg>

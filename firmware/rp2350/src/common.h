@@ -7,8 +7,8 @@
 #include <stddef.h>
 #include <string.h>
 
-#define FW_VERSION_STR "2.66t125b"
-#define FW_VERSION 287
+#define FW_VERSION_STR "2.66t135"
+#define FW_VERSION 297
 
 uint32_t plat_ms(void);
 void     plat_reboot(void);    /* riavvio dell'RP */

@@ -29,7 +29,7 @@ Tutto è fornito **"così com'è"**, senza alcuna garanzia, esplicita o implicit
 4. **Un solo modello.** I file sono solo per il Pioneer CDJ-200. Installarli su un altro apparecchio può renderlo inutilizzabile.
 5. **Copie di sicurezza.** Usa una copia della chiavetta, mai l'unica che hai.
 6. **Prove prima dell'uso.** Provalo a lungo prima di farci affidamento, e non portarlo a una serata senza un secondo modo per suonare.
-7. **Parti non provate.** Ciò che è indicato come *non provato* o *sperimentale* è stato controllato solo sulla carta o in simulazione. Vale anche per i file della v1.00: questi file esatti non sono ancora stati su un lettore vero.
+7. **Parti non provate.** Ciò che è indicato come *non provato* o *sperimentale* è stato controllato solo sulla carta o in simulazione. Vale anche per tutta la v1.01, provata solo in simulazione, e per i file esatti della v1.00: né l'una né gli altri sono ancora stati su un lettore vero.
 8. **Modifiche di altri.** Non rispondo di versioni modificate, copie o installazioni fatte da altre persone.
 
 Se installi il progetto sul lettore di qualcun altro, spiegagli prima tutto questo: ne rispondi tu.

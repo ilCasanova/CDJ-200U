@@ -3,6 +3,7 @@
 #define VFS_H
 #include "ff.h"
 FRESULT vf_mount(FATFS *fs);
+extern uint8_t vf_gen;                       /* cambia a ogni chiavetta montata */
 void    vf_unmount(void);
 const char *vf_fsname(void);                 /* "FAT/exFAT", "NTFS", "HFS+" */
 FRESULT vf_open(FIL *fp, const TCHAR *path, BYTE mode);

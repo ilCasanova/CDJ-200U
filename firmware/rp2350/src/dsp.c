@@ -65,7 +65,8 @@ void dsp_reset(dsp_t *d, uint32_t rate, uint8_t mt)
 {
     ktab_init();
     pt_rate = 0;
-    d->hist = DSP_Z + 2; memset(d->in, 0, sizeof d->in); memset(d->mid, 0, sizeof d->mid);
+    d->hist = DSP_Z + 2; memset(d->in, 0, sizeof d->in);
+    if (mt) { memset(d->mid, 0, sizeof d->mid); d->k_rate = 0; }
     d->rate = rate ? rate : 44100; d->mt = mt;
     d->in_w = 0; d->mid_w = 0; d->rd = 0;
     uint32_t w = (uint32_t)(1024.0 * d->rate / 44100.0 + 0.5) & ~1u;
@@ -85,8 +86,25 @@ static uint64_t in_low(const dsp_t *d)
 }
 uint32_t dsp_space(const dsp_t *d)
 {
-    uint64_t used = d->in_w - in_low(d);
+    uint64_t lo = in_low(d), used = d->in_w > lo ? d->in_w - lo : 0;   /* lettura che parte piu' avanti dell'inizio (rd > 0): ancora vuoto */
+    if (!lo) used += d->hist;                                 /* gli zeri prima dell'inizio: durante i blocchi di silenzio l'anello si riempiva sopra, e il primo blocco della traccia usciva sporco */
     return used >= DSP_IN ? 0 : (uint32_t)(DSP_IN - used);
+}
+/* Lettura messa da parte: ingresso e posizione esatta. Sta in mid, che senza master tempo non si usa (dsp_reset col master tempo la butta) */
+int dsp_keep(dsp_t *d)
+{
+    if (d->mt) return 0;
+    memcpy(d->mid, d->in, sizeof d->mid);
+    d->k_rate = d->rate; d->k_hist = d->hist; d->k_w = d->in_w; d->k_rd = d->rd;
+    return 1;
+}
+int dsp_back(dsp_t *d)
+{
+    if (d->mt || !d->k_rate) return 0;
+    dsp_reset(d, d->k_rate, 0);
+    memcpy(d->in, d->mid, sizeof d->in);
+    d->hist = d->k_hist; d->in_w = d->k_w; d->rd = d->k_rd; d->k_rate = 0;
+    return 1;
 }
 uint32_t dsp_pending(const dsp_t *d)
 {
@@ -95,7 +113,8 @@ uint32_t dsp_pending(const dsp_t *d)
 }
 void dsp_push(dsp_t *d, const int16_t *pcm, uint32_t n)
 {
-    for (uint32_t i = 0; i < n; i++) { d->in[(d->in_w + i) & IM][0] = pcm[2 * i]; d->in[(d->in_w + i) & IM][1] = pcm[2 * i + 1]; }
+    if (!pcm) for (uint32_t i = 0; i < n; i++) d->in[(d->in_w + i) & IM][0] = d->in[(d->in_w + i) & IM][1] = 0;      /* silenzio */
+    else for (uint32_t i = 0; i < n; i++) { d->in[(d->in_w + i) & IM][0] = pcm[2 * i]; d->in[(d->in_w + i) & IM][1] = pcm[2 * i + 1]; }
     d->in_w += n;
 }
 
@@ -195,9 +214,9 @@ static int vtab_build(double step)
 }
 
 /* Un campione ricampionato alla posizione rd: sinc con finestra, taglio a 1/step della frequenza della sorgente quando step > 1. */
-static void resample_at(const int16_t (*src)[2], uint64_t mask, double rd, double step, float *l, float *r)
+static void resample_at(const int16_t (*src)[2], uint64_t mask, uint64_t i0, double rd, double step, float *l, float *r)
 {
-    uint64_t i = (uint64_t)rd; float t = (float)(rd - (double)i);
+    uint64_t i = (uint64_t)rd; float t = (float)(rd - (double)i); i += i0;
     float c = step > 1.0 ? (float)(1.0 / step) : 1.0f;
     if (c == 1.0f && t == 0.f) { *l = src[i & mask][0]; *r = src[i & mask][1]; return; }
     float zz = (float)DSP_Z;
@@ -253,13 +272,17 @@ int dsp_render(dsp_t *d, int16_t *out, double speed)
         d->rd = (double)pos / pt_Q;
         return 1;
     }
+    /* Conto dall'inizio del blocco, che a velocita' 1 cade su 1/75 di frame: sommando i passi all'infinito l'arrotondamento dipendeva da quanto si era
+     * gia' ascoltato, e dopo un salto lo stesso punto usciva diverso di 1 LSB (96 kHz) */
+    uint64_t i0 = (uint64_t)rd; rd -= (double)i0;
+    if (speed == 1.0) rd = (double)llround(rd * 75.0) / 75.0;
     if (vtab_build(step)) {                                   /* rapporto variabile: tabella polifase */
         const int taps = vt_taps;
         d->hist = (uint32_t)vt_hw + 2;
         for (int j = 0; j < CD_FRAMES; j++) {
             uint64_t i = (uint64_t)rd; float fp = (float)(rd - (double)i) * VP_P; int ph = (int)fp; float fr = fp - (float)ph;
             const float *w0 = vtab + ph * taps, *w1 = w0 + taps; float sl = 0, sr = 0;
-            uint64_t p0 = i + 1 - (uint64_t)vt_hw;
+            uint64_t p0 = i0 + i + 1 - (uint64_t)vt_hw;
             for (int k = 0; k < taps; k++) {
                 float w = w0[k] + (w1[k] - w0[k]) * fr; const int16_t *x = src[(p0 + (uint64_t)k) & mask];
                 sl += w * (float)x[0]; sr += w * (float)x[1];
@@ -272,11 +295,11 @@ int dsp_render(dsp_t *d, int16_t *out, double speed)
             }
             rd += step;
         }
-        d->rd = rd;
+        d->rd = (double)i0 + rd;
         return 1;
     }
     for (int j = 0; j < CD_FRAMES; j++) {
-        float l, r; resample_at(src, mask, rd, step, &l, &r);
+        float l, r; resample_at(src, mask, i0, rd, step, &l, &r);
         float v[2] = { l, r };
         for (int ch = 0; ch < 2; ch++) {
             if (v[ch] > 32767.f) v[ch] = 32767.f;
@@ -285,6 +308,6 @@ int dsp_render(dsp_t *d, int16_t *out, double speed)
         }
         rd += step;
     }
-    d->rd = rd;
+    d->rd = (double)i0 + rd;
     return 1;
 }

@@ -20,7 +20,7 @@ Esegue il codice del processore principale e simula quello che ha intorno: tasti
 
 ## Come si usa
 
-Apri un terminale in questa cartella. Per prima cosa la prova automatica, che dura qualche minuto. Prova il modo CD col firmware originale e il modo USB con quello modificato:
+Apri un terminale in questa cartella. Per prima cosa la prova automatica, che dura circa un minuto. Prova il modo CD col firmware originale e il modo USB con quello modificato:
 
 ```sh
 python selftest.py
@@ -53,7 +53,7 @@ Per la jog non c'è una parola: si muove da Python con `p.c.panel.jog`.
 
 `disc` è il tempo dall'inizio del disco e comprende i 2 secondi che ogni CD ha prima della traccia 1. `--hex file.HEX` usa un altro firmware.
 
-È lento: per partire impiega circa un minuto, poi un secondo del lettore richiede all'incirca 10-30 secondi.
+Su un normale PC Windows parte in circa 10 secondi, poi un secondo del lettore richiede all'incirca 2-5 secondi. La parte veloce è per Windows a 64 bit. Sugli altri sistemi se ne usa una più lenta: i risultati sono gli stessi, ma ci vuole varie volte di più. L'emulatore è stato provato solo su Windows.
 
 ### Da Python
 
@@ -75,6 +75,14 @@ p.press('PAUSE'); p.wait(200); print(p.status())
 snap.load(c, saved); print(p.status())    # torna dov'era
 ```
 
+### Da sapere quando scrivi una prova
+
+- **Dopo aver aggiunto un hook a macchina avviata, chiama `c.uc.ctl_flush_tb()`.** Altrimenti Unicorn non lo applica al codice che ha già tradotto, e il tuo hook può restare muto anche se quel codice viene eseguito.
+- **Leggi il registro di stato con `c.sr()`**, mai con `reg_read(UC_M68K_REG_SR)`. In Unicorn 2.1.4 quella lettura rovina i flag che il firmware sta per usare, e vedi difetti che non esistono.
+- **Le prove lunghe vanno bene.** Il codice tradotto si svuota ogni 20 milioni di istruzioni. Prima della v1.01 una prova di più di circa un minuto di lettore poteva far cadere Python.
+- **Confronta due versioni.** Fai la stessa prova col firmware che hai modificato e con quello di prima. Se si comportano allo stesso modo, la causa non è la tua modifica.
+- `EMU_SLOW=1` spegne il contatore veloce, se vuoi controllare che un risultato non dipenda da quello.
+
 ## Cosa non ti dice
 
 Una prova riuscita qui **non sostituisce una prova su un lettore vero**.
@@ -82,7 +90,7 @@ Una prova riuscita qui **non sostituisce una prova su un lettore vero**.
 | Non simulato | Quindi non puoi controllare |
 |---|---|
 | Il processore audio (DSP) | Suono, tempo, Master Tempo, JET, ZIP, WAH |
-| Velocità vera del processore e tempi della seriale | Glitch dovuti al carico, ritardi esatti |
+| Velocità vera del processore e tempi della seriale | Glitch dovuti al carico, ritardi esatti. In modo USB i timer del firmware vanno circa al doppio rispetto alla musica, in confronto a un lettore vero |
 | Lettere sul display | Come appare il testo. La scritta del safe buffer si legge dalla memoria |
 | Scrittura della memoria flash | Aggiornamenti del firmware |
 | Firmware dell'RP2350 e chiavetta USB | Formati dei file, rekordbox, problemi della chiavetta, hot cue preparati dalla scheda |
@@ -90,7 +98,7 @@ Una prova riuscita qui **non sostituisce una prova su un lettore vero**.
 
 Due cose che sembrano difetti e non lo sono:
 
-- Dopo una pausa in modo USB l'elenco dei salti può mostrare lo stesso ritorno indietro di 12 o 13 settori, per esempio `(68, 55)`. In pausa il lettore continua a girare su un piccolo pezzo di disco.
+- Dopo una pausa in modo USB l'elenco dei salti può mostrare lo stesso ritorno indietro di 12 o 13 settori, per esempio `(71, 58)`. In pausa il lettore continua a girare su un piccolo pezzo di disco.
 - Dopo TRACK+ in modo CD possono comparire per circa un secondo la traccia 1 e il suo tempo, prima della traccia 2. Succede anche col firmware originale. Qui la ricerca lunga del laser è semplificata.
 
 ## File

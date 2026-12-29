@@ -373,9 +373,13 @@ static __always_inline int receive_packet_and_handshake(
   while (1) {
     if (!(pio_usb_rx->fstat & rx_empty_mask)) {
       uint8_t data = pio_sm_get(pio_usb_rx, sm_rx) >> 24;
-      if (idx < rx_buf_len) {
-        usb_rx_buffer[idx] = data;
+      if (idx >= rx_buf_len) {
+        // CDJ-200U: longer than any packet. Unplugged halfway through one, the port
+        // idles at J (R13 pull-up): no EOP, and made-up bytes that never let the
+        // timeout below expire.
+        break;
       }
+      usb_rx_buffer[idx] = data;
       start = get_time_us_32(); // reset timeout when a byte is received
 
       if (idx >= 2) {

@@ -2,29 +2,43 @@
 
 *[English](../en/roadmap.md)*
 
-A cosa si sta lavorando, e cosa potrebbe arrivare dopo. Niente date e niente promesse: una cosa è finita quando funziona su un lettore vero.
+Cosa resta da confermare, e cosa potrebbe arrivare dopo. Niente date e niente promesse: una cosa è finita quando funziona su un lettore vero.
 
-## v1.01, in lavorazione
+## Da confermare su un lettore vero
 
-**In corso adesso**
+La [v1.01](../../CHANGELOG.it.md) è uscita, ma è stata provata **solo in simulazione**. Il primo banco di prova sarà il mio lettore, se il tuo non arriva prima. Queste sono le cose da controllare, dalle più importanti.
 
-- **Caricamento con AUTO CUE acceso**: niente più brani bloccati o sbagliati. PLAY premuto durante il caricamento viene ricordato.
-- **CUE premuto molte volte di seguito** su un hot cue: nessun silenzio, e ritorno esatto al brano. Restano aperti pochi casi estremi.
-- **Blocco dopo un SEARCH lungo.**
-- **Caratteri cirillici** in titoli, artisti e cartelle. È pronto in simulazione; le lettere non si sono mai viste sul display vero.
+**Difetti visti sul mio lettore con una versione di prova, corretti nella v1.01**
 
-**Già scritto, da confermare sul lettore**
+- Caricamento con AUTO CUE acceso: il brano giusto, sempre, e mai bloccato
+- CUE premuto molte volte di seguito su un hot cue: nessun silenzio, e ritorno esatto al brano
+- Nessun blocco dopo un SEARCH lungo, coi tasti o con la jog
 
-- La scheda si accorge se la sua parte USB smette di rispondere quando si toglie la chiavetta, e si riprende.
-- Il lettore si riavvia da solo dopo un aggiornamento, anche se prima ha suonato.
-- VINYL all'indietro dentro i loop, e luci della jog che girano al contrario.
-- CUE tenuto a lungo, pressioni molto brevi, PLAY subito dopo CUE.
-- Durata e posizioni esatte per gli MP3 a bit rate variabile.
-- Un modo MIDI riservato al computer: solo in modo CD, col lettore che non risponde più ai suoi tasti.
-- Una schermata con le versioni della scheda e del lettore.
-- Più riserva e prima, col brano fermo sul cue.
+**Difetti visti prima, corretti nella v1.01**
 
-Queste modifiche sono state controllate in simulazione. Alcune hanno già girato sul mio lettore, dove sono usciti i tre difetti in cima a questo elenco.
+- La scheda si riprende se la chiavetta viene tolta mentre la sta leggendo
+- Il lettore si riavvia da solo dopo un aggiornamento, anche se prima ha suonato
+- Nessun breve silenzio mentre tieni CUE su un hot cue
+- Le scritture sulla chiavetta. Questa correzione c'è anche nella v1.00
+
+**Funzioni nuove**
+
+- Lettere cirilliche: si leggono bene sul display vero?
+- VINYL all'indietro dentro i loop, e luci della jog che girano al contrario
+- PLAY ricordato mentre un brano si carica
+- Durata e posizioni esatte per gli MP3 a bit rate variabile
+- Modo MIDI con un computer vero
+- La schermata delle versioni
+
+**Installazione**
+
+- Il disco per la prima installazione, fatto coi file di una release
+- L'aggiornamento dalla v1.00 alla v1.01
+- Il ritorno al firmware originale, passo per passo
+
+La simulazione non sente l'audio e non ha una chiavetta vera, quindi va riprovato anche l'ascolto: partenza da freddo senza CD dentro, ascolti lunghi, tempo a +16%, passaggio tra CD e USB.
+
+I limiti rimasti sono nei [problemi noti](known-issues.md).
 
 ## Dopo, idee
 
@@ -39,6 +53,6 @@ Nessuna di queste è iniziata, se non è scritto.
 
 ## Come puoi aiutare
 
-- Provalo, e [raccontami com'è andata](https://github.com/ilCasanova/CDJ-200U/issues), anche se ha funzionato tutto.
-- Prova quello che io non ho provato: MIDI, exFAT, NTFS, HFS+, file a 48 e 88,2 kHz.
+- Provalo, e [raccontami com'è andata](https://github.com/ilCasanova/CDJ-200U/issues), anche se ha funzionato tutto. Scrivi quale versione hai usato.
+- Prova quello che io non ho provato: tutto l'elenco qui sopra, MIDI, exFAT, NTFS, HFS+, file a 48 e 88,2 kHz.
 - Condividi la tua custodia o la tua soluzione di montaggio.
